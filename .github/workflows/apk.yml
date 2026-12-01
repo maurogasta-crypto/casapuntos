@@ -56,10 +56,10 @@ jobs:
           FIRMA_KEY_PASS: ${{ secrets.FIRMA_KEY_PASS }}
         run: |
           if [ "${{ steps.firma.outputs.propia }}" = "si" ]; then
-            ./gradlew --no-daemon assembleRelease -PvCode=${{ github.run_number }}
+            ./gradlew --no-daemon assembleRelease -PvCode=$(( $(date +%s) / 60 ))
             cp app/build/outputs/apk/release/app-release.apk ../CasaDePuntos.apk
           else
-            ./gradlew --no-daemon assembleDebug -PvCode=${{ github.run_number }}
+            ./gradlew --no-daemon assembleDebug -PvCode=$(( $(date +%s) / 60 ))
             cp app/build/outputs/apk/debug/app-debug.apk ../CasaDePuntos.apk
           fi
 

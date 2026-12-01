@@ -53,7 +53,7 @@ Quien tenga el teléfono en la mano puede ver los puntos sin desbloquear. El PIN
 Un flujo de GitHub Actions (`.github/workflows/apk.yml`) copia `index.html` y los íconos a `android/app/src/main/assets/`, compila y sube `CasaDePuntos.apk` al release **ultimo**. Corre solo cuando cambia la página o `android/`.
 Para compilar a mano (Lubuntu, con Java 17 y el SDK de Android): copiar los archivos de la página a `android/app/src/main/assets/` y correr `./gradlew assembleDebug` dentro de `android/`.
 
-**Firma:** sin secretos, la APK sale con clave de depuración y para instalar una nueva hay que **desinstalar la anterior**. Para poder instalar encima, cargar en GitHub (Settings → Secrets) `FIRMA_JKS` (el keystore en base64 con alias `casapuntos`), `FIRMA_STORE_PASS` y `FIRMA_KEY_PASS`. El keystore no se sube nunca al repo: se guarda en el gestor de contraseñas y en la bóveda del panel.
+**Firma:** la llave de la APK es fija (alias `casapuntos`, huella SHA-256 `82:16:C4:E9:FB:CD:E5:B3:4A:2A:9F:26:E5:95:E8:05:50:D1:46:6F:39:C3:C7:A2:38:0A:F1:AA:81:8B:0A:F8`). Con la **misma llave** cada APK nueva se instala **encima** de la anterior y conserva la sesión y los permisos; con otra llave Android obliga a desinstalar primero y se pierde todo. Para que el flujo de GitHub firme con ella, cargar en Settings → Secrets and variables → Actions: `FIRMA_JKS` (el keystore en base64), `FIRMA_STORE_PASS` y `FIRMA_KEY_PASS`. La llave **no es secreta** (decisión de Mauro: app familiar sin datos sensibles): hay una copia en Firestore `hogar/firma`, que sólo leen las cuentas con sesión. No se sube al repo.
 
 ## Seguridad
 

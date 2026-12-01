@@ -25,6 +25,7 @@ rules_version = '2';
 //  Qué guarda cada colección:
 //    hogar/config   chicos, actividades, puntos del premio.
 //    hogar/pin      la huella con sal del código de papá y mamá ({salt, hash}); nunca el código.
+//    hogar/firma    la llave de firma de la APK (no secreta; sólo cuentas con sesión). Ver CLAUDE.md.
 //    movimientos/   el registro: cada tarea, premio y deshacer. Se crea y se lee;
 //                   NUNCA se edita ni se borra (deshacer es otro movimiento que anula al anterior).
 //    usuarios/{uid} la ficha de quien entra. La escribe sólo el dueño.
@@ -71,6 +72,14 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['salt', 'hash'])
         && request.resource.data.salt is string
         && request.resource.data.hash is string;
+      allow list, delete: if false;
+    }
+
+    // La llave de firma de la APK. Decisión de Mauro: no es secreta, pero sólo la ven las cuentas con sesión.
+    match /hogar/firma {
+      allow get: if dentro();
+      allow create, update: if (dentro() || esAgente())
+        && request.resource.data.keys().hasOnly(['alias', 'storePass', 'keyPass', 'jks', 'huella', 'creada', 'nota']);
       allow list, delete: if false;
     }
 

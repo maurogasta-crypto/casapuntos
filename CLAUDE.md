@@ -49,10 +49,10 @@ un archivo después no alcanza. Este proyecto documenta acá solo nombres, tipo 
 | Contraseña de la cuenta de la casa | entrar a la app (una vez por dispositivo) | secreto | Firebase Authentication | cada persona | — |
 | Código de papá y mamá (4 números) | auditoría, correcciones, editar y canjear | candado de la app, no credencial | `hogar/pin` guarda sólo la huella con sal; el número lo saben los padres | `index.html` | 2026-12-01 |
 | UID de Mauro y del agente | lo que comparan `soyYo()` y `esAgente()` | no secreto, pero no se escribe en archivos | `proyectos/casapuntos` del panel y las reglas publicadas | las reglas | 2026-12-01 |
-| `FIRMA_JKS` · `FIRMA_STORE_PASS` · `FIRMA_KEY_PASS` | firma de la APK (alias `casapuntos`; sin ellos sale con clave de depuración) | secreto | secretos de GitHub Actions; el keystore, en el gestor de Mauro y en la bóveda del panel | `apk.yml` | no cargados |
+| `FIRMA_JKS` · `FIRMA_STORE_PASS` · `FIRMA_KEY_PASS` | firma de la APK (alias `casapuntos`; sin ellos sale con clave de depuración y no se puede instalar encima) | **no secreta, por decisión de Mauro (1-dic-2026)**: app familiar sin datos sensibles | copia en Firestore `hogar/firma` (sólo cuentas con sesión) y como secretos de GitHub Actions; **nunca en el repo** | `apk.yml` | llave creada 2026-12-01 (SHA-256 `82:16:C4:E9…8B:0A:F8`); secretos de GitHub: pendiente |
 | `FB_AGENTE_*` / `FB_PANEL_*` | contraseña del agente (la herramienta cae a ésta si no hay `FB_CASAPUNTOS_*`) | secreto | variables de entorno de Claude Code, cargadas por Mauro | `herramientas/firestore.mjs` en `datos` | 2026-12-01 |
 
-Lo que NO está acá y no tiene que estar: UID, mails, contraseñas ni el código de cuatro dígitos.
+Lo que NO está acá y no tiene que estar: UID, mails, contraseñas, el código de cuatro dígitos ni el keystore (`*.jks` está en `.gitignore`). La llave de firma es una excepción **decidida por Mauro**: no es secreta, vive en `hogar/firma` y no se pierde si se pierde el chat.
 
 Índice espejo: **las fichas del panel**, colección `fichas/` —que no es la bóveda: la bóveda es `claves/`, y ahí va sólo lo
 que abre algo—. La titularidad de la consola de Firebase de este proyecto está en `fichas/`, no acá.
