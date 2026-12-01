@@ -24,7 +24,29 @@ App para que los chicos sumen puntos por tareas de la casa (juntar ropa sucia, t
 
 ## Instalar en el teléfono
 
-Android (Chrome): botón «Instalar en el teléfono» al pie de la app, o menú ⋮ → Instalar app. iPhone (Safari): Compartir → Agregar a inicio.
+**La APK (recomendada): se abre encima de la pantalla de bloqueo, sin desbloquear.**
+Descargala desde https://github.com/maurogasta-crypto/casapuntos/releases/download/ultimo/CasaDePuntos.apk, tocala y aceptá «instalar apps de orígenes desconocidos».
+Es la misma página del repo metida en una app nativa de `android/` (un WebView, sin build de JavaScript).
+
+Cómo funciona sin desbloquear:
+- La pantalla de puntos se muestra **encima** del bloqueo (`showWhenLocked`). El resto del teléfono y las demás apps siguen bloqueados.
+- **Avisos que la abren solos** a las 9:00, 14:00 y 21:30 (después de comer y antes de dormir; las horas están en `Avisos.java`).
+- **Botón fijo** «Anotar tarea» en las notificaciones del bloqueo. En Android 12 o más abre sin desbloquear; en Android 10 u 11 el sistema pide desbloquear al tocarlo (por eso los avisos).
+
+Después de instalarla, una vez:
+1. Abrila y aceptá las notificaciones.
+2. Tocá «Permisos del teléfono» (al pie de la app). En Xiaomi/Redmi activá **Mostrar en pantalla de bloqueo** e **Inicio automático**; en cualquier teléfono: ahorro de batería → «Sin restricciones» y, en Android 14, permitir **notificaciones de pantalla completa**.
+3. Probá: bloqueá el teléfono y esperá un aviso, o tocá el botón fijo.
+
+Quien tenga el teléfono en la mano puede ver los puntos sin desbloquear. El PIN sigue protegiendo el canje y los cambios.
+
+**Sin APK:** Android (Chrome): «Instalar en el teléfono» al pie de la app. iPhone (Safari): Compartir → Agregar a inicio. Esto NO se abre sobre el bloqueo.
+
+### Cómo se arma la APK
+Un flujo de GitHub Actions (`.github/workflows/apk.yml`) copia `index.html` y los íconos a `android/app/src/main/assets/`, compila y sube `CasaDePuntos.apk` al release **ultimo**. Corre solo cuando cambia la página o `android/`.
+Para compilar a mano (Lubuntu, con Java 17 y el SDK de Android): copiar los archivos de la página a `android/app/src/main/assets/` y correr `./gradlew assembleDebug` dentro de `android/`.
+
+**Firma:** sin secretos, la APK sale con clave de depuración y para instalar una nueva hay que **desinstalar la anterior**. Para poder instalar encima, cargar en GitHub (Settings → Secrets) `FIRMA_JKS` (el keystore en base64 con alias `casapuntos`), `FIRMA_STORE_PASS` y `FIRMA_KEY_PASS`. El keystore no se sube nunca al repo: se guarda en el gestor de contraseñas y en la bóveda del panel.
 
 ## Seguridad
 

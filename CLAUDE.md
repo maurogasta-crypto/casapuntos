@@ -23,6 +23,10 @@ borra** (deshacer es otro movimiento que anula al anterior). El saldo de cada ch
 celulares a la vez nunca se pisan. La configuración (chicos, actividades, puntos del premio) es `hogar/config`; el PIN, `hogar/pin`,
 que los chicos no leen.
 
+**La APK** (`android/`): un WebView con la misma página adentro, que se muestra encima del bloqueo, con avisos a horas fijas y un botón fijo en
+las notificaciones. Es **un empaquetado aparte**: el sitio sigue sin build ni `npm`; Gradle vive sólo en `android/`. La compila
+`.github/workflows/apk.yml` y la deja en el release `ultimo`. Si cambia algo de `index.html` hay que bajar la APK nueva (lleva la página adentro).
+
 ## Documentación técnica
 `README.md` (puesta en marcha), `firestore.rules` (plantilla v2 de las reglas, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
 del proyecto en el panel está en `proyectos/casapuntos` (https://maurogasta-crypto.github.io/datos/).
@@ -40,6 +44,7 @@ un archivo después no alcanza. Este proyecto documenta acá solo nombres, tipo 
 | Contraseñas de las cuentas | entrar a la app (adultos y cuenta de los chicos) | secreto | Firebase Authentication | cada persona | — |
 | PIN de los adultos | confirma premios, deshacer y configuración | comodidad entre adultos, no credencial | `hogar/pin` (sólo lo leen los adultos) | `index.html` | 2026-12-01 |
 | UID de Mauro y del agente | lo que comparan `soyYo()` y `esAgente()` | no secreto, pero no se escribe en archivos | `proyectos/casapuntos` del panel y las reglas publicadas | las reglas | 2026-12-01 |
+| `FIRMA_JKS` · `FIRMA_STORE_PASS` · `FIRMA_KEY_PASS` | firma de la APK (alias `casapuntos`; sin ellos sale con clave de depuración) | secreto | secretos de GitHub Actions; el keystore, en el gestor de Mauro y en la bóveda del panel | `apk.yml` | no cargados |
 | `FB_AGENTE_*` / `FB_PANEL_*` | contraseña del agente (la herramienta cae a ésta si no hay `FB_CASAPUNTOS_*`) | secreto | variables de entorno de Claude Code, cargadas por Mauro | `herramientas/firestore.mjs` en `datos` | 2026-12-01 |
 
 Lo que NO está acá y no tiene que estar: UID, mails ni contraseñas. El PIN no abre nada fuera de la app.

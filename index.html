@@ -211,7 +211,7 @@ const auth = getAuth(fbApp);
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-2';
+var VERSION = 'casapuntos-3';
 var COLORS = ['#3b4cf0', '#e5484d', '#12a594', '#f76b15', '#8e4ec6', '#0090ff'];
 var $ = function (s, r) { return (r || document).querySelector(s) };
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
@@ -464,9 +464,10 @@ function render() {
   anim = { pip: -1, bump: false, flash: null };
 }
 function pie() {
-  var inst = installEvt ? '<button data-act="instalar">Instalar en el teléfono</button>' : (esIOS() && !standalone() ? '<button data-act="instalar-ios">Instalar en el teléfono</button>' : '');
+  var perm = window.CasaNativa ? '<button data-act="permisos">Permisos del teléfono</button>' : '';
+  var inst = window.CasaNativa ? '' : installEvt ? '<button data-act="instalar">Instalar en el teléfono</button>' : (esIOS() && !standalone() ? '<button data-act="instalar-ios">Instalar en el teléfono</button>' : '');
   return '<div class="foot"><span>' + (user ? esc((ficha && ficha.nombre) || user.email) + ' · ' + (rol() === 'padre' ? 'adulto' : rol() === 'ninos' ? 'chicos' : 'sin permiso') : 'Sin sesión') + (errorDatos ? ' · ' + esc(errorDatos) : '') + '</span>' +
-    inst + (user ? '<button data-act="logout">Salir</button>' : '') + '<span class="ver">' + VERSION + '</span></div>';
+    inst + perm + (user ? '<button data-act="logout">Salir</button>' : '') + '<span class="ver">' + VERSION + '</span></div>';
 }
 function esIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) }
 function standalone() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true }
@@ -635,6 +636,7 @@ $('#app').addEventListener('click', function (e) {
   var a = b.dataset.act;
   if (a === 'login') return entrar();
   if (a === 'logout') return signOut(auth);
+  if (a === 'permisos') { try { window.CasaNativa.abrirPermisos() } catch (er) { } return }
   if (a === 'kid') { selKid = b.dataset.id; lsSet('cp.kid', selKid); sig = ''; return render() }
   if (a === 'soy') { selKid = b.dataset.id; lsSet('cp.kid', selKid); return render() }
   if (a === 'nosoy') { selKid = null; lsSet('cp.kid', ''); return render() }
