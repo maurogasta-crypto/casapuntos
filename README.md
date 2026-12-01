@@ -8,23 +8,26 @@ App para que los chicos sumen puntos por tareas de la casa (juntar ropa sucia, t
 
 ## Puesta en marcha
 
-> Reglas actuales: **v3** (los chicos también anotan lo que resta). Si el repo tiene una versión más nueva que la publicada, el panel avisa «reglas sin publicar».
+> Reglas actuales: **v4** (una sola sesión para toda la casa). Si el repo tiene una versión más nueva que la publicada, el panel avisa «reglas sin publicar».
 
 1. Firebase `casapuntos-743e8`: Firestore creado y **Authentication → Email/contraseña** activado.
-2. Publicar las reglas **v3**: el panel arma el texto con los UID (`proyectos/casapuntos`, solapa «La puerta»). Este repo guarda sólo la plantilla `firestore.rules`.
+2. Publicar las reglas **v4**: el panel arma el texto con los UID (`proyectos/casapuntos`, solapa «La puerta»). Este repo guarda sólo la plantilla `firestore.rules`.
 3. Publicar la página: GitHub Pages (Settings → Pages → rama `main`, carpeta raíz).
 4. Crear las cuentas en Authentication y darles acceso desde la app (⚙ Papás → Cuentas con acceso): una por adulto y **una compartida para los chicos**.
 5. La primera vez que entra un adulto, las actividades se cargan solas.
 
-## Cuentas y accesos
+## Una sola sesión y el código de cuatro dígitos
 
-- **Dueño (Mauro):** entra y toca «Soy el dueño: activar mi cuenta». Desde ⚙ Papás da de alta a las demás.
-- **Adultos** (rol `padre`): ven y anotan por cualquiera de los chicos, descuentan, entregan el premio con PIN, deshacen y configuran.
-- **Chicos** (rol `ninos`, una cuenta para los dos): cada chico elige «¿Quién sos?», anota lo que hizo y, al llegar a 10, pide el premio. Los adultos reciben el aviso en vivo.
+- Alcanza **una cuenta para toda la casa**: la de Mauro u otra. Un adulto la inicia **una vez en cada dispositivo** y queda abierta. Después funciona como una app sin login.
+- La primera vez, el dueño toca «Soy el dueño: activar mi cuenta». Si querés una cuenta aparte para la casa, se da de alta en ✏ Editar → «Cuentas con acceso».
+- **Sin código**: ver todo, marcar tareas (también las que restan).
+- **Con el código de papá y mamá**: abrir la auditoría, corregir y deshacer, editar actividades, premio y chicos, y canjear el premio.
+- El código inicial es **1114**. Se cambia en ✏ Editar (el campo aparece vacío: el código no se muestra). En la base se guarda sólo una huella con sal.
+- Cinco códigos incorrectos seguidos bloquean 30 segundos.
 
 ## Auditoría y correcciones
 
-Los adultos ven, debajo de los últimos movimientos de cada chico, la **Auditoría**: por día (hoy y los 6 anteriores) cuántas veces se marcó cada actividad y cuántos puntos suma. Si un chico marcó de más una actividad «cada vez», tocan **corregir**, ingresan el código, eligen cuántas marcas quitar (la pantalla muestra cómo queda el saldo) y confirman. Cada marca quitada queda anotada como una corrección en el registro; no se borra nada.
+Debajo de los últimos movimientos de cada chico está la **Auditoría**, cerrada con candado: se abre con el código y se vuelve a cerrar sola a los 2 minutos: por día (hoy y los 6 anteriores) cuántas veces se marcó cada actividad y cuántos puntos suma. Si un chico marcó de más una actividad «cada vez», se toca **corregir**, se elige cuántas marcas quitar (la pantalla muestra cómo queda el saldo) y confirman. Cada marca quitada queda anotada como una corrección en el registro; no se borra nada.
 
 ## Instalar en el teléfono
 
@@ -38,7 +41,7 @@ Cómo funciona sin desbloquear:
 - **Botón fijo** «Anotar tarea» en las notificaciones del bloqueo. En Android 12 o más abre sin desbloquear; en Android 10 u 11 el sistema pide desbloquear al tocarlo (por eso los avisos).
 
 Después de instalarla, una vez:
-1. Abrila y aceptá las notificaciones.
+1. Abrila, iniciá la sesión de la casa (una sola vez) y aceptá las notificaciones.
 2. Tocá «Permisos del teléfono» (al pie de la app). En Xiaomi/Redmi activá **Mostrar en pantalla de bloqueo** e **Inicio automático**; en cualquier teléfono: ahorro de batería → «Sin restricciones» y, en Android 14, permitir **notificaciones de pantalla completa**.
 3. Probá: bloqueá el teléfono y esperá un aviso, o tocá el botón fijo.
 
@@ -54,6 +57,6 @@ Para compilar a mano (Lubuntu, con Java 17 y el SDK de Android): copiar los arch
 
 ## Seguridad
 
-- La configuración de Firebase del código es pública por diseño. El acceso a los datos lo controlan las reglas.
-- Los chicos no leen el PIN y no pueden descontar, entregar premios ni deshacer (lo impiden las reglas, no sólo la pantalla). Con conocimientos técnicos podrían anotarse tareas de más: queda todo en el registro y un adulto lo deshace.
+- La configuración de Firebase del código es pública por diseño. El acceso a los datos lo controlan las reglas: sólo entra quien tenga la sesión iniciada.
+- El código de cuatro dígitos es un **candado de la app, no una caja fuerte**: en la base hay sólo su huella, pero quien tenga la sesión iniciada y conocimientos técnicos podría saltearlo, porque las reglas no pueden verificar el código sin un servidor. Todo queda en el registro y un adulto lo corrige.
 - Recomendado: limitar la clave de API a los dominios donde se publique, en Google Cloud Console → Credenciales.

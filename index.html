@@ -216,7 +216,7 @@ const auth = getAuth(fbApp);
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-4';
+var VERSION = 'casapuntos-5';
 var COLORS = ['#3b4cf0', '#e5484d', '#12a594', '#f76b15', '#8e4ec6', '#0090ff'];
 var $ = function (s, r) { return (r || document).querySelector(s) };
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
@@ -251,11 +251,9 @@ var DEFAULTS = {
 /* ---------- estado ---------- */
 var user = null, ficha = null, fichaLista = false, cfg = null, pinDoc = null, movs = [], cuentas = [];
 var subs = [], fichaSub = null, datosOn = false, sig = '', anim = { pip: -1, bump: false, flash: null }, errorDatos = '';
-var selKid = lsGet('cp.kid'), installEvt = null, auditDia = null;
+var selKid = lsGet('cp.kid'), installEvt = null, auditDia = null, auditHasta = 0, intentos = 0, bloqueoHasta = 0;
 
-function rol() { return ficha && ficha.activo !== false ? ficha.rol : null }
-function esPadre() { return rol() === 'padre' }
-function esNinos() { return rol() === 'ninos' }
+function auditAbierta() { return Date.now() < auditHasta }
 function kids() { return (cfg && cfg.kids) || [] }
 function tasks() { return (cfg && cfg.tasks) || [] }
 function goal() { return (cfg && cfg.goal) || 10 }
@@ -299,11 +297,6 @@ function diasRecientes() {
 }
 function marcasDelDia(kidId, dia) {
   return activos().filter(function (m) { return m.tipo === 'tarea' && m.kid === kidId && m.dia === dia }).sort(function (a, b) { return a.ms - b.ms });
-}
-function pedidosPendientes() {
-  var resueltos = {};
-  activos().forEach(function (m) { if (m.resuelve) resueltos[m.resuelve] = 1 });
-  return activos().filter(function (m) { return m.tipo === 'pedido' && !resueltos[m.id] });
 }
 function nuevoMov(extra) {
   var base = { dia: today(), at: serverTimestamp(), por: user.uid, porNombre: (ficha && ficha.nombre) || '' };
@@ -384,7 +377,7 @@ function celebrate(t) {
 }
 function lament(t, x, y) {
   var c = document.createElement('div'); c.className = 'cheer sad';
-  c.innerHTML = '<span class="ci">' + esc(t.icon) + '</span><span class="ct">' + (esNinos() ? 'Gracias por contarlo' : 'Uy, se descuenta') + '</span>';
+  c.innerHTML = '<span class="ci">' + esc(t.icon) + '</span><span class="ct">' + 'Gracias por contarlo' + '</span>';
   document.body.appendChild(c); setTimeout(function () { c.remove() }, 1700);
   burst(x, y, 18, 4, ['#8d93b8', '#b9bdd6', '#6f7599']); floatText(x, y, sgn(t.pts), 'neg'); beep([330, 262], 'sawtooth');
 }
@@ -398,7 +391,7 @@ function visibles(kid) {
 }
 function kidActual() {
   var ks = kids(); if (!ks.length) return null;
-  return kidById(selKid) || (esNinos() ? null : ks[0]);
+  return kidById(selKid) || ks[0];
 }
 
 function pantallaSimple(html) { $('#app').innerHTML = '<div class="wrap"><div class="board center">' + html + '</div></div>' }
@@ -419,13 +412,7 @@ function render() {
       '<div class="err" id="actErr"></div><button class="btn primary" data-act="activar">Soy el dueño: activar mi cuenta</button>' + pie());
     return;
   }
-  if (!cfg) { pantallaSimple('<h1>Casa de Puntos</h1><p class="muted">' + (esPadre() ? 'Cargando las actividades…' : 'Todavía no hay actividades. Pedile a mamá o papá que abran la app una vez.') + '</p>' + pie()); return }
-  if (esNinos() && !kidById(selKid)) {
-    pantallaSimple('<h1>¿Quién sos?</h1><div class="quien">' + kids().map(function (k) {
-      return '<button class="kid big" data-act="soy" data-id="' + esc(k.id) + '"><span class="avatar" style="background:' + kcolor(k) + '">' + esc(k.name.charAt(0).toUpperCase()) + '</span>' + esc(k.name) + '</button>';
-    }).join('') + '</div>' + pie());
-    return;
-  }
+  if (!cfg) { pantallaSimple('<h1>Casa de Puntos</h1><p class="muted">Cargando las actividades…</p>' + pie()); return }
   var k = kidActual(); if (!k) { pantallaSimple('<p>Agregá un chico desde Configuración.</p>' + pie()); return }
   var td = today(), g = goal(), pts = saldo(k.id), listo = pts >= g;
   var lista = visibles(k);
@@ -436,20 +423,15 @@ function render() {
     var f = Math.max(0, Math.min(1, pts - i));
     pips += '<div class="pip' + (f >= 1 ? ' on' : '') + (anim.pip === i ? ' new' : '') + '" style="--f:' + f + '">' + (f >= 1 ? '★' : '') + '</div>';
   }
-  var kidsH = esNinos() ? '' : '<div class="kids">' + kids().map(function (x) {
+  var kidsH = '<div class="kids">' + kids().map(function (x) {
     return '<button class="kid" data-act="kid" data-id="' + esc(x.id) + '" aria-pressed="' + (x.id === k.id) + '"><span class="avatar" style="background:' + kcolor(x) + '">' + esc(x.name.charAt(0).toUpperCase()) + '</span>' + esc(x.name) + ' <span class="pts">' + fmt(saldo(x.id)) + ' ★</span></button>';
   }).join('') + '</div>';
 
-  var pedidos = esPadre() ? pedidosPendientes().map(function (p) {
-    return '<div class="banner"><span>🎮 <b>' + esc(kids().map(function (x) { return x.name }).join(' y ')) + '</b> piden su premio: ' + esc(cfg.reward) + '</span><span class="btns"><button class="btn" data-act="descartar" data-id="' + p.id + '">Ahora no</button><button class="btn primary" data-act="entregar" data-id="' + p.id + '">Entregar</button></span></div>';
-  }).join('') : '';
-  var miPedido = pedidosPendientes().length > 0;
   var equipo = '<section class="equipo"><h2>Jugar juntos: ' + esc(cfg.reward) + '</h2>' + kids().map(function (x) {
     var sx = saldo(x.id), pct = Math.max(0, Math.min(100, sx / g * 100));
     return '<div class="eq-row"><span class="eq-n">' + esc(x.name) + '</span><div class="bar"><i style="width:' + pct + '%;background:' + kcolor(x) + '"></i></div><span class="eq-v">' + fmt(sx) + '/' + fmt(g) + (sx >= g ? ' ✓' : '') + '</span></div>';
   }).join('') + '<p class="eq-msg">' + mensajeEquipo(k) + '</p>' +
-    (todosListos() && esPadre() ? '<button class="redeem ready" data-act="entregar">🎮 Entregar el premio a los dos (' + fmt(g) + ' puntos cada uno)</button>' : '') +
-    (todosListos() && esNinos() ? (miPedido ? '<div class="goal-line">⏳ Ya le avisaron a mamá y papá. ¡Ya van!</div>' : '<button class="redeem ready" data-act="pedir">🎮 ¡Pedir nuestro premio!</button>') : '') +
+    (todosListos() ? '<button class="redeem ready" data-act="entregar">🎮 Canjear el premio (con el código de papá o mamá)</button>' : '') +
     '</section>';
 
   var tareasH = lista.map(function (t) {
@@ -464,36 +446,39 @@ function render() {
     var texto = m.tipo === 'premio' ? '🎮 Premio entregado: ' + esc(cfg.reward) : esc(m.nombre || m.task || '') ;
     var quien = m.porNombre ? ' · ' + esc(m.porNombre) : '';
     return '<li><span class="' + (m.tipo === 'premio' ? 'prize' : '') + '">' + texto + ' (' + sgn(m.pts) + ')</span><span>' + new Date(m.ms).toLocaleString('es-AR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + quien +
-      (esPadre() ? ' <button class="mini" data-act="undo" data-id="' + m.id + '">deshacer</button>' : '') + '</span></li>';
+      ' <button class="mini" data-act="undo" data-id="' + m.id + '">deshacer</button></span></li>';
   }).join('') || '<li class="empty">Todavía no hay movimientos.</li>';
 
   var auditoria = '';
-  if (esPadre()) {
+  if (!auditAbierta()) {
+    auditoria = '<section class="log audit"><h2>Auditoría de ' + esc(k.name) + '</h2><p class="muted small">Para ver las marcas de cada día y corregirlas hace falta el código de papá o mamá.</p><button class="btn" data-act="abrir-audit">🔒 Abrir auditoría</button></section>';
+  } else {
     var dias = diasRecientes(); if (!auditDia || dias.indexOf(auditDia) < 0) auditDia = dias[0];
     var porTarea = {}, orden = [];
     marcasDelDia(k.id, auditDia).forEach(function (m) {
-      var g = porTarea[m.task]; if (!g) { g = porTarea[m.task] = { task: m.task, nombre: m.nombre, n: 0, total: 0 }; orden.push(m.task) }
-      g.n++; g.total += m.pts;
+      var g2 = porTarea[m.task]; if (!g2) { g2 = porTarea[m.task] = { task: m.task, nombre: m.nombre, n: 0, total: 0 }; orden.push(m.task) }
+      g2.n++; g2.total += m.pts;
     });
     var totalDia = orden.reduce(function (a, t) { return a + porTarea[t].total }, 0);
     var filas = orden.map(function (t) {
-      var g = porTarea[t], cf = tasks().find(function (x) { return x.id === t });
-      return '<li><span>' + esc((cf && cf.icon) || '•') + ' ' + esc(g.nombre || t) + ' <b>×' + g.n + '</b></span><span>' + sgn(g.total) + ' <button class="mini" data-act="corregir" data-task="' + esc(t) + '">corregir</button></span></li>';
+      var g2 = porTarea[t], cf = tasks().find(function (x) { return x.id === t });
+      return '<li><span>' + esc((cf && cf.icon) || '•') + ' ' + esc(g2.nombre || t) + ' <b>×' + g2.n + '</b></span><span>' + sgn(g2.total) + ' <button class="mini" data-act="corregir" data-task="' + esc(t) + '">corregir</button></span></li>';
     }).join('') || '<li class="empty">Sin marcas ese día.</li>';
     auditoria = '<section class="log audit"><h2>Auditoría de ' + esc(k.name) + '</h2>' +
       '<label class="field">Día<select id="auditDia">' + dias.map(function (d) { return '<option value="' + d + '"' + (d === auditDia ? ' selected' : '') + '>' + esc(etiquetaDia(d)) + '</option>' }).join('') + '</select></label>' +
-      '<ul>' + filas + '</ul><div class="aud-total">Total del día: <b>' + sgn(totalDia) + '</b> puntos</div></section>';
+      '<ul>' + filas + '</ul><div class="aud-total">Total del día: <b>' + sgn(totalDia) + '</b> puntos</div>' +
+      '<div class="btns"><button class="btn" data-act="cerrar-audit">🔓 Cerrar auditoría</button></div></section>';
   }
   $('#app').innerHTML = '<div class="wrap">' +
-    '<header><h1>Casa de Puntos</h1>' + (esPadre() ? '<button class="gear" data-act="settings">⚙ Papás</button>' : (esNinos() ? '<button class="gear" data-act="nosoy">Cambiar de chico</button>' : '')) + '</header>' +
-    kidsH + pedidos + equipo +
+    '<header><h1>Casa de Puntos</h1><button class="gear" data-act="settings">⚙ Editar</button></header>' +
+    kidsH + equipo +
     '<section class="board">' +
-      '<div class="board-top"><div class="score"><span class="n' + (pts < 0 ? ' neg' : '') + (anim.bump ? ' bump' : '') + '">' + fmt(pts) + '</span><span class="l">puntos' + (esNinos() ? ' de ' + esc(k.name) : '') + '</span></div>' +
+      '<div class="board-top"><div class="score"><span class="n' + (pts < 0 ? ' neg' : '') + (anim.bump ? ' bump' : '') + '">' + fmt(pts) + '</span><span class="l">puntos de ' + esc(k.name) + '</span></div>' +
       '<span class="today">Hoy: ' + hechasHoy + ' de ' + totalHoy + ' tareas</span></div>' +
       '<div class="pips" style="--goal:' + g + '">' + pips + '</div>' +
       '<div class="goal-line">' + (listo ? '¡Llegaste a la meta! Lo que sumes de más queda para la próxima.' : 'Faltan <strong>' + fmt(g - pts) + '</strong> para tu meta de <strong>' + fmt(g) + '</strong>') + '</div>' +
     '</section>' +
-    '<div class="tasks-head"><h2>Tareas de hoy</h2><span>' + (esNinos() ? 'Tocá la que hiciste' : 'Tocá una al terminarla') + '</span></div>' +
+    '<div class="tasks-head"><h2>Tareas de hoy</h2><span>' + 'Tocá la que hiciste' + '</span></div>' +
     '<div class="tasks">' + tareasH + '</div>' +
     '<section class="log"><h2>Últimos movimientos de ' + esc(k.name) + '</h2><ul>' + log + '</ul></section>' + auditoria +
     pie() + '</div>';
@@ -502,7 +487,7 @@ function render() {
 function pie() {
   var perm = window.CasaNativa ? '<button data-act="permisos">Permisos del teléfono</button>' : '';
   var inst = window.CasaNativa ? '' : installEvt ? '<button data-act="instalar">Instalar en el teléfono</button>' : (esIOS() && !standalone() ? '<button data-act="instalar-ios">Instalar en el teléfono</button>' : '');
-  return '<div class="foot"><span>' + (user ? esc((ficha && ficha.nombre) || user.email) + ' · ' + (rol() === 'padre' ? 'adulto' : rol() === 'ninos' ? 'chicos' : 'sin permiso') : 'Sin sesión') + (errorDatos ? ' · ' + esc(errorDatos) : '') + '</span>' +
+  return '<div class="foot"><span>' + (user ? esc((ficha && ficha.nombre) || user.email) : 'Sin sesión') + (errorDatos ? ' · ' + esc(errorDatos) : '') + '</span>' +
     inst + perm + (user ? '<button data-act="logout">Salir</button>' : '') + '<span class="ver">' + VERSION + '</span></div>';
 }
 function esIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) }
@@ -519,20 +504,44 @@ function openModal(html) {
 }
 function closeModal() { $('#modalRoot').innerHTML = '' }
 
+function sha(t) {
+  return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) { return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0') }).join('') });
+}
+function guardarPin(t) {
+  var salt = uid6() + uid6();
+  return sha(salt + ':' + t).then(function (h) { return setDoc(doc(db, 'hogar', 'pin'), { salt: salt, hash: h }) });
+}
+/* El código nunca viaja en claro: en la base hay sólo una huella con sal. (Es un candado de la app, no una caja fuerte.) */
+function verificarPin(t) {
+  if (!pinDoc) return Promise.resolve(null);
+  if (pinDoc.hash) return sha(pinDoc.salt + ':' + t).then(function (h) { return h === pinDoc.hash });
+  if (pinDoc.pin) { var ok = t === pinDoc.pin; if (ok) guardarPin(t).catch(function () { }); return Promise.resolve(ok) }   // pasa el formato viejo a huella
+  return Promise.resolve(null);
+}
 function askPin(title, text, onOk) {
   var m = openModal('<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p>' +
-    '<input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN de papá o mamá">' +
+    '<input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Código de papá o mamá">' +
     '<div class="err" id="pinErr"></div>' +
     '<div class="btns"><button class="btn" id="pinNo">Cancelar</button><button class="btn primary" id="pinYes">Confirmar</button></div>');
   var inp = $('#pinIn', m); inp.focus();
+  function mal(msg) { $('#pinErr', m).textContent = msg; inp.value = ''; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.focus() }
   function go() {
-    var buscado = pinDoc && pinDoc.pin;
-    if (!buscado) { $('#pinErr', m).textContent = 'Todavía no se cargó el PIN. Probá de nuevo en unos segundos.'; return }
-    if (inp.value === buscado) { closeModal(); onOk() }
-    else { $('#pinErr', m).textContent = 'PIN incorrecto'; inp.value = ''; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.focus() }
+    if (Date.now() < bloqueoHasta) return mal('Demasiados intentos. Esperá un momento.');
+    verificarPin(inp.value).then(function (r) {
+      if (r === null) return mal('Todavía no se cargó el código. Probá de nuevo en unos segundos.');
+      if (r) { intentos = 0; closeModal(); onOk() }
+      else { intentos++; if (intentos >= 5) { bloqueoHasta = Date.now() + 30000; intentos = 0; mal('Código incorrecto. Esperá 30 segundos.') } else mal('Código incorrecto') }
+    });
   }
   $('#pinYes', m).onclick = go; $('#pinNo', m).onclick = closeModal;
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); if (e.key === 'Escape') closeModal() });
+}
+/* Con la auditoría abierta (2 minutos) las correcciones no vuelven a pedir el código. */
+function conCodigo(titulo, texto, fn) { if (auditAbierta()) fn(); else askPin(titulo, texto, fn) }
+function abrirAuditoria() {
+  askPin('Auditoría', 'Papá o mamá: ingresá el código para ver y corregir las marcas.', function () {
+    auditHasta = Date.now() + 120000; setTimeout(function () { if (!auditAbierta()) render() }, 121000); render();
+  });
 }
 
 /* ---------- acciones ---------- */
@@ -541,12 +550,7 @@ function hacerTarea(id, btn) {
   if (!k || !t) return;
   var n = vecesHoy(k.id, id);
   if (t.pts > 0 && t.veces === 1 && n > 0) {
-    if (esPadre()) {
-      askPin('¿Deshacer esta tarea?', 'Papá o mamá: ingresá el PIN para quitar "' + t.name + '" de hoy.', function () {
-        var ult = activos().filter(function (m) { return m.tipo === 'tarea' && m.kid === k.id && m.task === id && m.dia === today() }).sort(function (a, b) { return a.ms - b.ms }).pop();
-        if (ult) nuevoMov({ tipo: 'deshacer', kid: k.id, pts: 0, deshace: ult.id, nombre: 'Se deshizo: ' + t.name });
-      });
-    } else { var r0 = btn.getBoundingClientRect(); floatText(r0.left + r0.width / 2, r0.top, '¡Ya está hecha hoy!'); }
+    var r0 = btn.getBoundingClientRect(); floatText(r0.left + r0.width / 2, r0.top, 'Ya está hecha hoy');
     return;
   }
   var antes = saldo(k.id), r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -558,34 +562,20 @@ function hacerTarea(id, btn) {
     if (antes < goal() && despues >= goal()) setTimeout(function () { bigShower(); beep([523, 659, 784, 1047]) }, 350);
   } else lament(t, x, y);
 }
-function pedirPremio() {
-  if (!todosListos()) return;
-  nuevoMov({ tipo: 'pedido', kid: 'todos', pts: 0, nombre: 'Pidieron el premio' }).catch(function (e) { console.error(e) });
-  bigShower(); beep([523, 659, 784]);
-}
-function entregarPremio(pedidoId) {
+function entregarPremio() {
   if (!todosListos()) return;
   var ks = kids(), nombres = ks.map(function (x) { return x.name }).join(' y ');
-  askPin('Confirmación de papá o mamá', 'Ingresá el código para entregar el premio a ' + nombres + ': ' + cfg.reward + '. A cada uno se le descuentan ' + fmt(goal()) + ' puntos; lo que les sobre se queda.', function () {
+  askPin('Canjear el premio', 'Papá o mamá: ingresá el código para entregar el premio a ' + nombres + ': ' + cfg.reward + '. A cada uno se le descuentan ' + fmt(goal()) + ' puntos; lo que les sobre se queda.', function () {
     if (!todosListos()) return;
-    var p = pedidoId || (pedidosPendientes().pop() || {}).id;
-    ks.forEach(function (x) {
-      var extra = { tipo: 'premio', kid: x.id, pts: -goal(), nombre: 'Premio: ' + cfg.reward };
-      if (p) extra.resuelve = p;
-      nuevoMov(extra);
-    });
+    ks.forEach(function (x) { nuevoMov({ tipo: 'premio', kid: x.id, pts: -goal(), nombre: 'Premio: ' + cfg.reward }) });
     bigShower(); beep([523, 659, 784, 1047, 1319]);
     var m = openModal('<div class="big-prize"><div class="em">🏆</div><h2>¡Premio entregado!</h2><p>' + esc(nombres) + ' ganaron ' + esc(cfg.reward) + ' para jugar juntos. ¡A disfrutarlo!</p></div><div class="btns"><button class="btn primary" id="okBtn">Listo</button></div>');
     $('#okBtn', m).onclick = closeModal;
   });
 }
-function descartarPedido(id) {
-  var p = movs.find(function (m) { return m.id === id }); if (!p) return;
-  nuevoMov({ tipo: 'descarte', kid: p.kid, pts: 0, resuelve: id, nombre: 'Pedido de premio: ahora no' });
-}
 function deshacerMov(id) {
   var m = movs.find(function (x) { return x.id === id }); if (!m) return;
-  askPin('¿Deshacer este movimiento?', 'Papá o mamá: ingresá el PIN para anular "' + (m.nombre || m.tipo) + '". Queda anotado en el registro.', function () {
+  conCodigo('¿Deshacer este movimiento?', 'Papá o mamá: ingresá el PIN para anular "' + (m.nombre || m.tipo) + '". Queda anotado en el registro.', function () {
     nuevoMov({ tipo: 'deshacer', kid: m.kid, pts: 0, deshace: id, nombre: 'Se deshizo: ' + (m.nombre || m.tipo) });
   });
 }
@@ -596,7 +586,7 @@ function corregir(taskId) {
   var dia = auditDia || today(), lista = marcasDelDia(k.id, dia).filter(function (m) { return m.task === taskId });
   if (!lista.length) return;
   var nombre = lista[0].nombre || taskId;
-  askPin('Corregir marcas', 'Papá o mamá: ingresá el código para corregir "' + nombre + '" de ' + k.name + '.', function () {
+  conCodigo('Corregir marcas', 'Papá o mamá: ingresá el código para corregir "' + nombre + '" de ' + k.name + '.', function () {
     var n = lista.length, q = 1, base = saldo(k.id);
     var m = openModal('<h2>Corregir: ' + esc(nombre) + '</h2>' +
       '<p>' + esc(k.name) + ' tiene <b>' + n + '</b> marca' + (n === 1 ? '' : 's') + ' ' + (dia === today() ? 'hoy' : 'el ' + esc(etiquetaDia(dia))) + '. ¿Cuántas querés quitar?</p>' +
@@ -632,7 +622,7 @@ function readDraft() {
   });
   var g = $('#sGoal', m), r = $('#sReward', m), p = $('#sPin', m);
   if (g) draft.goal = Math.max(1, Math.min(30, parseInt(g.value, 10) || 10));
-  if (r) draft.reward = r.value; if (p) draft.pin = p.value;
+  if (r) draft.reward = r.value; if (p) draft.pin = p.value.trim();
 }
 function openSettings() {
   var kidsH = draft.kids.map(function (k, i) { return '<div class="row kidrow"><input type="text" id="kn' + i + '" value="' + esc(k.name) + '" aria-label="Nombre"></div>' }).join('');
@@ -647,22 +637,21 @@ function openSettings() {
   var cuentasH = '';
   if (ficha && ficha.admin) {
     cuentasH = '<div class="sub">Cuentas con acceso</div>' + (cuentas.map(function (c) {
-      return '<div class="acc"><span><b>' + esc(c.nombre || '—') + '</b> · ' + (c.rol === 'padre' ? 'adulto' : 'chicos') + (c.activo === false ? ' · apagada' : '') + '<br><small>' + esc(c.id) + '</small></span>' +
+      return '<div class="acc"><span><b>' + esc(c.nombre || '—') + '</b>' + (c.activo === false ? ' · apagada' : '') + '<br><small>' + esc(c.id) + '</small></span>' +
         '<button class="btn" data-s="toggle" data-uid="' + esc(c.id) + '">' + (c.activo === false ? 'Activar' : 'Apagar') + '</button></div>';
     }).join('') || '<p class="muted small">Todavía no hay otras cuentas.</p>') +
-      '<p class="muted small">Para sumar a alguien: creá su cuenta en Firebase → Authentication, copiá su UID y cargalo acá.</p>' +
+      '<p class="muted small">Una sola cuenta alcanza para toda la casa. Sólo si querés otra: creala en Firebase → Authentication, copiá su UID y cargalo acá.</p>' +
       '<label class="field">UID<input type="text" id="aUid" autocomplete="off"></label><label class="field">Nombre<input type="text" id="aNom"></label>' +
-      '<label class="field">Es<select id="aRol"><option value="padre">Adulto (mamá o papá)</option><option value="ninos">Cuenta de los chicos</option></select></label>' +
       '<button class="btn" data-s="addcuenta">Dar acceso</button><div class="err" id="aErr"></div>';
   }
-  var m = openModal('<h2>Configuración de papás</h2>' +
+  var m = openModal('<h2>Editar actividades y premio</h2>' +
     '<div class="sub">Chicos</div>' + kidsH +
     '<div class="sub">Tareas (ícono, nombre, puntos; negativo descuenta)</div>' + tasksH +
     '<button class="btn" data-s="addtask">+ Agregar tarea</button>' +
     '<div class="sub">Premio</div>' +
     '<label class="field">Puntos para ganar<input type="number" id="sGoal" value="' + draft.goal + '" min="1" max="30"></label>' +
     '<label class="field">Premio<input type="text" id="sReward" value="' + esc(draft.reward) + '"></label>' +
-    '<label class="field">PIN de papás<input type="text" id="sPin" inputmode="numeric" value="' + esc(draft.pin) + '" maxlength="8"></label>' +
+    '<label class="field">Código nuevo de papá o mamá (4 números; dejalo vacío para no cambiarlo)<input type="password" id="sPin" inputmode="numeric" autocomplete="off" value="" maxlength="4"></label>' +
     cuentasH +
     '<div class="err" id="sErr"></div>' +
     '<div class="btns"><button class="btn" data-s="cancel">Cancelar</button><button class="btn primary" data-s="save">Guardar</button></div>');
@@ -674,7 +663,7 @@ function openSettings() {
       else {
         var uidv = $('#aUid', m).value.trim(), nom = $('#aNom', m).value.trim();
         if (!uidv || !nom) { $('#aErr', m).textContent = 'Completá el UID y el nombre.'; return }
-        setDoc(doc(db, 'usuarios', uidv), { nombre: nom, rol: $('#aRol', m).value, activo: true }).then(function () { $('#aUid', m).value = ''; $('#aNom', m).value = ''; $('#aErr', m).textContent = 'Listo: ' + nom + ' ya puede entrar.' })
+        setDoc(doc(db, 'usuarios', uidv), { nombre: nom, rol: 'casa', activo: true }).then(function () { $('#aUid', m).value = ''; $('#aNom', m).value = ''; $('#aErr', m).textContent = 'Listo: ' + nom + ' ya puede entrar.' })
           .catch(function (er) { $('#aErr', m).textContent = 'No se pudo: ' + (er.code || er.message) });
       }
       return;
@@ -684,11 +673,11 @@ function openSettings() {
     if (a === 'addtask') { draft.tasks.push({ id: uid6(), icon: '⭐', name: 'Nueva tarea', pts: 1, veces: 0 }); openSettings(); return }
     if (a === 'rmtask') { draft.tasks.splice(i, 1); openSettings(); return }
     if (a === 'save') {
-      if (!/^\d{3,8}$/.test(draft.pin)) { $('#sErr', m).textContent = 'El PIN debe tener de 3 a 8 números.'; return }
+      if (draft.pin && !/^\d{4}$/.test(draft.pin)) { $('#sErr', m).textContent = 'El código debe tener 4 números.'; return }
       draft.kids.forEach(function (k) { k.name = (k.name || '').trim() || 'Sin nombre' });
       draft.tasks.forEach(function (t) { t.name = (t.name || '').trim() || 'Tarea'; t.icon = (t.icon || '').trim() || '⭐' });
       var nuevo = { goal: draft.goal, reward: draft.reward.trim() || 'Premio', kids: draft.kids, tasks: draft.tasks };
-      Promise.all([setDoc(doc(db, 'hogar', 'config'), nuevo), setDoc(doc(db, 'hogar', 'pin'), { pin: draft.pin })])
+      Promise.all([setDoc(doc(db, 'hogar', 'config'), nuevo), draft.pin ? guardarPin(draft.pin) : Promise.resolve()])
         .then(function () { draft = null; closeModal() }).catch(function (er) { $('#sErr', m).textContent = 'No se pudo guardar: ' + (er.code || er.message) });
     }
   });
@@ -702,23 +691,21 @@ $('#app').addEventListener('click', function (e) {
   if (a === 'logout') return signOut(auth);
   if (a === 'permisos') { try { window.CasaNativa.abrirPermisos() } catch (er) { } return }
   if (a === 'kid') { selKid = b.dataset.id; lsSet('cp.kid', selKid); sig = ''; return render() }
-  if (a === 'soy') { selKid = b.dataset.id; lsSet('cp.kid', selKid); return render() }
-  if (a === 'nosoy') { selKid = null; lsSet('cp.kid', ''); return render() }
   if (a === 'task') return hacerTarea(b.dataset.id, b);
-  if (a === 'pedir') return pedirPremio();
-  if (a === 'entregar') return entregarPremio(b.dataset.id);
-  if (a === 'descartar') return descartarPedido(b.dataset.id);
+  if (a === 'entregar') return entregarPremio();
+  if (a === 'abrir-audit') return abrirAuditoria();
+  if (a === 'cerrar-audit') { auditHasta = 0; return render() }
   if (a === 'undo') return deshacerMov(b.dataset.id);
   if (a === 'corregir') return corregir(b.dataset.task);
   if (a === 'copyuid') { var t = $('#uidTxt'); try { navigator.clipboard.writeText(user.uid).catch(function () { }) } catch (er) { } if (t && window.getSelection) { var r = document.createRange(); r.selectNodeContents(t); var s = getSelection(); s.removeAllRanges(); s.addRange(r) } return }
   if (a === 'activar') {
-    setDoc(doc(db, 'usuarios', user.uid), { nombre: (user.email || 'Mauro').split('@')[0], rol: 'padre', activo: true, admin: true })
+    setDoc(doc(db, 'usuarios', user.uid), { nombre: (user.email || 'Mauro').split('@')[0], rol: 'casa', activo: true, admin: true })
       .catch(function () { var el = $('#actErr'); if (el) el.textContent = 'Esta cuenta no es la del dueño. Pasale el código a Mauro.' });
     return;
   }
   if (a === 'settings') {
-    askPin('Zona de papás', 'Ingresá el PIN para cambiar tareas, premio y cuentas.', function () {
-      draft = JSON.parse(JSON.stringify({ kids: cfg.kids, tasks: cfg.tasks, goal: cfg.goal, reward: cfg.reward, pin: (pinDoc && pinDoc.pin) || '' }));
+    askPin('Editar actividades', 'Papá o mamá: ingresá el código para cambiar actividades, premio y chicos.', function () {
+      draft = JSON.parse(JSON.stringify({ kids: cfg.kids, tasks: cfg.tasks, goal: cfg.goal, reward: cfg.reward, pin: '' }));
       openSettings();
     });
     return;
@@ -749,7 +736,7 @@ function arrancarDatos() {
   datosOn = true;
   subs.push(onSnapshot(doc(db, 'hogar', 'config'), function (s) {
     cfg = s.exists() ? s.data() : null;
-    if (!cfg && esPadre()) sembrar();
+    if (!cfg) sembrar();
     errorDatos = ''; sig = ''; render();
   }, falla));
   subs.push(onSnapshot(collection(db, 'movimientos'), function (s) {
@@ -761,15 +748,13 @@ function arrancarDatos() {
     var nueva = movs.length + ':' + movs.map(function (m) { return m.id + (m.pts || 0) }).join('|');
     if (nueva !== sig) { sig = nueva; render() }
   }, falla));
-  if (esPadre()) {
-    subs.push(onSnapshot(doc(db, 'hogar', 'pin'), function (s) {
-      pinDoc = s.exists() ? s.data() : null;
-      if (!pinDoc) setDoc(doc(db, 'hogar', 'pin'), { pin: '1114' }).catch(falla);
-    }, falla));
-    if (ficha.admin) subs.push(onSnapshot(collection(db, 'usuarios'), function (s) {
-      cuentas = s.docs.map(function (d) { var x = d.data(); x.id = d.id; return x }).filter(function (c) { return c.id !== user.uid });
-    }, falla));
-  }
+  subs.push(onSnapshot(doc(db, 'hogar', 'pin'), function (s) {
+    pinDoc = s.exists() ? s.data() : null;
+    if (!pinDoc) guardarPin('1114').catch(falla);
+  }, falla));
+  if (ficha.admin) subs.push(onSnapshot(collection(db, 'usuarios'), function (s) {
+    cuentas = s.docs.map(function (d) { var x = d.data(); x.id = d.id; return x }).filter(function (c) { return c.id !== user.uid });
+  }, falla));
 }
 onAuthStateChanged(auth, function (u) {
   dejarDeEscuchar(); if (fichaSub) { fichaSub(); fichaSub = null }
