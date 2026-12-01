@@ -237,6 +237,8 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, onSnapshot, setDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+/* La cuenta de los puntos vive UNA vez, en el contrato que también usa Timón (regla 3 del ecosistema). */
+import * as N from "./conector-1.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD7N5xyOLqGQfT_UP-oJDWI5wUUusUjZNI",
@@ -254,7 +256,7 @@ const auth = getAuth(fbApp);
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-9';
+var VERSION = 'casapuntos-10';
 var COLORS = ['#3b4cf0', '#e5484d', '#12a594', '#f76b15', '#8e4ec6', '#0090ff'];
 var $ = function (s, r) { return (r || document).querySelector(s) };
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
@@ -300,34 +302,20 @@ function kids() { return (cfg && cfg.kids) || [] }
 function tasks() { return (cfg && cfg.tasks) || [] }
 /* Premios por nivel (Mauro, 1-dic): con 10 puntos, media hora; con 20, una hora. Se juega DÍA POR MEDIO desde el 1-dic: el día sin juego
    los puntos se juntan para el siguiente. `goal()` es el primer nivel (la meta de siempre); `tope()` el último. */
-var PREMIOS_DEF = [{ pts: 10, texto: '30 minutos de videojuegos' }, { pts: 20, texto: '1 hora de videojuegos' }];
 var JUEGO_DEF = { inicio: '2026-12-01', cada: 2 };
-function premios() {
-  /* Si falta (una versión vieja de la app, al guardar, reemplazaba la configuración entera y la borraba), van los niveles de siempre. */
-  var p = cfg && Array.isArray(cfg.premios) && cfg.premios.length ? cfg.premios : PREMIOS_DEF;
-  return p.slice().sort(function (a, b) { return a.pts - b.pts });
-}
+function premios() { return N.premios(cfg) }
 function goal() { return premios()[0].pts }
 function tope() { var p = premios(); return p[p.length - 1].pts }
 function juegoCfg() { return (cfg && cfg.juego) || JUEGO_DEF }
-function esDiaDeJuego(d) { var j = juegoCfg(), c = Math.max(1, j.cada || 2), n = diasEntre(j.inicio, d); return ((n % c) + c) % c === 0 }
+function esDiaDeJuego(d) { return N.esDiaDeJuego(juegoCfg(), d) }
 function premiosAlcanzados() { var ks = kids(); if (!ks.length) return []; var m = Math.min.apply(null, ks.map(function (k) { return saldo(k.id) })); return premios().filter(function (p) { return m >= p.pts }) }
 function kidById(id) { return kids().find(function (k) { return k.id === id }) }
 function kcolor(k) { return COLORS[kids().indexOf(k) % COLORS.length] }
 
 /* ---------- el registro: todo lo que pasó, sin deshacer ---------- */
-function activos() {
-  var anulados = {};
-  movs.forEach(function (m) { if (m.tipo === 'deshacer' && m.deshace) anulados[m.deshace] = 1 });
-  return movs.filter(function (m) { return !anulados[m.id] && m.tipo !== 'deshacer' });
-}
-function saldo(kidId) {
-  return activos().reduce(function (a, m) { return a + ((m.kid === kidId && (m.tipo === 'tarea' || m.tipo === 'premio')) ? m.pts : 0) }, 0);
-}
-function vecesHoy(kidId, taskId) {
-  var td = today();
-  return activos().filter(function (m) { return m.tipo === 'tarea' && m.kid === kidId && m.task === taskId && m.dia === td }).length;
-}
+function activos() { return N.activos(movs) }
+function saldo(kidId) { return N.saldo(movs, kidId) }
+function vecesHoy(kidId, taskId) { return N.vecesDelDia(movs, kidId, taskId, today()) }
 function todosListos() { var ks = kids(); return ks.length > 0 && ks.every(function (k) { return saldo(k.id) >= goal() }) }
 function mensajeEquipo(k) {
   var g = goal(), ks = kids(), otros = ks.filter(function (x) { return x.id !== k.id }), p0 = premios()[0];
@@ -685,13 +673,8 @@ function teleCfg() { return (cfg && cfg.tele) || TELE_DEF }
 function personas() { return kids().concat((cfg && cfg.adultos) || ADULTOS_DEF) }
 function nombreDe(id) { if (id === 'todos') return 'los dos'; var p = personas().find(function (x) { return x.id === id }); return p ? p.name : (id || '') }
 function sumarDia(d, n) { var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0') }
-function diasEntre(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5) }
-function planTele(dia) {
-  var c = teleCfg(), L = c.ciclo.length, n = diasEntre(c.inicio, dia), pos = ((n % L) + L) % L;
-  if (c.ciclo[pos] !== 'tele') return { tele: false, n: pos, de: L - 1 };
-  var E = c.electores, v = Math.floor(n / L);
-  return { tele: true, elige: E[((v % E.length) + E.length) % E.length] };
-}
+function diasEntre(a, b) { return N.diasEntre(a, b) }
+function planTele(dia) { return N.planTele(teleCfg(), dia) }
 function guardarTele(dia, visto, eligio) {
   var d = { dia: dia, visto: !!visto, por: user.uid, porNombre: (ficha && ficha.nombre) || '', at: serverTimestamp() };
   if (visto && eligio) d.eligio = eligio;

@@ -49,6 +49,12 @@ Cada tarjeta lleva en la esquina cuántas veces se marcó **hoy** esa actividad 
 
 Debajo de los últimos movimientos de cada chico está la **Auditoría**, cerrada con candado: se abre con el código y se vuelve a cerrar sola a los 2 minutos: por día (hoy y los 6 anteriores) cuántas veces se marcó cada actividad y cuántos puntos suma. Si un chico marcó de más una actividad «cada vez», se toca **corregir**, se elige cuántas marcas quitar (la pantalla muestra cómo queda el saldo) y confirman. Cada marca quitada queda anotada como una corrección en el registro; no se borra nada.
 
+## Desde Timón
+
+En Timón, solapa **Chicos**, arriba de todo está la tarjeta **⭐ Casa de Puntos** (se entra una vez con la cuenta de la casa). Muestra, en vivo, los puntos de cada uno y lo que marcaron hoy, si hoy se juega y qué premio alcanzan, la tele de hoy y las **propuestas** de los chicos para aprobar (con puntos si se quiere) o no. Desde ahí también se les **manda una actividad** para un día, con o sin puntos. Y las actividades de los chicos que se cargan en la agenda de Timón **pasan solas** al calendario de su app (los próximos 14 días; se actualiza cada vez que se abre esa solapa).
+
+Todo eso pasa por `conector-1.js`, el contrato de Casa de Puntos: la misma cuenta de puntos que usa la app.
+
 ## Instalar en el teléfono
 
 **La APK (recomendada): se abre encima de la pantalla de bloqueo, sin desbloquear.**

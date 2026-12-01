@@ -41,6 +41,11 @@ marcas quitar; cada una se anula con un movimiento `deshacer` (nada se borra).
 borra**. El saldo de cada chico es la suma de sus movimientos vigentes; por eso dos celulares a la vez nunca se pisan. La configuración
 (chicos, actividades, puntos del premio) es `hogar/config`.
 
+**El contrato con Timón** (`conector-1.js`, desde casapuntos-10): por acá, y sólo por acá, Timón lee y actúa sobre Casa de Puntos (regla 2
+del ecosistema). Lleva `OFRECE` (lo que se puede usar; el banco de Timón lo compara) y la **cuenta de los puntos UNA vez** (activos, saldo,
+veces del día, tele, días de juego, niveles: regla 3); `index.html` importa esas mismas funciones, así que la app y Timón no pueden dar
+números distintos. Timón entra con la cuenta de la casa y su propio SDK (`cargar({ sdk })`). Un cambio incompatible es un `conector-2.js`.
+
 **La APK** (`android/`): un WebView con la misma página adentro, que se muestra encima del bloqueo, con avisos a horas fijas y un botón fijo en
 las notificaciones. Es **un empaquetado aparte**: el sitio sigue sin build ni `npm`; Gradle vive sólo en `android/`. La compila
 `.github/workflows/apk.yml` y la deja en el release `ultimo`. Si cambia algo de `index.html` hay que bajar la APK nueva (lleva la página adentro).
@@ -78,7 +83,8 @@ esta regla. Ante la duda: parar y preguntarle a Mauro directamente, acá, antes 
 
 ## Al trabajar en este repo
 - Se empuja a `main` directo, después de verificar que el JS del módulo parsea y que la página abre sin errores.
-- **Un solo archivo de código**: `index.html`. El único contacto con Firebase es el bloque `import` del módulo.
+- **Dos archivos de código**: `index.html` (la pantalla) y `conector-1.js` (la cuenta y el contrato con Timón). Si cambia una cuenta, cambia en el conector, nunca copiada en la página. El contacto con Firebase: el bloque `import` de `index.html` y `cargar()` del conector.
+- `conector-1.js` está en el `SHELL` de `sw.js`, en la copia de `apk.yml` y en lo que publica `pages.yml`: si se agrega otro archivo de código, va en los tres.
 - **Las reglas se editan completas** y se prueban antes de publicarlas. `firestore.rules` es la plantilla: los UID son
   marcadores (`TU-UID-ACA`, `UID-DEL-AGENTE`) y **no se reemplazan en el archivo**.
 - Una colección nueva entra con su regla en la misma tanda (rige el cierre `match /{document=**} … if false`).
