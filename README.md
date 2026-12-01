@@ -8,14 +8,18 @@ App para que los chicos sumen puntos por tareas de la casa (juntar ropa sucia, t
 
 ## Puesta en marcha
 
-1. En la consola de Firebase del proyecto `casapuntos-743e8`, crear la base **Firestore** si todavía no existe.
-2. Publicar las reglas de `firestore.rules` (Firestore > Reglas, o `firebase deploy --only firestore:rules`).
-3. Publicar la página: GitHub Pages (Settings > Pages > rama `main`, carpeta raíz) o `firebase deploy --only hosting`.
-4. En cada celular, abrir la página e ingresar el mismo código de familia (mínimo 8 letras o números, difícil de adivinar).
+1. Firebase `casapuntos-743e8`: crear la base **Firestore** y activar **Authentication → Email/contraseña**.
+2. Publicar las reglas: el panel arma el texto con los UID (`proyectos/casapuntos`, solapa «La puerta»). Este repo guarda sólo la plantilla `firestore.rules`.
+3. Publicar la página: GitHub Pages (Settings → Pages → rama `main`, carpeta raíz).
+4. En cada celular: abrir la página y tocar **Entrar para compartir** con la cuenta propia. Sin sesión, la app funciona igual en ese dispositivo.
+
+## Cuentas
+
+- Mauro y el agente entran por UID (están en las reglas publicadas, no en este repo).
+- Otra persona entra con su cuenta de Authentication **más** una ficha activa en `usuarios/<uid>` (`activo: true`) que crea Mauro.
 
 ## Seguridad
 
-- La configuración de Firebase del código es pública por diseño. El acceso a los datos lo controlan las reglas de Firestore.
-- Quien conozca el código de familia puede leer y modificar los datos. No lo compartas.
-- El PIN inicial es `1234`. Cambialo desde ⚙ Papás. Se guarda junto con los datos, así que protege contra los chicos pero no contra alguien que sepa el código.
-- Recomendado: en Google Cloud Console > Credenciales, limitar la clave de API a los dominios donde publiques la página.
+- La configuración de Firebase del código es pública por diseño. El acceso a los datos lo controlan las reglas.
+- El PIN de los adultos se guarda dentro de los datos: protege el canje frente a los chicos, no frente a alguien con acceso a la base.
+- Recomendado: limitar la clave de API a los dominios donde se publique, en Google Cloud Console → Credenciales.

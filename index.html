@@ -148,6 +148,7 @@ html{color-scheme:light}body{margin:0}
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD7N5xyOLqGQfT_UP-oJDWI5wUUusUjZNI",
@@ -157,7 +158,9 @@ const firebaseConfig = {
   messagingSenderId: "908599551139",
   appId: "1:908599551139:web:1a25a858976b929835cb16"
 };
-const db = getFirestore(initializeApp(firebaseConfig));
+const fbApp = initializeApp(firebaseConfig);
+const db = getFirestore(fbApp);
+const auth = getAuth(fbApp);
 
 (function(){
 'use strict';
@@ -188,21 +191,20 @@ function load(){
   try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.kids&&o.tasks)return o}}catch(e){}
   return defaults();
 }
-var CODE_KEY='casaDePuntos.familia';
-var code=null,unsub=null,syncState='local';
-try{code=localStorage.getItem(CODE_KEY)}catch(e){}
+var user=null,unsub=null,syncState='local',authListo=false;
 function localSave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
 function remoteData(){var o=JSON.parse(JSON.stringify(S));delete o.sel;return o}
+function ref(){return doc(db,'hogar','estado')}
 function push(){
-  if(!code)return;
-  setDoc(doc(db,'familias',code),remoteData()).then(function(){syncState='ok';paintSync()}).catch(function(e){syncState='error';paintSync();console.error(e)});
+  if(!user)return;
+  setDoc(ref(),remoteData()).then(function(){syncState='ok';paintSync()}).catch(function(e){syncState='error';paintSync();console.error(e)});
 }
 function save(){S.updatedAt=Date.now();localSave();push()}
-function paintSync(){var el=$('#syncTxt');if(el)el.textContent=syncState==='ok'?'Sincronizado':syncState==='error'?'Sin conexión: se guarda en este dispositivo':code?'Conectando…':'Solo en este dispositivo'}
+function paintSync(){var el=$('#syncTxt');if(el)el.textContent=!user?'Solo en este dispositivo':syncState==='ok'?'Sincronizado con '+user.email:syncState==='error'?'Sin permiso o sin conexión: se guarda en este dispositivo':'Conectando…'}
 function subscribe(){
   if(unsub){unsub();unsub=null}
-  if(!code)return;
-  unsub=onSnapshot(doc(db,'familias',code),function(snap){
+  if(!user)return;
+  unsub=onSnapshot(ref(),function(snap){
     if(snap.metadata.hasPendingWrites)return;
     if(!snap.exists()){push();return}
     var r=snap.data();syncState='ok';
@@ -213,22 +215,35 @@ function subscribe(){
     }else paintSync();
   },function(e){syncState='error';paintSync();console.error(e)});
 }
-function askFamily(){
-  var m=openModal('<h2>Código de familia</h2><p>Escribí el mismo código en todos los celulares de la casa para compartir los puntos. Elegí algo largo que nadie adivine (mínimo 8 caracteres).</p>'+
-    '<input id="famIn" type="text" autocomplete="off" maxlength="40" value="'+esc(code||'')+'" aria-label="Código de familia">'+
-    '<div class="err" id="famErr"></div>'+
-    '<div class="btns"><button class="btn" id="famNo">Solo este dispositivo</button><button class="btn primary" id="famYes">Conectar</button></div>');
-  var inp=$('#famIn',m);inp.focus();
+var AUTH_MSG={'auth/invalid-credential':'Mail o contraseña incorrectos.','auth/wrong-password':'Mail o contraseña incorrectos.','auth/user-not-found':'Ese mail no tiene cuenta en esta app.','auth/invalid-email':'Revisá el mail.','auth/too-many-requests':'Demasiados intentos. Esperá unos minutos.','auth/network-request-failed':'No hay conexión.'};
+function askLogin(){
+  var m=openModal('<h2>Entrar a la casa</h2><p>Entrá con tu cuenta para compartir los puntos entre celulares. Las cuentas las da de alta Mauro.</p>'+
+    '<label class="field">Mail<input id="lgMail" type="text" inputmode="email" autocomplete="username" autocapitalize="off"></label>'+
+    '<label class="field">Contraseña<input id="lgPass" type="password" autocomplete="current-password"></label>'+
+    '<div class="err" id="lgErr"></div>'+
+    '<div class="btns"><button class="btn" id="lgNo">Solo este dispositivo</button><button class="btn primary" id="lgYes">Entrar</button></div>');
+  $('#lgMail',m).focus();
   function go(){
-    var v=inp.value.trim().toLowerCase().replace(/[^a-z0-9_-]/g,'');
-    if(v.length<8){$('#famErr',m).textContent='Usá al menos 8 letras o números (sin espacios).';return}
-    code=v;try{localStorage.setItem(CODE_KEY,code)}catch(e){}
-    syncState='local';closeModal();subscribe();render();push();
+    var mail=$('#lgMail',m).value.trim(),pass=$('#lgPass',m).value;
+    if(!mail||!pass){$('#lgErr',m).textContent='Completá el mail y la contraseña.';return}
+    $('#lgYes',m).disabled=true;
+    signInWithEmailAndPassword(auth,mail,pass).then(function(){closeModal()}).catch(function(e){
+      $('#lgYes',m).disabled=false;$('#lgErr',m).textContent=AUTH_MSG[e.code]||('No se pudo entrar ('+(e.code||'error')+').');
+    });
   }
-  $('#famYes',m).onclick=go;
-  $('#famNo',m).onclick=function(){try{localStorage.setItem(CODE_KEY,'')}catch(e){}if(unsub){unsub();unsub=null}code=null;syncState='local';closeModal();render()};
-  inp.addEventListener('keydown',function(e){if(e.key==='Enter')go()});
+  $('#lgYes',m).onclick=go;
+  $('#lgNo',m).onclick=function(){try{localStorage.setItem(LOCAL_KEY,'1')}catch(e){}closeModal()};
+  $('#lgPass',m).addEventListener('keydown',function(e){if(e.key==='Enter')go()});
 }
+var LOCAL_KEY='casaDePuntos.soloLocal';
+function logout(){signOut(auth)}
+onAuthStateChanged(auth,function(u){
+  user=u;authListo=true;syncState=u?'wait':'local';
+  if(u){closeModal();subscribe()}else{if(unsub){unsub();unsub=null}}
+  render();
+  if(!u){var visto=false;try{visto=!!localStorage.getItem(LOCAL_KEY)}catch(e){}if(!visto)askLogin()}
+});
+
 S=load();
 if(!S.sel||!S.kids.some(function(k){return k.id===S.sel}))S.sel=S.kids[0]&&S.kids[0].id;
 
@@ -349,7 +364,7 @@ function render(){
     '<div class="tasks-head"><h2>Tareas de hoy</h2><button class="gear" data-act="addtask">+ Nueva tarea</button></div>'+
     '<div class="tasks">'+tasks+'</div>'+
     '<section class="log"><h2>Últimos movimientos de '+esc(k.name)+'</h2><ul>'+log+'</ul></section>'+
-    '<div class="foot"><span id="syncTxt"></span><button data-act="family">'+(code?'Cambiar código':'Compartir entre celulares')+'</button></div>';
+    '<div class="foot"><span id="syncTxt"></span><button data-act="login">'+(user?'Salir':'Entrar para compartir')+'</button></div>';
   paintSync();
   anim={pip:-1,bump:false,flash:null};
 }
@@ -500,7 +515,7 @@ $('#app').addEventListener('click',function(e){
   if(a==='kid'){S.sel=b.dataset.id;save();render()}
   else if(a==='task')doTask(b.dataset.id,b);
   else if(a==='redeem')redeem();
-  else if(a==='family')askFamily();
+  else if(a==='login'){if(user)logout();else askLogin()}
   else if(a==='addtask')askPin('Nueva tarea','Papá o mamá: ingresá el PIN para agregar una tarea.',addTaskForm);
   else if(a==='settings'){
     askPin('Zona de papás','Ingresá el PIN para cambiar tareas, premio y chicos. (PIN inicial: 1234)',function(){
@@ -511,7 +526,6 @@ $('#app').addEventListener('click',function(e){
 });
 addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
 render();
-if(code)subscribe();else{try{if(localStorage.getItem(CODE_KEY)===null)askFamily()}catch(e){}}
 })();
 </script>
 </body>

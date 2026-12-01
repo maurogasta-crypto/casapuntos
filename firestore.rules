@@ -1,12 +1,56 @@
 rules_version = '2';
+
+// ═══════════════════════════════════════════════════════════════
+//  CASA DE PUNTOS — reglas de Firestore del proyecto casapuntos-743e8
+//  v1 · 2026-12-01 · entran con cuenta: Mauro, el agente (sólo lee) y quien
+//  tenga ficha activa en `usuarios/`. Se va el «código de familia».
+//
+//  ⚠ ESTE ARCHIVO ES LA PLANTILLA, Y NO SE PEGA TAL CUAL. Los dos UID de acá
+//  abajo dicen TU-UID-ACA y UID-DEL-AGENTE a propósito: este repositorio es
+//  público y un UID real no entra nunca. La versión que se pega la arma el
+//  panel (solapa «La puerta») con los UID de `proyectos/casapuntos`.
+//
+//  ⚠ ESTE ARCHIVO ES UNA COPIA. La autoridad es lo publicado en la consola.
+//  LAS REGLAS SE SUMAN: se pegan SIEMPRE completas, nunca por fragmentos.
+//
+//  Qué guarda cada colección:
+//    hogar/estado   el tablero entero: chicos, tareas, puntos e historial.
+//                   Lo escribe Mauro o quien tenga ficha activa. El agente lo LEE.
+//                   Sólo `get`: no se lista.
+//    usuarios/{uid} la ficha de quien entra (`activo`, `nombre`). La escribe
+//                   sólo Mauro. Cada uno lee la suya.
+//  Todo lo demás: cerrado.
+// ═══════════════════════════════════════════════════════════════
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Cada familia es un documento cuyo ID es el "código de familia".
-    // Se puede leer y escribir solo conociendo el código; no se puede listar.
-    match /familias/{codigo} {
-      allow get: if codigo.size() >= 8;
-      allow create, update: if codigo.size() >= 8;
+
+    function conSesion() { return request.auth != null; }
+    function soyYo()     { return conSesion() && request.auth.uid == 'TU-UID-ACA'; }
+    function esAgente()  { return conSesion() && request.auth.uid == 'UID-DEL-AGENTE'; }
+    function fichaActiva() {
+      return conSesion()
+        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
+        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.activo == true;
+    }
+
+    match /hogar/estado {
+      allow get: if soyYo() || esAgente() || fichaActiva();
+      allow create, update: if (soyYo() || fichaActiva())
+        && request.resource.data.kids is list
+        && request.resource.data.tasks is list
+        && request.resource.data.goal is number;
       allow list, delete: if false;
+    }
+
+    match /usuarios/{uid} {
+      allow get: if conSesion() && (request.auth.uid == uid || soyYo() || esAgente());
+      allow list: if soyYo() || esAgente();
+      allow create, update, delete: if soyYo();
+    }
+
+    // Deny por defecto: lo que no está arriba, no existe.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }
