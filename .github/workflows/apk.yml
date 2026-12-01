@@ -30,7 +30,9 @@ jobs:
           java-version: '17'
 
       - name: Poner la página dentro de la APK
-        run: cp index.html manifest.json sw.js icono-192.png icono-512.png icono-512-maskable.png apple-touch-icon.png android/app/src/main/assets/
+        run: |
+          mkdir -p android/app/src/main/assets
+          cp index.html manifest.json sw.js icono-192.png icono-512.png icono-512-maskable.png apple-touch-icon.png android/app/src/main/assets/
 
       - name: Preparar la firma (si están los secretos)
         id: firma
