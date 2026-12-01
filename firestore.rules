@@ -2,6 +2,7 @@ rules_version = '2';
 
 // ═══════════════════════════════════════════════════════════════
 //  CASA DE PUNTOS — reglas de Firestore del proyecto casapuntos-743e8
+//  v3 · 2026-12-01 · los chicos también anotan lo que resta (−5 a +5); el premio es de todos juntos
 //  v2 · 2026-12-01 · dos accesos: ADULTOS (rol `padre`) y CHICOS (rol `ninos`).
 //                    Todo lo que pasa queda como un documento en `movimientos/`.
 //  v1 · 2026-12-01 · un documento `hogar/estado` (reemplazado por esta versión)
@@ -19,8 +20,9 @@ rules_version = '2';
 //    esAgente() el agente de Claude: LEE todo, no escribe puntos.
 //    esPadre()  ficha activa con rol `padre` (mamá, papá): ve todo, anota,
 //               descuenta, entrega premios, deshace y cambia la configuración.
-//    esNinos()  ficha activa con rol `ninos` (la cuenta de los chicos): ve y
-//               sólo anota tareas con puntos a favor o pide el premio.
+//    esNinos()  ficha activa con rol `ninos` (la cuenta de los chicos): ve, anota
+//               tareas (también las que restan, hasta ±5) y pide el premio.
+//               NO cambia actividades, ni entrega premios, ni deshace.
 //
 //  Qué guarda cada colección:
 //    hogar/config   chicos, tareas, puntos del premio. Lo cambian los adultos.
@@ -79,7 +81,7 @@ service cloud.firestore {
           (adulto() && request.resource.data.pts >= -50 && request.resource.data.pts <= 50
             && request.resource.data.tipo in ['tarea', 'premio', 'pedido', 'deshacer', 'descarte'])
           || (esNinos()
-            && ((request.resource.data.tipo == 'tarea' && request.resource.data.pts > 0 && request.resource.data.pts <= 5)
+            && ((request.resource.data.tipo == 'tarea' && request.resource.data.pts != 0 && request.resource.data.pts >= -5 && request.resource.data.pts <= 5)
                 || (request.resource.data.tipo == 'pedido' && request.resource.data.pts == 0))));
       allow update, delete: if false;
     }

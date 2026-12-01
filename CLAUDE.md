@@ -13,6 +13,11 @@ GitHub Pages desde `main`. Base: Firebase `casapuntos-743e8` (Firestore + Authen
 **Dos accesos** (la ficha `usuarios/<uid>` dice cuál): `padre` (mamá, papá: todo, incluso descontar, entregar premios, deshacer y
 configurar) y `ninos` (la cuenta compartida de los chicos: cada chico elige «¿Quién sos?», anota sus tareas y pide el premio).
 
+**El premio es de los dos** (se juega juntos): cuando un chico llega a la meta (10 puntos = 30 minutos; 25 = 1 hora, se cambia en ⚙ Papás), su
+misión pasa a ser ayudar al otro. Recién cuando **todos** llegaron se puede pedir y entregar, y a cada uno se le descuenta la meta; lo que
+sobra se acumula de un día para el otro. Los chicos anotan también lo que resta (−5 a +5). Sólo los adultos cambian, crean o editan actividades.
+El código de los adultos (confirma premio, deshacer y configuración) arranca en 1114 y vive en `hogar/pin`.
+
 **El registro**: cada tarea, premio, pedido y deshacer es un documento en `movimientos/`, que se crea y se lee y **nunca se edita ni se
 borra** (deshacer es otro movimiento que anula al anterior). El saldo de cada chico es la suma de sus movimientos vigentes; por eso dos
 celulares a la vez nunca se pisan. La configuración (chicos, actividades, puntos del premio) es `hogar/config`; el PIN, `hogar/pin`,

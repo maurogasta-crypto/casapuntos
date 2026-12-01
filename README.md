@@ -8,8 +8,10 @@ App para que los chicos sumen puntos por tareas de la casa (juntar ropa sucia, t
 
 ## Puesta en marcha
 
+> Reglas actuales: **v3** (los chicos también anotan lo que resta). Si el repo tiene una versión más nueva que la publicada, el panel avisa «reglas sin publicar».
+
 1. Firebase `casapuntos-743e8`: Firestore creado y **Authentication → Email/contraseña** activado.
-2. Publicar las reglas **v2**: el panel arma el texto con los UID (`proyectos/casapuntos`, solapa «La puerta»). Este repo guarda sólo la plantilla `firestore.rules`.
+2. Publicar las reglas **v3**: el panel arma el texto con los UID (`proyectos/casapuntos`, solapa «La puerta»). Este repo guarda sólo la plantilla `firestore.rules`.
 3. Publicar la página: GitHub Pages (Settings → Pages → rama `main`, carpeta raíz).
 4. Crear las cuentas en Authentication y darles acceso desde la app (⚙ Papás → Cuentas con acceso): una por adulto y **una compartida para los chicos**.
 5. La primera vez que entra un adulto, las actividades se cargan solas.
