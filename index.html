@@ -214,6 +214,12 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .dia-act li{align-items:center}
 .btns.izq{justify-content:flex-start}
 .task.especial{border-color:var(--coin);background:color-mix(in srgb,var(--coin) 14%,var(--surface))}
+.log li.mov{display:grid;grid-template-columns:1fr auto;grid-template-areas:"h x" "n x";gap:2px 10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.log li.mov:last-child{border-bottom:0}
+.mov-h{grid-area:h;color:var(--muted);font-size:.8rem;font-weight:700}
+.mov-n{grid-area:n;min-width:0;overflow-wrap:anywhere;font-weight:700}
+.mov-n b.pos{color:var(--ok)} .mov-n b.neg{color:var(--danger)}
+.mov-x{grid-area:x;width:36px;height:36px;border-radius:50%;border:2px solid var(--line);background:var(--surface);color:var(--danger);font-weight:800;font-size:1rem}
 </style>
 </head>
 <body>
@@ -241,13 +247,13 @@ const auth = getAuth(fbApp);
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-7';
+var VERSION = 'casapuntos-8';
 var COLORS = ['#3b4cf0', '#e5484d', '#12a594', '#f76b15', '#8e4ec6', '#0090ff'];
 var $ = function (s, r) { return (r || document).querySelector(s) };
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
 function uid6() { return Math.random().toString(36).slice(2, 8) }
 function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
-function fmt(n) { return String(Math.round(n * 10) / 10).replace('.', ',') }
+function fmt(n) { return String(Math.round(n * 100) / 100).replace('.', ',') }
 function sgn(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n)) }
 function lsGet(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
 function lsSet(k, v) { try { localStorage.setItem(k, v) } catch (e) { } }
@@ -477,10 +483,11 @@ function render() {
   }).join('');
 
   var log = activos().filter(function (m) { return m.kid === k.id && (m.tipo === 'tarea' || m.tipo === 'premio') }).sort(function (a, b) { return b.ms - a.ms }).slice(0, 8).map(function (m) {
-    var texto = m.tipo === 'premio' ? '🎮 Premio entregado: ' + esc(cfg.reward) : esc(m.nombre || m.task || '') ;
-    var quien = m.porNombre ? ' · ' + esc(m.porNombre) : '';
-    return '<li><span class="' + (m.tipo === 'premio' ? 'prize' : '') + '">' + texto + ' (' + sgn(m.pts) + ')</span><span>' + new Date(m.ms).toLocaleString('es-AR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + quien +
-      ' <button class="mini" data-act="undo" data-id="' + m.id + '">deshacer</button></span></li>';
+    var texto = m.tipo === 'premio' ? '🎮 Premio: ' + esc(cfg.reward) : esc(m.nombre || m.task || '');
+    var hora = new Date(m.ms).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    return '<li class="mov"><span class="mov-h">' + esc(etiquetaDia(m.dia || today())) + ' · ' + esc(hora) + '</span>' +
+      '<span class="mov-n' + (m.tipo === 'premio' ? ' prize' : '') + '">' + texto + ' <b class="' + (m.pts < 0 ? 'neg' : 'pos') + '">' + sgn(m.pts) + '</b></span>' +
+      '<button class="mov-x" data-act="undo" data-id="' + m.id + '" aria-label="Deshacer ' + esc(m.nombre || '') + '" title="Deshacer (con el código)">✕</button></li>';
   }).join('') || '<li class="empty">Todavía no hay movimientos.</li>';
 
   var auditoria = '';
@@ -587,13 +594,34 @@ function hacerTarea(id, btn) {
     var r0 = btn.getBoundingClientRect(); floatText(r0.left + r0.width / 2, r0.top, 'Ya está hecha hoy');
     return;
   }
-  var antes = saldo(k.id), r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
-  var despues = antes + t.pts;
-  anim = { pip: t.pts > 0 ? Math.max(0, Math.min(goal() - 1, Math.ceil(despues) - 1)) : -1, bump: true, flash: id };
-  nuevoMov({ tipo: 'tarea', kid: k.id, task: id, nombre: t.name, pts: t.pts }).catch(function (e) { console.error(e); errorDatos = 'no se pudo guardar'; render() });
-  if (t.pts > 0) {
-    burst(x, y, 36, 7); floatText(x, y, sgn(t.pts) + ' ★'); beep([660, 880]); celebrate(t);
-    if (antes < goal() && despues >= goal()) setTimeout(function () { bigShower(); beep([523, 659, 784, 1047]) }, 350);
+  var r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  /* Una actividad de UNA vez que no es de un solo chico: si la hicieron juntos, los puntos se reparten (Mauro, 1-dic).
+     Sólo se ofrece con quien todavía no la hizo hoy; la tarea queda hecha para los dos. */
+  var otros = (t.pts > 0 && t.veces === 1 && !t.para) ? kids().filter(function (o) { return o.id !== k.id && vecesHoy(o.id, id) === 0 }) : [];
+  if (!otros.length) return registrarTarea([k], t, x, y);
+  var m = openModal('<h2>' + esc(t.icon) + ' ' + esc(t.name) + '</h2><p>¿Lo hiciste solo o con alguien?</p>' +
+    '<div class="quien-tele"><button class="btn primary" data-con="">Solo ' + esc(k.name) + ' (' + sgn(t.pts) + ')</button>' +
+    otros.map(function (o) { return '<button class="btn" data-con="' + esc(o.id) + '">Con ' + esc(o.name) + ' (' + sgn(Math.round(t.pts / 2 * 100) / 100) + ' cada uno)</button>' }).join('') +
+    '</div><div class="btns"><button class="btn" id="cnNo">Cancelar</button></div>');
+  $('#cnNo', m).onclick = closeModal;
+  m.addEventListener('click', function (e) {
+    var bb = e.target.closest('[data-con]'); if (!bb) return;
+    closeModal();
+    var o = bb.dataset.con ? kidById(bb.dataset.con) : null;
+    registrarTarea(o ? [k, o] : [k], t, x, y);
+  });
+}
+function registrarTarea(quienes, t, x, y) {
+  var k = quienes[0], juntos = quienes.length > 1;
+  var cada = juntos ? Math.round(t.pts / quienes.length * 100) / 100 : t.pts;
+  var antes = saldo(k.id), despues = antes + cada, otroAntes = quienes.map(function (q) { return saldo(q.id) });
+  anim = { pip: cada > 0 ? Math.max(0, Math.min(goal() - 1, Math.ceil(despues) - 1)) : -1, bump: true, flash: t.id };
+  quienes.forEach(function (q) {
+    nuevoMov({ tipo: 'tarea', kid: q.id, task: t.id, nombre: t.name + (juntos ? ' (juntos)' : ''), pts: cada }).catch(function (e) { console.error(e); errorDatos = 'no se pudo guardar'; render() });
+  });
+  if (cada > 0) {
+    burst(x, y, juntos ? 60 : 36, 7); floatText(x, y, sgn(cada) + ' ★' + (juntos ? ' × ' + quienes.length : '')); beep(juntos ? [660, 880, 1100] : [660, 880]); celebrate(t);
+    if (quienes.some(function (q, i) { return otroAntes[i] < goal() && otroAntes[i] + cada >= goal() })) setTimeout(function () { bigShower(); beep([523, 659, 784, 1047]) }, 350);
   } else lament(t, x, y);
 }
 function entregarPremio() {
@@ -738,7 +766,7 @@ function revisarActividad(id) {
 function especialesDe(kid) {
   var d = today();
   return actividades.filter(function (a) { return a.estado === 'aprobada' && a.dia === d && a.pts && (a.para === 'todos' || a.para === kid.id) })
-    .map(function (a) { return { id: 'act:' + a.id, icon: '⭐', name: a.titulo, pts: a.pts, veces: 1, especial: true } });
+    .map(function (a) { var t = { id: 'act:' + a.id, icon: '⭐', name: a.titulo, pts: a.pts, veces: 1, especial: true }; if (a.para && a.para !== 'todos') t.para = a.para; return t });
 }
 function renderCal() {
   var pend = actividades.filter(function (a) { return a.estado === 'propuesta' }).length;

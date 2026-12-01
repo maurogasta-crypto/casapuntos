@@ -21,6 +21,9 @@ técnicos y la sesión iniciada podría saltearlo (las reglas no pueden verifica
 misión pasa a ser ayudar al otro. Recién cuando **todos** llegaron se puede canjear (con el código) y a cada uno se le descuenta la meta; lo que
 sobra se acumula de un día para el otro.
 
+**Hecha entre los dos** (Mauro, 1-dic): una actividad de UNA vez que no es de un solo chico pregunta «¿solo o con …?»; si fue juntos, los
+puntos se reparten (un `movimiento` por chico con la mitad, nombre «… (juntos)») y queda hecha para los dos. Sólo se ofrece con quien todavía no la hizo ese día.
+
 **Auditoría** (con candado): por día (últimos 7) muestra cuántas veces se marcó cada actividad y cuánto suma. «Corregir» deja elegir cuántas
 marcas quitar; cada una se anula con un movimiento `deshacer` (nada se borra).
 

@@ -31,6 +31,12 @@ App para que los chicos sumen puntos por tareas de la casa (juntar ropa sucia, t
 
 **Actividades.** Los chicos tocan «Proponer una actividad» (qué, día, hora y para quién): queda **esperando a papá o mamá**. Con el código se aprueba, se cambia o se rechaza, y se le pueden poner puntos: ese día aparece entre las tareas del chico con una ⭐ y suma al hacerla. También se ven las actividades que vienen de la agenda de Timón (📅 Timón).
 
+## Hecha entre los dos
+
+Una actividad de una sola vez por día (la cama, la cocina impecable…) pregunta «¿Lo hiciste solo o con alguien?». Si la hicieron juntos, los puntos se reparten: la cocina impecable (3) da 1,5 a cada uno, y queda hecha para los dos. Las de «cada vez» y las de un solo chico no preguntan.
+
+Los últimos movimientos se ven en dos renglones: arriba el día y la hora, abajo la actividad con sus puntos; la ✕ de la derecha la deshace (con el código).
+
 ## El contador de cada actividad
 
 Cada tarjeta lleva en la esquina cuántas veces se marcó **hoy** esa actividad para ese chico: una actividad de **una vez** se marca con el **tic verde**; una de **cada vez** muestra el contador (**×1, ×2…**) y desde la tercera marca se pinta con un aviso, así se ve de un vistazo si alguna se marcó de más. Los descuentos llevan el contador en rojo. Si una actividad de una vez se marcó dos veces (por ejemplo desde dos celulares), el tic se cambia por el contador en alerta. Al corregir en la auditoría, el contador baja solo.
