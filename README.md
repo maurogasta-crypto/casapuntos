@@ -33,7 +33,11 @@ App para que los chicos sumen puntos por tareas de la casa (juntar ropa sucia, t
 
 ## Hecha entre los dos
 
-Una actividad de una sola vez por día (la cama, la cocina impecable…) pregunta «¿Lo hiciste solo o con alguien?». Si la hicieron juntos, los puntos se reparten: la cocina impecable (3) da 1,5 a cada uno, y queda hecha para los dos. Las de «cada vez» y las de un solo chico no preguntan.
+Las actividades de la casa (limpiar, dejar la cocina impecable, ayudar a cocinar, cocinar para todos…) preguntan «¿Lo hiciste solo o con alguien?». Si la hicieron juntos, los puntos se reparten: cocinar para todos (2) da 1 a cada uno. Las **personales** no preguntan nunca: la higiene (dientes) y comer toda la comida. Cuál es personal se marca en ✏ Editar.
+
+## Videojuegos día por medio
+
+Se juega **un día sí y un día no**, desde el 1 de diciembre (el calendario lo marca con 🎮). El día de juego, si **los dos** llegaron a **10 puntos** canjean **30 minutos**; si llegaron a **20**, **1 hora** (con el código). El día sin juego siguen sumando y los puntos quedan para el día siguiente. Los niveles y los días se cambian en ✏ Editar.
 
 Los últimos movimientos se ven en dos renglones: arriba el día y la hora, abajo la actividad con sus puntos; la ✕ de la derecha la deshace (con el código).
 

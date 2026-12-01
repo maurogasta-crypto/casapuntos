@@ -17,12 +17,14 @@ premio y chicos, y **canjear** el premio. El código nunca está en la base en c
 código viejo guardado en claro se convierte solo en huella. Es un candado de la app, **no una caja fuerte**: alguien con conocimientos
 técnicos y la sesión iniciada podría saltearlo (las reglas no pueden verificar el código sin un servidor).
 
-**El premio es de los dos** (se juega juntos): cuando un chico llega a la meta (10 puntos = 30 minutos; 25 = 1 hora, se cambia al editar), su
-misión pasa a ser ayudar al otro. Recién cuando **todos** llegaron se puede canjear (con el código) y a cada uno se le descuenta la meta; lo que
-sobra se acumula de un día para el otro.
+**El premio es de los dos** (se juega juntos), **por niveles** (`hogar/config.premios`: 10 puntos = 30 minutos, 20 = 1 hora) y **día por medio**
+(`hogar/config.juego`: desde el 1-dic-2026, cada 2 días; Mauro, 1-dic). Cuando un chico llega al primer nivel su misión es ayudar al otro. Se canjea
+sólo el **día de juego**, cuando **todos** llegaron al nivel (con el código), y a cada uno se le descuentan esos puntos; el día sin juego los
+puntos se juntan para el siguiente. Si faltan `premios` o `juego` (una app vieja los borró al guardar), la página usa los valores de siempre.
 
-**Hecha entre los dos** (Mauro, 1-dic): una actividad de UNA vez que no es de un solo chico pregunta «¿solo o con …?»; si fue juntos, los
-puntos se reparten (un `movimiento` por chico con la mitad, nombre «… (juntos)») y queda hecha para los dos. Sólo se ofrece con quien todavía no la hizo ese día.
+**Hecha entre los dos** (Mauro, 1-dic): toda actividad que suma, no es de un solo chico y no es **personal** (`personal: true`: la higiene y
+comer) pregunta «¿solo o con …?»; si fue juntos, los puntos se reparten (un `movimiento` por chico con la mitad, nombre «… (juntos)»). En las
+de UNA vez sólo se ofrece con quien todavía no la hizo ese día. «Personal» se marca al editar.
 
 **Auditoría** (con candado): por día (últimos 7) muestra cuántas veces se marcó cada actividad y cuánto suma. «Corregir» deja elegir cuántas
 marcas quitar; cada una se anula con un movimiento `deshacer` (nada se borra).
