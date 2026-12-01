@@ -8,10 +8,10 @@ App para que los chicos sumen puntos por tareas de la casa (juntar ropa sucia, t
 
 ## Puesta en marcha
 
-> Reglas actuales: **v4** (una sola sesión para toda la casa). Si el repo tiene una versión más nueva que la publicada, el panel avisa «reglas sin publicar».
+> Reglas actuales: **v5** (una sola sesión; calendario de la tele y de actividades). Si el repo tiene una versión más nueva que la publicada, el panel avisa «reglas sin publicar».
 
 1. Firebase `casapuntos-743e8`: Firestore creado y **Authentication → Email/contraseña** activado.
-2. Publicar las reglas **v4**: el panel arma el texto con los UID (`proyectos/casapuntos`, solapa «La puerta»). Este repo guarda sólo la plantilla `firestore.rules`.
+2. Publicar las reglas **v5**: el panel arma el texto con los UID (`proyectos/casapuntos`, solapa «La puerta»). Este repo guarda sólo la plantilla `firestore.rules`.
 3. Publicar la página: GitHub Pages (Settings → Pages → rama `main`, carpeta raíz).
 4. Crear las cuentas en Authentication y darles acceso desde la app (⚙ Papás → Cuentas con acceso): una por adulto y **una compartida para los chicos**.
 5. La primera vez que entra un adulto, las actividades se cargan solas.
@@ -24,6 +24,12 @@ App para que los chicos sumen puntos por tareas de la casa (juntar ropa sucia, t
 - **Con el código de papá y mamá**: abrir la auditoría, corregir y deshacer, editar actividades, premio y chicos, y canjear el premio.
 - El código inicial es **1114**. Se cambia en ✏ Editar (el campo aparece vacío: el código no se muestra). En la base se guarda sólo una huella con sal.
 - Cinco códigos incorrectos seguidos bloquean 30 segundos.
+
+## El calendario de los chicos (📅)
+
+**Tele.** Un día con tele y dos sin. Cada día de tele elige uno, en este orden: Yacko → Flor → Kala → Mauro. El primero es el jueves 3 de diciembre (elige Yacko); el 1 y el 2 son días sin tele. La pantalla muestra lo de hoy, los próximos nueve días y lo que pasó. Lo de hoy lo anota cualquiera (si se vio y quién eligió); corregir o anotar otro día pide el código.
+
+**Actividades.** Los chicos tocan «Proponer una actividad» (qué, día, hora y para quién): queda **esperando a papá o mamá**. Con el código se aprueba, se cambia o se rechaza, y se le pueden poner puntos: ese día aparece entre las tareas del chico con una ⭐ y suma al hacerla. También se ven las actividades que vienen de la agenda de Timón (📅 Timón).
 
 ## El contador de cada actividad
 

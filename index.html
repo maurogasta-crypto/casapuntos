@@ -192,6 +192,28 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .aud-total{margin-top:8px;font-weight:700;color:var(--muted)}
 .stepper{display:flex;align-items:center;justify-content:center;gap:18px;font-family:var(--font-display);font-size:2rem;font-weight:700}
 .stepper .btn{font-size:1.6rem;min-width:56px}
+.tabs,.subtabs{display:flex;gap:8px}
+.tabs button,.subtabs button{flex:1;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:10px;font-weight:800;font-family:var(--font-display);font-size:1.05rem}
+.tabs button[aria-pressed="true"],.subtabs button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.subtabs button{font-size:.95rem;padding:8px}
+.pend{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--danger);color:var(--surface);font-size:.8rem;margin-left:4px}
+.tele-hoy{flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap}
+.tele-hoy .btn{flex-basis:100%}
+.tele-hoy.si{background:color-mix(in srgb,var(--coin) 22%,var(--surface))}
+.tele-ico{font-size:3rem;line-height:1}
+.tele-txt{flex:1;min-width:0}
+.tele-txt h2{font-size:1.4rem}
+.tele-txt p{margin:.2rem 0 0}
+.tele-ok{color:var(--ok);font-weight:800}
+.quien-tele{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.chip{display:inline-block;border-radius:999px;padding:2px 8px;font-size:.75rem;font-weight:800;white-space:nowrap}
+.chip.timon{background:color-mix(in srgb,var(--accent) 14%,var(--surface));color:var(--accent)}
+.chip.prop{background:color-mix(in srgb,var(--coin) 35%,var(--surface));color:var(--coin-ink)}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}
+.chip.pts{background:var(--coin);color:var(--coin-ink)}
+.dia-act li{align-items:center}
+.btns.izq{justify-content:flex-start}
+.task.especial{border-color:var(--coin);background:color-mix(in srgb,var(--coin) 14%,var(--surface))}
 </style>
 </head>
 <body>
@@ -219,7 +241,7 @@ const auth = getAuth(fbApp);
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-6';
+var VERSION = 'casapuntos-7';
 var COLORS = ['#3b4cf0', '#e5484d', '#12a594', '#f76b15', '#8e4ec6', '#0090ff'];
 var $ = function (s, r) { return (r || document).querySelector(s) };
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
@@ -234,6 +256,8 @@ function lsSet(k, v) { try { localStorage.setItem(k, v) } catch (e) { } }
 var DEFAULTS = {
   goal: 10, reward: '30 minutos de videojuegos',
   kids: [{ id: 'yacko', name: 'Yacko' }, { id: 'kala', name: 'Kala' }],
+  adultos: [{ id: 'flor', name: 'Flor' }, { id: 'mauro', name: 'Mauro' }],
+  tele: { registroDesde: '2026-12-01', inicio: '2026-12-03', ciclo: ['tele', 'sin', 'sin'], electores: ['yacko', 'flor', 'kala', 'mauro'] },
   tasks: [
     { id: 'cama', icon: '🛏️', name: 'Sacudir y tender la cama', pts: 1.5, veces: 1 },
     { id: 'dientes', icon: '🪥', name: 'Lavarse muy bien los dientes después de comer', pts: 0.5, veces: 0 },
@@ -289,6 +313,8 @@ function mensajeEquipo(k) {
 }
 function etiquetaDia(d) {
   if (d === today()) return 'Hoy';
+  var man = new Date(); man.setDate(man.getDate() + 1);
+  if (d === man.getFullYear() + '-' + String(man.getMonth() + 1).padStart(2, '0') + '-' + String(man.getDate()).padStart(2, '0')) return 'Mañana';
   var ayer = new Date(); ayer.setDate(ayer.getDate() - 1);
   if (d === ayer.getFullYear() + '-' + String(ayer.getMonth() + 1).padStart(2, '0') + '-' + String(ayer.getDate()).padStart(2, '0')) return 'Ayer';
   return new Date(d + 'T12:00:00').toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' });
@@ -390,7 +416,7 @@ function visibles(kid) {
   return tasks().filter(function (t) {
     if (t.para && t.para !== kid.id) return false;
     return true;
-  });
+  }).concat(especialesDe(kid));
 }
 function kidActual() {
   var ks = kids(); if (!ks.length) return null;
@@ -416,6 +442,7 @@ function render() {
     return;
   }
   if (!cfg) { pantallaSimple('<h1>Casa de Puntos</h1><p class="muted">Cargando las actividades…</p>' + pie()); return }
+  if (vista === 'cal') return renderCal();
   var k = kidActual(); if (!k) { pantallaSimple('<p>Agregá un chico desde Configuración.</p>' + pie()); return }
   var td = today(), g = goal(), pts = saldo(k.id), listo = pts >= g;
   var lista = visibles(k);
@@ -442,7 +469,7 @@ function render() {
     /* La marca de la esquina: una actividad de UNA vez lleva el tic verde; si se marcó de más (dos celulares a la vez), en vez del tic va el contador
        en alerta. Una actividad «cada vez» lleva siempre el contador de cuántas veces se marcó hoy, y desde la tercera se pinta de aviso. */
     var multi = unaVez && n > 1, contar = (!unaVez && n > 0) || multi;
-    var cls = 'task' + (pen ? ' pen' : '') + (unaVez && hecha ? ' done' : '') + (multi ? ' multi' : '') + (anim.flash === t.id ? ' flash' : '');
+    var cls = 'task' + (t.especial ? ' especial' : '') + (pen ? ' pen' : '') + (unaVez && hecha ? ' done' : '') + (multi ? ' multi' : '') + (anim.flash === t.id ? ' flash' : '');
     var sub = multi ? 'Marcada ' + n + ' veces hoy' : (unaVez && hecha) ? 'Hecho hoy' : sgn(t.pts) + (Math.abs(t.pts) === 1 ? ' punto' : ' puntos') + (!unaVez ? ' · cada vez' : '');
     var cnt = contar ? '<span class="cnt' + (pen ? ' neg' : '') + (n >= 3 || multi ? ' mucho' : '') + '" role="img" aria-label="Marcada ' + n + (n === 1 ? ' vez' : ' veces') + ' hoy">×' + n + '</span>' : '';
     return '<button class="' + cls + '" data-act="task" data-id="' + esc(t.id) + '"><span class="ico">' + esc(t.icon) + '</span><span class="nm">' + esc(t.name) + '</span><span class="tp">' + sub + '</span>' +
@@ -477,7 +504,7 @@ function render() {
       '<div class="btns"><button class="btn" data-act="cerrar-audit">🔓 Cerrar auditoría</button></div></section>';
   }
   $('#app').innerHTML = '<div class="wrap">' +
-    '<header><h1>Casa de Puntos</h1><button class="gear" data-act="settings">⚙ Editar</button></header>' +
+    cabecera() +
     kidsH + equipo +
     '<section class="board">' +
       '<div class="board-top"><div class="score"><span class="n' + (pts < 0 ? ' neg' : '') + (anim.bump ? ' bump' : '') + '">' + fmt(pts) + '</span><span class="l">puntos de ' + esc(k.name) + '</span></div>' +
@@ -553,7 +580,7 @@ function abrirAuditoria() {
 
 /* ---------- acciones ---------- */
 function hacerTarea(id, btn) {
-  var k = kidActual(), t = tasks().find(function (x) { return x.id === id });
+  var k = kidActual(), t = k && visibles(k).find(function (x) { return x.id === id });
   if (!k || !t) return;
   var n = vecesHoy(k.id, id);
   if (t.pts > 0 && t.veces === 1 && n > 0) {
@@ -585,6 +612,143 @@ function deshacerMov(id) {
   conCodigo('¿Deshacer este movimiento?', 'Papá o mamá: ingresá el PIN para anular "' + (m.nombre || m.tipo) + '". Queda anotado en el registro.', function () {
     nuevoMov({ tipo: 'deshacer', kid: m.kid, pts: 0, deshace: id, nombre: 'Se deshizo: ' + (m.nombre || m.tipo) });
   });
+}
+
+/* ---------- calendario: la tele y las actividades de los chicos ---------- */
+/* La tele va por un ciclo fijo (`hogar/config.tele`): un día con tele y dos sin; cada día de tele elige el que sigue en
+   `electores` (los chicos con Flor y Mauro intercalados). Lo que pasó de verdad se anota en `tele/{día}`: si se vio y quién eligió. */
+var TELE_DEF = { registroDesde: '2026-12-01', inicio: '2026-12-03', ciclo: ['tele', 'sin', 'sin'], electores: ['yacko', 'flor', 'kala', 'mauro'] };
+var ADULTOS_DEF = [{ id: 'flor', name: 'Flor' }, { id: 'mauro', name: 'Mauro' }];
+var teleDocs = {}, actividades = [], agendaTimon = [], vista = lsGet('cp.vista') || 'puntos', subCal = lsGet('cp.subcal') || 'tele';
+function teleCfg() { return (cfg && cfg.tele) || TELE_DEF }
+function personas() { return kids().concat((cfg && cfg.adultos) || ADULTOS_DEF) }
+function nombreDe(id) { if (id === 'todos') return 'los dos'; var p = personas().find(function (x) { return x.id === id }); return p ? p.name : (id || '') }
+function sumarDia(d, n) { var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0') }
+function diasEntre(a, b) { return Math.round((Date.parse(b + 'T12:00:00Z') - Date.parse(a + 'T12:00:00Z')) / 864e5) }
+function planTele(dia) {
+  var c = teleCfg(), L = c.ciclo.length, n = diasEntre(c.inicio, dia), pos = ((n % L) + L) % L;
+  if (c.ciclo[pos] !== 'tele') return { tele: false, n: pos, de: L - 1 };
+  var E = c.electores, v = Math.floor(n / L);
+  return { tele: true, elige: E[((v % E.length) + E.length) % E.length] };
+}
+function guardarTele(dia, visto, eligio) {
+  var d = { dia: dia, visto: !!visto, por: user.uid, porNombre: (ficha && ficha.nombre) || '', at: serverTimestamp() };
+  if (visto && eligio) d.eligio = eligio;
+  return setDoc(doc(db, 'tele', dia), d).catch(function (e) { console.error(e); errorDatos = 'no se pudo guardar'; render() });
+}
+function anotarTele(dia) {
+  var p = planTele(dia);
+  var m = openModal('<h2>' + (dia === today() ? 'La tele de hoy' : 'La tele del ' + esc(etiquetaDia(dia))) + '</h2>' +
+    '<p>' + (p.tele ? 'Tocaba tele y elegía <b>' + esc(nombreDe(p.elige)) + '</b>.' : 'Era un día sin tele.') + ' ¿Quién eligió?</p>' +
+    '<div class="quien-tele">' + personas().map(function (x) { return '<button class="btn' + (p.tele && x.id === p.elige ? ' primary' : '') + '" data-eligio="' + esc(x.id) + '">' + esc(x.name) + '</button>' }).join('') + '</div>' +
+    '<div class="btns"><button class="btn" id="tvNo">No vimos tele</button><button class="btn" id="tvCancel">Cancelar</button></div>');
+  m.addEventListener('click', function (e) { var b = e.target.closest('[data-eligio]'); if (b) { guardarTele(dia, true, b.dataset.eligio); closeModal(); if (!reduce) burst(innerWidth / 2, innerHeight / 3, 30, 6) } });
+  $('#tvNo', m).onclick = function () { guardarTele(dia, false); closeModal() };
+  $('#tvCancel', m).onclick = closeModal;
+}
+function teleHtml() {
+  var hoy = today(), p = planTele(hoy), r = teleDocs[hoy];
+  var hoyH = '<section class="board tele-hoy' + (p.tele ? ' si' : '') + '"><div class="tele-ico">' + (p.tele ? '📺' : '🚫') + '</div><div class="tele-txt">' +
+    (p.tele ? '<h2>Hoy hay tele</h2><p>Elige <b>' + esc(nombreDe(p.elige)) + '</b></p>' : '<h2>Hoy no hay tele</h2><p>Día ' + p.n + ' de ' + p.de + ' sin tele</p>') +
+    (r ? '<p class="tele-ok">' + (r.visto ? '✓ Se vio tele · eligió ' + esc(nombreDe(r.eligio)) : '✓ Anotado: no se vio tele') + '</p>' : '') + '</div>' +
+    (r ? '<button class="btn" data-act="tele-corregir" data-dia="' + hoy + '">Corregir (código)</button>' : '<button class="btn primary" data-act="tele-anotar" data-dia="' + hoy + '">Anotar la tele de hoy</button>') + '</section>';
+  var prox = '';
+  for (var i = 1; i <= 9; i++) {
+    var d = sumarDia(hoy, i), q = planTele(d);
+    prox += '<li><span>' + esc(etiquetaDia(d)) + '</span><span>' + (q.tele ? '📺 elige <b>' + esc(nombreDe(q.elige)) + '</b>' : '<span class="muted">sin tele</span>') + '</span></li>';
+  }
+  var hist = '';
+  for (var j = 1; j <= 14; j++) {
+    var dd = sumarDia(hoy, -j), qq = planTele(dd), rr = teleDocs[dd];
+    if (dd < (teleCfg().registroDesde || TELE_DEF.registroDesde)) break;
+    if (!qq.tele && !rr) continue;
+    hist += '<li><span>' + esc(etiquetaDia(dd)) + (qq.tele ? ' · tocaba ' + esc(nombreDe(qq.elige)) : '') + '</span><span>' +
+      (rr ? (rr.visto ? '📺 eligió <b>' + esc(nombreDe(rr.eligio)) + '</b>' : 'no se vio') : '<span class="muted">sin anotar</span>') +
+      ' <button class="mini" data-act="tele-corregir" data-dia="' + dd + '">' + (rr ? 'corregir' : 'anotar') + '</button></span></li>';
+  }
+  return hoyH + '<section class="log"><h2>Los próximos días</h2><ul>' + prox + '</ul></section>' +
+    '<section class="log"><h2>Lo que pasó</h2><ul>' + (hist || '<li class="empty">Todavía no hay días anotados.</li>') + '</ul></section>';
+}
+
+/* Las actividades de los chicos: las que vienen de la agenda de Timón (`agenda/timon`, la arma Timón), las aprobadas
+   (`actividades/`, estado «aprobada») y las que proponen los chicos (estado «propuesta», esperan a papá o mamá). */
+function actividadesDelDia(d) {
+  var out = [];
+  agendaTimon.forEach(function (e) { if (e && e.dia === d) out.push({ fuente: 'timon', titulo: e.titulo, hora: e.hora || '', para: e.para || 'todos', id: e.id }) });
+  actividades.forEach(function (a) { if (a.dia === d && a.estado !== 'rechazada') out.push({ fuente: a.estado, titulo: a.titulo, hora: a.hora || '', para: a.para || 'todos', pts: a.pts || 0, id: a.id }) });
+  return out.sort(function (a, b) { return (a.hora || '99').localeCompare(b.hora || '99') });
+}
+function actividadesHtml() {
+  var hoy = today(), dias = '';
+  for (var i = 0; i < 14; i++) {
+    var d = sumarDia(hoy, i), l = actividadesDelDia(d);
+    if (!l.length && i > 0) continue;
+    dias += '<section class="log dia-act"><h2>' + esc(etiquetaDia(d)) + '</h2><ul>' + (l.map(function (a) {
+      var marca = a.fuente === 'timon' ? '<span class="chip timon">📅 Timón</span>' : a.fuente === 'propuesta' ? '<span class="chip prop">⏳ espera a papá o mamá</span>' : '<span class="chip ok">✓ aprobada</span>';
+      var btn = a.fuente === 'timon' ? '' : '<button class="mini" data-act="act-revisar" data-id="' + esc(a.id) + '">' + (a.fuente === 'propuesta' ? 'revisar' : 'cambiar') + '</button>';
+      return '<li><span>' + (a.hora ? '<b>' + esc(a.hora) + '</b> ' : '') + esc(a.titulo) + ' <small class="muted">· ' + esc(nombreDe(a.para)) + '</small>' + (a.pts ? ' <span class="chip pts">⭐ ' + sgn(a.pts) + '</span>' : '') + '</span><span>' + marca + ' ' + btn + '</span></li>';
+    }).join('') || '<li class="empty">Nada para hoy.</li>') + '</ul></section>';
+  }
+  return '<div class="btns izq"><button class="btn primary" data-act="act-proponer">＋ Proponer una actividad</button></div>' + dias;
+}
+function formActividad(a, adulto) {
+  a = a || {};
+  var para = '<option value="todos">Los dos</option>' + kids().map(function (k) { return '<option value="' + esc(k.id) + '"' + (a.para === k.id ? ' selected' : '') + '>' + esc(k.name) + '</option>' }).join('');
+  return '<label class="field">¿Qué?<input type="text" id="acT" maxlength="80" value="' + esc(a.titulo || '') + '" placeholder="Ej: Ir a la plaza"></label>' +
+    '<label class="field">Día<input type="date" id="acD" value="' + esc(a.dia || today()) + '" min="' + today() + '"></label>' +
+    '<label class="field">Hora (si tiene)<input type="time" id="acH" value="' + esc(a.hora || '') + '"></label>' +
+    '<label class="field">¿Para quién?<select id="acP">' + para + '</select></label>' +
+    (adulto ? '<label class="field">Puntos si la hacen (0 = sin puntos)<input type="text" inputmode="decimal" id="acPts" value="' + esc(String(a.pts || 0).replace('.', ',')) + '"></label>' : '') +
+    '<div class="err" id="acErr"></div>';
+}
+function leerForm(m, adulto) {
+  var t = $('#acT', m).value.trim(), d = $('#acD', m).value;
+  if (!t) { $('#acErr', m).textContent = 'Escribí qué actividad es.'; return null }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { $('#acErr', m).textContent = 'Elegí el día.'; return null }
+  var x = { titulo: t, dia: d, hora: $('#acH', m).value || '', para: $('#acP', m).value };
+  if (adulto) { var n = parseFloat(String($('#acPts', m).value).replace(',', '.')); x.pts = isNaN(n) ? 0 : Math.max(-5, Math.min(10, Math.round(n * 10) / 10)) }
+  return x;
+}
+function proponerActividad() {
+  var m = openModal('<h2>Proponer una actividad</h2><p class="muted">Queda esperando hasta que papá o mamá la aprueben.</p>' + formActividad({}, false) +
+    '<div class="btns"><button class="btn" id="acNo">Cancelar</button><button class="btn primary" id="acSi">Proponer</button></div>');
+  $('#acT', m).focus(); $('#acNo', m).onclick = closeModal;
+  $('#acSi', m).onclick = function () {
+    var x = leerForm(m, false); if (!x) return;
+    addDoc(collection(db, 'actividades'), Object.assign(x, { estado: 'propuesta', pts: 0, origen: 'chicos', por: user.uid, porNombre: (ficha && ficha.nombre) || '', at: serverTimestamp() }))
+      .then(function () { closeModal(); if (!reduce) burst(innerWidth / 2, innerHeight / 3, 30, 6) }).catch(function (e) { $('#acErr', m).textContent = 'No se pudo guardar (' + (e.code || e.message) + ').' });
+  };
+}
+function revisarActividad(id) {
+  var a = actividades.find(function (x) { return x.id === id }); if (!a) return;
+  askPin('Revisar actividad', 'Papá o mamá: ingresá el código para aprobar, cambiar o rechazar «' + a.titulo + '».', function () {
+    var m = openModal('<h2>' + (a.estado === 'propuesta' ? 'Propuesta de los chicos' : 'Cambiar actividad') + '</h2>' + formActividad(a, true) +
+      '<div class="btns"><button class="btn danger" id="acRech">Rechazar</button><button class="btn" id="acNo">Cancelar</button><button class="btn primary" id="acSi">' + (a.estado === 'propuesta' ? 'Aprobar' : 'Guardar') + '</button></div>');
+    $('#acNo', m).onclick = closeModal;
+    var guardar = function (estado) {
+      var x = leerForm(m, true); if (!x) return;
+      setDoc(doc(db, 'actividades', id), Object.assign(x, { estado: estado, revisadoPor: (ficha && ficha.nombre) || '', actualizadoEn: serverTimestamp() }), { merge: true })
+        .then(closeModal).catch(function (e) { $('#acErr', m).textContent = 'No se pudo guardar (' + (e.code || e.message) + ').' });
+    };
+    $('#acSi', m).onclick = function () { guardar('aprobada') };
+    $('#acRech', m).onclick = function () { guardar('rechazada') };
+  });
+}
+/* Una actividad aprobada con puntos aparece ese día entre las tareas del chico (o de los dos), una vez. */
+function especialesDe(kid) {
+  var d = today();
+  return actividades.filter(function (a) { return a.estado === 'aprobada' && a.dia === d && a.pts && (a.para === 'todos' || a.para === kid.id) })
+    .map(function (a) { return { id: 'act:' + a.id, icon: '⭐', name: a.titulo, pts: a.pts, veces: 1, especial: true } });
+}
+function renderCal() {
+  var pend = actividades.filter(function (a) { return a.estado === 'propuesta' }).length;
+  $('#app').innerHTML = '<div class="wrap">' + cabecera() +
+    '<div class="subtabs"><button data-act="subcal" data-v="tele" aria-pressed="' + (subCal === 'tele') + '">📺 Tele</button><button data-act="subcal" data-v="act" aria-pressed="' + (subCal === 'act') + '">🗓 Actividades' + (pend ? ' <span class="pend">' + pend + '</span>' : '') + '</button></div>' +
+    (subCal === 'tele' ? teleHtml() : actividadesHtml()) + pie() + '</div>';
+}
+function cabecera() {
+  return '<header><h1>Casa de Puntos</h1><button class="gear" data-act="settings">⚙ Editar</button></header>' +
+    '<nav class="tabs"><button data-act="vista" data-v="puntos" aria-pressed="' + (vista !== 'cal') + '">⭐ Puntos</button><button data-act="vista" data-v="cal" aria-pressed="' + (vista === 'cal') + '">📅 Calendario</button></nav>';
 }
 
 /* ---------- corregir marcas (adultos, con el código) ---------- */
@@ -684,7 +848,7 @@ function openSettings() {
       draft.kids.forEach(function (k) { k.name = (k.name || '').trim() || 'Sin nombre' });
       draft.tasks.forEach(function (t) { t.name = (t.name || '').trim() || 'Tarea'; t.icon = (t.icon || '').trim() || '⭐' });
       var nuevo = { goal: draft.goal, reward: draft.reward.trim() || 'Premio', kids: draft.kids, tasks: draft.tasks };
-      Promise.all([setDoc(doc(db, 'hogar', 'config'), nuevo), draft.pin ? guardarPin(draft.pin) : Promise.resolve()])
+      Promise.all([setDoc(doc(db, 'hogar', 'config'), nuevo, { merge: true }), draft.pin ? guardarPin(draft.pin) : Promise.resolve()])
         .then(function () { draft = null; closeModal() }).catch(function (er) { $('#sErr', m).textContent = 'No se pudo guardar: ' + (er.code || er.message) });
     }
   });
@@ -700,6 +864,12 @@ $('#app').addEventListener('click', function (e) {
   if (a === 'kid') { selKid = b.dataset.id; lsSet('cp.kid', selKid); sig = ''; return render() }
   if (a === 'task') return hacerTarea(b.dataset.id, b);
   if (a === 'entregar') return entregarPremio();
+  if (a === 'vista') { vista = b.dataset.v; lsSet('cp.vista', vista); return render() }
+  if (a === 'subcal') { subCal = b.dataset.v; lsSet('cp.subcal', subCal); return render() }
+  if (a === 'tele-anotar') return anotarTele(b.dataset.dia);
+  if (a === 'tele-corregir') { var dt = b.dataset.dia; return askPin('Corregir la tele', 'Papá o mamá: ingresá el código para cambiar lo anotado del ' + etiquetaDia(dt) + '.', function () { anotarTele(dt) }) }
+  if (a === 'act-proponer') return proponerActividad();
+  if (a === 'act-revisar') return revisarActividad(b.dataset.id);
   if (a === 'abrir-audit') return abrirAuditoria();
   if (a === 'cerrar-audit') { auditHasta = 0; return render() }
   if (a === 'undo') return deshacerMov(b.dataset.id);
@@ -754,6 +924,15 @@ function arrancarDatos() {
     });
     var nueva = movs.length + ':' + movs.map(function (m) { return m.id + (m.pts || 0) }).join('|');
     if (nueva !== sig) { sig = nueva; render() }
+  }, falla));
+  subs.push(onSnapshot(collection(db, 'tele'), function (s) {
+    teleDocs = {}; s.docs.forEach(function (d) { teleDocs[d.id] = d.data() }); if (vista === 'cal') render();
+  }, falla));
+  subs.push(onSnapshot(collection(db, 'actividades'), function (s) {
+    actividades = s.docs.map(function (d) { var x = d.data(); x.id = d.id; return x }); sig = ''; render();
+  }, falla));
+  subs.push(onSnapshot(doc(db, 'agenda', 'timon'), function (s) {
+    agendaTimon = (s.exists() && Array.isArray(s.data().eventos)) ? s.data().eventos : []; if (vista === 'cal') render();
   }, falla));
   subs.push(onSnapshot(doc(db, 'hogar', 'pin'), function (s) {
     pinDoc = s.exists() ? s.data() : null;

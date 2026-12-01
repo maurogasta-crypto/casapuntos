@@ -2,6 +2,9 @@ rules_version = '2';
 
 // ═══════════════════════════════════════════════════════════════
 //  CASA DE PUNTOS — reglas de Firestore del proyecto casapuntos-743e8
+//  v5 · 2026-12-01 · el CALENDARIO de los chicos: `tele/` (qué día se vio y quién eligió), `actividades/`
+//                    (las que proponen los chicos y aprueban los padres) y `agenda/timon` (lo que arma Timón).
+//                    El agente (Claude) también escribe ahí y puede CORREGIR puntos (sólo con un `deshacer`).
 //  v4 · 2026-12-01 · UNA sola sesión para toda la casa (sin roles adulto/chicos).
 //                    Lo delicado (auditoría, correcciones, editar, canjear) lo
 //                    protege el código de 4 números DENTRO de la app; en la base
@@ -19,12 +22,16 @@ rules_version = '2';
 //
 //  Quién es quién:
 //    soyYo()    el dueño (Mauro): todo, y es el único que da de alta otras cuentas.
-//    esAgente() el agente de Claude: LEE todo y puede cambiar `hogar/config`; no escribe puntos.
+//    esAgente() el agente de Claude: LEE todo; cambia `hogar/config`, sincroniza el calendario y
+//               corrige puntos sólo anulando (un `deshacer`), nunca sumando (Mauro, 1-dic-2026).
 //    activa()   cualquier cuenta con ficha activa en `usuarios/` (la de la casa): ve y anota todo.
 //
 //  Qué guarda cada colección:
 //    hogar/config   chicos, actividades, puntos del premio.
 //    hogar/pin      la huella con sal del código de papá y mamá ({salt, hash}); nunca el código.
+//    tele/{día}     la tele de cada día: si se vio y quién eligió.
+//    actividades/   lo que proponen los chicos y aprueban los padres (y lo especial del día, con puntos).
+//    agenda/timon   las actividades de los chicos que arma Timón para los próximos días.
 //    hogar/firma    la llave de firma de la APK (no secreta; sólo cuentas con sesión). Ver CLAUDE.md.
 //    movimientos/   el registro: cada tarea, premio y deshacer. Se crea y se lee;
 //                   NUNCA se edita ni se borra (deshacer es otro movimiento que anula al anterior).
@@ -85,8 +92,40 @@ service cloud.firestore {
 
     match /movimientos/{id} {
       allow get, list: if dentro() || esAgente();
-      allow create: if dentro() && movValido();
+      allow create: if movValido() && (dentro()
+        || (esAgente() && request.resource.data.tipo == 'deshacer' && request.resource.data.pts == 0));
       allow update, delete: if false;
+    }
+
+    // La tele: un documento por día (el id ES el día). Se anota y se corrige; no se borra.
+    match /tele/{dia} {
+      allow get, list: if dentro() || esAgente();
+      allow create, update: if (dentro() || esAgente())
+        && dia.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.dia == dia
+        && request.resource.data.visto is bool
+        && request.resource.data.keys().hasOnly(['dia', 'visto', 'eligio', 'por', 'porNombre', 'at', 'nota']);
+      allow delete: if false;
+    }
+
+    // Las actividades de los chicos. No se borran: una que no va queda «rechazada».
+    match /actividades/{id} {
+      allow get, list: if dentro() || esAgente();
+      allow create, update: if (dentro() || esAgente())
+        && request.resource.data.keys().hasOnly(['titulo', 'dia', 'hora', 'para', 'estado', 'pts', 'origen', 'por', 'porNombre', 'at', 'revisadoPor', 'actualizadoEn', 'nota'])
+        && request.resource.data.titulo is string && request.resource.data.titulo.size() > 0 && request.resource.data.titulo.size() <= 80
+        && request.resource.data.dia is string && request.resource.data.dia.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.estado in ['propuesta', 'aprobada', 'rechazada']
+        && (!('pts' in request.resource.data) || (request.resource.data.pts is number && request.resource.data.pts >= -5 && request.resource.data.pts <= 10));
+      allow delete: if false;
+    }
+
+    // Lo que Timón le muestra a los chicos: los próximos días de sus actividades, ya armados (regla 3 del ecosistema).
+    match /agenda/{doc} {
+      allow get: if dentro() || esAgente();
+      allow create, update: if (dentro() || esAgente()) && doc == 'timon'
+        && request.resource.data.eventos is list && request.resource.data.eventos.size() <= 200;
+      allow list, delete: if false;
     }
 
     match /usuarios/{uid} {

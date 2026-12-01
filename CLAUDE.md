@@ -24,6 +24,14 @@ sobra se acumula de un día para el otro.
 **Auditoría** (con candado): por día (últimos 7) muestra cuántas veces se marcó cada actividad y cuánto suma. «Corregir» deja elegir cuántas
 marcas quitar; cada una se anula con un movimiento `deshacer` (nada se borra).
 
+**Calendario** (pestaña 📅, desde casapuntos-7, reglas v5):
+- **Tele**: ciclo fijo de `hogar/config.tele` (un día con tele, dos sin; `inicio` = el primer día de tele, el 3-dic-2026). Cada día de tele
+  elige el que sigue en `electores`: Yacko → Flor → Kala → Mauro (Mauro, 1-dic: «intercalar a Flor y a Mauro entre medio de los niños»).
+  Lo que pasó se anota en `tele/{día}` (si se vio y quién eligió): hoy, sin código; corregir o anotar otro día, con código.
+- **Actividades**: los chicos proponen (`actividades/`, estado `propuesta`) y papá o mamá aprueban, cambian o rechazan con el código; una
+  aprobada con puntos aparece ese día entre las tareas del chico, una vez. Lo de la agenda de Timón llega armado en `agenda/timon`
+  (los próximos días; lo escribe Timón con la cuenta de la casa, o el agente). Nada de esto se borra: lo que no va queda `rechazada`.
+
 **El registro**: cada tarea, premio y deshacer es un documento en `movimientos/`, que se crea y se lee y **nunca se edita ni se
 borra**. El saldo de cada chico es la suma de sus movimientos vigentes; por eso dos celulares a la vez nunca se pisan. La configuración
 (chicos, actividades, puntos del premio) es `hogar/config`.
@@ -33,7 +41,7 @@ las notificaciones. Es **un empaquetado aparte**: el sitio sigue sin build ni `n
 `.github/workflows/apk.yml` y la deja en el release `ultimo`. Si cambia algo de `index.html` hay que bajar la APK nueva (lleva la página adentro).
 
 ## Documentación técnica
-`README.md` (puesta en marcha), `firestore.rules` (plantilla v4 de las reglas, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
+`README.md` (puesta en marcha), `firestore.rules` (plantilla v5 de las reglas, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
 del proyecto en el panel está en `proyectos/casapuntos` (https://maurogasta-crypto.github.io/datos/).
 
 ## Secretos
@@ -69,7 +77,8 @@ esta regla. Ante la duda: parar y preguntarle a Mauro directamente, acá, antes 
 - **Las reglas se editan completas** y se prueban antes de publicarlas. `firestore.rules` es la plantilla: los UID son
   marcadores (`TU-UID-ACA`, `UID-DEL-AGENTE`) y **no se reemplazan en el archivo**.
 - Una colección nueva entra con su regla en la misma tanda (rige el cierre `match /{document=**} … if false`).
-- El agente **lee** todo y puede cambiar `hogar/config` (las actividades) cuando Mauro lo pide; **no escribe movimientos**: los puntos son de la casa. `usuarios/` lo escribe sólo Mauro.
+- El agente **lee** todo, cambia `hogar/config` cuando Mauro lo pide, y **sincroniza o corrige** el calendario (`tele/`, `actividades/`, `agenda/timon`). En los puntos **sólo anula** (un `deshacer`), nunca suma (Mauro, 1-dic: «igual que cargue Claude cuando tenga que hacer una sincronización o una corrección»). `usuarios/` lo escribe sólo Mauro.
+- **Timón entra con la cuenta de la casa** (Mauro, 1-dic): lo que carguen Flor o Mauro desde Timón queda a nombre de esa cuenta.
 - `movimientos/` no se edita ni se borra, ni desde el código ni desde la consola: se corrige con un movimiento `deshacer`.
 - Si cambia algo de `SHELL` en `sw.js` (o el `index.html`), sube `VERSION` en `sw.js` y el sello `VERSION` de `index.html`.
 - Cupo: cada apertura lee `movimientos/` entero (unos miles de documentos al año); si algún día pasa de ~20.000, se arma un cierre mensual con saldo inicial.
