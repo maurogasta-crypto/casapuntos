@@ -25,6 +25,10 @@ App para que los chicos sumen puntos por tareas de la casa (juntar ropa sucia, t
 - El código inicial es **1114**. Se cambia en ✏ Editar (el campo aparece vacío: el código no se muestra). En la base se guarda sólo una huella con sal.
 - Cinco códigos incorrectos seguidos bloquean 30 segundos.
 
+## El contador de cada actividad
+
+Cada tarjeta lleva en la esquina cuántas veces se marcó **hoy** esa actividad para ese chico: una actividad de **una vez** se marca con el **tic verde**; una de **cada vez** muestra el contador (**×1, ×2…**) y desde la tercera marca se pinta con un aviso, así se ve de un vistazo si alguna se marcó de más. Los descuentos llevan el contador en rojo. Si una actividad de una vez se marcó dos veces (por ejemplo desde dos celulares), el tic se cambia por el contador en alerta. Al corregir en la auditoría, el contador baja solo.
+
 ## Auditoría y correcciones
 
 Debajo de los últimos movimientos de cada chico está la **Auditoría**, cerrada con candado: se abre con el código y se vuelve a cerrar sola a los 2 minutos: por día (hoy y los 6 anteriores) cuántas veces se marcó cada actividad y cuántos puntos suma. Si un chico marcó de más una actividad «cada vez», se toca **corregir**, se elige cuántas marcas quitar (la pantalla muestra cómo queda el saldo) y confirman. Cada marca quitada queda anotada como una corrección en el registro; no se borra nada.

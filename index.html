@@ -159,7 +159,10 @@ html{color-scheme:light}body{margin:0}
 .score .n.neg{color:var(--danger)}
 .task.pen{border-color:color-mix(in srgb,var(--danger) 55%,var(--line))}
 .task.pen .tp{color:var(--danger)}
-.task .cnt{position:absolute;top:8px;right:10px;background:var(--ok-soft);color:var(--ok);font-weight:800;font-size:.75rem;border-radius:999px;padding:2px 8px}
+.task.multi::after{content:none}
+.task .cnt{position:absolute;top:8px;right:8px;min-width:30px;height:30px;padding:0 7px;display:grid;place-items:center;background:var(--ok);color:var(--surface);font-family:var(--font-display);font-weight:700;font-size:1rem;line-height:1;border-radius:999px;font-variant-numeric:tabular-nums;box-shadow:0 2px 0 rgba(0,0,0,.15)}
+.task .cnt.neg{background:var(--danger)}
+.task .cnt.mucho{background:var(--coin);color:var(--coin-ink);outline:3px solid var(--danger);outline-offset:1px}
 .banner{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:var(--coin);color:var(--coin-ink);border-radius:18px;padding:12px 14px;font-weight:800}
 .banner .btn{background:var(--surface);color:var(--ink)} .banner .btn.primary{background:var(--accent);color:var(--accent-ink)}
 .mini{border:0;background:none;color:var(--accent);font-weight:800;text-decoration:underline;padding:0 0 0 6px;font-size:.8rem}
@@ -216,7 +219,7 @@ const auth = getAuth(fbApp);
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-5';
+var VERSION = 'casapuntos-6';
 var COLORS = ['#3b4cf0', '#e5484d', '#12a594', '#f76b15', '#8e4ec6', '#0090ff'];
 var $ = function (s, r) { return (r || document).querySelector(s) };
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
@@ -436,10 +439,14 @@ function render() {
 
   var tareasH = lista.map(function (t) {
     var n = vecesHoy(k.id, t.id), unaVez = t.veces === 1, hecha = n > 0, pen = t.pts < 0;
-    var cls = 'task' + (pen ? ' pen' : '') + (unaVez && hecha ? ' done' : '') + (anim.flash === t.id ? ' flash' : '');
-    var sub = (unaVez && hecha) ? 'Hecho hoy' : sgn(t.pts) + (Math.abs(t.pts) === 1 ? ' punto' : ' puntos') + (!unaVez ? ' · cada vez' : '');
+    /* La marca de la esquina: una actividad de UNA vez lleva el tic verde; si se marcó de más (dos celulares a la vez), en vez del tic va el contador
+       en alerta. Una actividad «cada vez» lleva siempre el contador de cuántas veces se marcó hoy, y desde la tercera se pinta de aviso. */
+    var multi = unaVez && n > 1, contar = (!unaVez && n > 0) || multi;
+    var cls = 'task' + (pen ? ' pen' : '') + (unaVez && hecha ? ' done' : '') + (multi ? ' multi' : '') + (anim.flash === t.id ? ' flash' : '');
+    var sub = multi ? 'Marcada ' + n + ' veces hoy' : (unaVez && hecha) ? 'Hecho hoy' : sgn(t.pts) + (Math.abs(t.pts) === 1 ? ' punto' : ' puntos') + (!unaVez ? ' · cada vez' : '');
+    var cnt = contar ? '<span class="cnt' + (pen ? ' neg' : '') + (n >= 3 || multi ? ' mucho' : '') + '" role="img" aria-label="Marcada ' + n + (n === 1 ? ' vez' : ' veces') + ' hoy">×' + n + '</span>' : '';
     return '<button class="' + cls + '" data-act="task" data-id="' + esc(t.id) + '"><span class="ico">' + esc(t.icon) + '</span><span class="nm">' + esc(t.name) + '</span><span class="tp">' + sub + '</span>' +
-      ((!unaVez && n > 0) ? '<span class="cnt">hoy ×' + n + '</span>' : '') + '</button>';
+      cnt + '</button>';
   }).join('');
 
   var log = activos().filter(function (m) { return m.kid === k.id && (m.tipo === 'tarea' || m.tipo === 'premio') }).sort(function (a, b) { return b.ms - a.ms }).slice(0, 8).map(function (m) {
