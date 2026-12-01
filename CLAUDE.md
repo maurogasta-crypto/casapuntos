@@ -18,6 +18,9 @@ misión pasa a ser ayudar al otro. Recién cuando **todos** llegaron se puede pe
 sobra se acumula de un día para el otro. Los chicos anotan también lo que resta (−5 a +5). Sólo los adultos cambian, crean o editan actividades.
 El código de los adultos (confirma premio, deshacer y configuración) arranca en 1114 y vive en `hogar/pin`.
 
+**Auditoría** (sólo adultos, en la lista de cada chico): por día (últimos 7) muestra cuántas veces se marcó cada actividad y cuánto suma. El botón
+«corregir» pide el código de los adultos y deja elegir cuántas marcas quitar; cada una se anula con un movimiento `deshacer` (nada se borra).
+
 **El registro**: cada tarea, premio, pedido y deshacer es un documento en `movimientos/`, que se crea y se lee y **nunca se edita ni se
 borra** (deshacer es otro movimiento que anula al anterior). El saldo de cada chico es la suma de sus movimientos vigentes; por eso dos
 celulares a la vez nunca se pisan. La configuración (chicos, actividades, puntos del premio) es `hogar/config`; el PIN, `hogar/pin`,

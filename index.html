@@ -184,6 +184,11 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .bar i{display:block;height:100%;border-radius:999px;transition:width .5s ease}
 .eq-v{font-variant-numeric:tabular-nums;font-size:.9rem;color:var(--muted)}
 .eq-msg{margin:0;font-weight:700}
+.audit ul{margin-top:6px}
+.audit select{width:100%}
+.aud-total{margin-top:8px;font-weight:700;color:var(--muted)}
+.stepper{display:flex;align-items:center;justify-content:center;gap:18px;font-family:var(--font-display);font-size:2rem;font-weight:700}
+.stepper .btn{font-size:1.6rem;min-width:56px}
 </style>
 </head>
 <body>
@@ -211,7 +216,7 @@ const auth = getAuth(fbApp);
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-3';
+var VERSION = 'casapuntos-4';
 var COLORS = ['#3b4cf0', '#e5484d', '#12a594', '#f76b15', '#8e4ec6', '#0090ff'];
 var $ = function (s, r) { return (r || document).querySelector(s) };
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
@@ -246,7 +251,7 @@ var DEFAULTS = {
 /* ---------- estado ---------- */
 var user = null, ficha = null, fichaLista = false, cfg = null, pinDoc = null, movs = [], cuentas = [];
 var subs = [], fichaSub = null, datosOn = false, sig = '', anim = { pip: -1, bump: false, flash: null }, errorDatos = '';
-var selKid = lsGet('cp.kid'), installEvt = null;
+var selKid = lsGet('cp.kid'), installEvt = null, auditDia = null;
 
 function rol() { return ficha && ficha.activo !== false ? ficha.rol : null }
 function esPadre() { return rol() === 'padre' }
@@ -280,6 +285,20 @@ function mensajeEquipo(k) {
   if (saldo(k.id) >= g) return '🤝 ¡Llegaste! Tu misión ahora: ayudar a <b>' + esc(nombres(faltan)) + '</b> a juntar los puntos que faltan (' + fmt(Math.max.apply(null, faltan.map(function (x) { return g - saldo(x.id) }))) + ') para jugar juntos.';
   if (listos.length) return '🤝 <b>' + esc(nombres(listos)) + '</b> ya llegó y te va a ayudar. A vos te faltan <b>' + fmt(g - saldo(k.id)) + '</b>.';
   return 'Cuando <b>todos</b> lleguen a ' + fmt(g) + ' puntos, juegan juntos: ' + esc(cfg.reward) + '.';
+}
+function etiquetaDia(d) {
+  if (d === today()) return 'Hoy';
+  var ayer = new Date(); ayer.setDate(ayer.getDate() - 1);
+  if (d === ayer.getFullYear() + '-' + String(ayer.getMonth() + 1).padStart(2, '0') + '-' + String(ayer.getDate()).padStart(2, '0')) return 'Ayer';
+  return new Date(d + 'T12:00:00').toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' });
+}
+function diasRecientes() {
+  var out = [], d = new Date();
+  for (var i = 0; i < 7; i++) { out.push(d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0')); d.setDate(d.getDate() - 1) }
+  return out;
+}
+function marcasDelDia(kidId, dia) {
+  return activos().filter(function (m) { return m.tipo === 'tarea' && m.kid === kidId && m.dia === dia }).sort(function (a, b) { return a.ms - b.ms });
 }
 function pedidosPendientes() {
   var resueltos = {};
@@ -448,6 +467,23 @@ function render() {
       (esPadre() ? ' <button class="mini" data-act="undo" data-id="' + m.id + '">deshacer</button>' : '') + '</span></li>';
   }).join('') || '<li class="empty">Todavía no hay movimientos.</li>';
 
+  var auditoria = '';
+  if (esPadre()) {
+    var dias = diasRecientes(); if (!auditDia || dias.indexOf(auditDia) < 0) auditDia = dias[0];
+    var porTarea = {}, orden = [];
+    marcasDelDia(k.id, auditDia).forEach(function (m) {
+      var g = porTarea[m.task]; if (!g) { g = porTarea[m.task] = { task: m.task, nombre: m.nombre, n: 0, total: 0 }; orden.push(m.task) }
+      g.n++; g.total += m.pts;
+    });
+    var totalDia = orden.reduce(function (a, t) { return a + porTarea[t].total }, 0);
+    var filas = orden.map(function (t) {
+      var g = porTarea[t], cf = tasks().find(function (x) { return x.id === t });
+      return '<li><span>' + esc((cf && cf.icon) || '•') + ' ' + esc(g.nombre || t) + ' <b>×' + g.n + '</b></span><span>' + sgn(g.total) + ' <button class="mini" data-act="corregir" data-task="' + esc(t) + '">corregir</button></span></li>';
+    }).join('') || '<li class="empty">Sin marcas ese día.</li>';
+    auditoria = '<section class="log audit"><h2>Auditoría de ' + esc(k.name) + '</h2>' +
+      '<label class="field">Día<select id="auditDia">' + dias.map(function (d) { return '<option value="' + d + '"' + (d === auditDia ? ' selected' : '') + '>' + esc(etiquetaDia(d)) + '</option>' }).join('') + '</select></label>' +
+      '<ul>' + filas + '</ul><div class="aud-total">Total del día: <b>' + sgn(totalDia) + '</b> puntos</div></section>';
+  }
   $('#app').innerHTML = '<div class="wrap">' +
     '<header><h1>Casa de Puntos</h1>' + (esPadre() ? '<button class="gear" data-act="settings">⚙ Papás</button>' : (esNinos() ? '<button class="gear" data-act="nosoy">Cambiar de chico</button>' : '')) + '</header>' +
     kidsH + pedidos + equipo +
@@ -459,7 +495,7 @@ function render() {
     '</section>' +
     '<div class="tasks-head"><h2>Tareas de hoy</h2><span>' + (esNinos() ? 'Tocá la que hiciste' : 'Tocá una al terminarla') + '</span></div>' +
     '<div class="tasks">' + tareasH + '</div>' +
-    '<section class="log"><h2>Últimos movimientos de ' + esc(k.name) + '</h2><ul>' + log + '</ul></section>' +
+    '<section class="log"><h2>Últimos movimientos de ' + esc(k.name) + '</h2><ul>' + log + '</ul></section>' + auditoria +
     pie() + '</div>';
   anim = { pip: -1, bump: false, flash: null };
 }
@@ -554,6 +590,34 @@ function deshacerMov(id) {
   });
 }
 
+/* ---------- corregir marcas (adultos, con el código) ---------- */
+function corregir(taskId) {
+  var k = kidActual(); if (!k) return;
+  var dia = auditDia || today(), lista = marcasDelDia(k.id, dia).filter(function (m) { return m.task === taskId });
+  if (!lista.length) return;
+  var nombre = lista[0].nombre || taskId;
+  askPin('Corregir marcas', 'Papá o mamá: ingresá el código para corregir "' + nombre + '" de ' + k.name + '.', function () {
+    var n = lista.length, q = 1, base = saldo(k.id);
+    var m = openModal('<h2>Corregir: ' + esc(nombre) + '</h2>' +
+      '<p>' + esc(k.name) + ' tiene <b>' + n + '</b> marca' + (n === 1 ? '' : 's') + ' ' + (dia === today() ? 'hoy' : 'el ' + esc(etiquetaDia(dia))) + '. ¿Cuántas querés quitar?</p>' +
+      '<div class="stepper"><button class="btn" id="stMenos" aria-label="Quitar una menos">−</button><span id="stN">1</span><button class="btn" id="stMas" aria-label="Quitar una más">+</button></div>' +
+      '<p id="stRes" class="muted"></p><div class="btns"><button class="btn" id="stNo">Cancelar</button><button class="btn primary" id="stSi">Quitar</button></div>');
+    function pinta() {
+      var quitan = lista.slice(n - q).reduce(function (a, x) { return a + x.pts }, 0);
+      $('#stN', m).textContent = q;
+      $('#stRes', m).textContent = 'Quedan ' + (n - q) + ' marca' + (n - q === 1 ? '' : 's') + '. El saldo de ' + k.name + ' pasa de ' + fmt(base) + ' a ' + fmt(base - quitan) + '.';
+    }
+    $('#stMenos', m).onclick = function () { if (q > 1) { q--; pinta() } };
+    $('#stMas', m).onclick = function () { if (q < n) { q++; pinta() } };
+    $('#stNo', m).onclick = closeModal;
+    $('#stSi', m).onclick = function () {
+      lista.slice(n - q).forEach(function (x) { nuevoMov({ tipo: 'deshacer', kid: k.id, pts: 0, deshace: x.id, task: taskId, nombre: 'Corrección: ' + nombre }) });
+      closeModal();
+    };
+    pinta();
+  });
+}
+
 /* ---------- configuración (adultos) ---------- */
 var draft = null;
 function readDraft() {
@@ -645,6 +709,7 @@ $('#app').addEventListener('click', function (e) {
   if (a === 'entregar') return entregarPremio(b.dataset.id);
   if (a === 'descartar') return descartarPedido(b.dataset.id);
   if (a === 'undo') return deshacerMov(b.dataset.id);
+  if (a === 'corregir') return corregir(b.dataset.task);
   if (a === 'copyuid') { var t = $('#uidTxt'); try { navigator.clipboard.writeText(user.uid).catch(function () { }) } catch (er) { } if (t && window.getSelection) { var r = document.createRange(); r.selectNodeContents(t); var s = getSelection(); s.removeAllRanges(); s.addRange(r) } return }
   if (a === 'activar') {
     setDoc(doc(db, 'usuarios', user.uid), { nombre: (user.email || 'Mauro').split('@')[0], rol: 'padre', activo: true, admin: true })
@@ -661,6 +726,7 @@ $('#app').addEventListener('click', function (e) {
   if (a === 'instalar' && installEvt) { installEvt.prompt(); installEvt.userChoice.finally(function () { installEvt = null; render() }); return }
   if (a === 'instalar-ios') { var m = openModal('<h2>Instalar en el iPhone</h2><p>Tocá el botón Compartir de Safari y elegí «Agregar a inicio». Queda como una app más.</p><div class="btns"><button class="btn primary" id="okBtn">Entendido</button></div>'); $('#okBtn', m).onclick = closeModal }
 });
+$('#app').addEventListener('change', function (e) { if (e.target.id === 'auditDia') { auditDia = e.target.value; render() } });
 $('#app').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.target.id === 'lgPass' || e.target.id === 'lgMail')) entrar() });
 addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal() });
 addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; sig = ''; if (user) render() });

@@ -22,6 +22,10 @@ App para que los chicos sumen puntos por tareas de la casa (juntar ropa sucia, t
 - **Adultos** (rol `padre`): ven y anotan por cualquiera de los chicos, descuentan, entregan el premio con PIN, deshacen y configuran.
 - **Chicos** (rol `ninos`, una cuenta para los dos): cada chico elige «¿Quién sos?», anota lo que hizo y, al llegar a 10, pide el premio. Los adultos reciben el aviso en vivo.
 
+## Auditoría y correcciones
+
+Los adultos ven, debajo de los últimos movimientos de cada chico, la **Auditoría**: por día (hoy y los 6 anteriores) cuántas veces se marcó cada actividad y cuántos puntos suma. Si un chico marcó de más una actividad «cada vez», tocan **corregir**, ingresan el código, eligen cuántas marcas quitar (la pantalla muestra cómo queda el saldo) y confirman. Cada marca quitada queda anotada como una corrección en el registro; no se borra nada.
+
 ## Instalar en el teléfono
 
 **La APK (recomendada): se abre encima de la pantalla de bloqueo, sin desbloquear.**
