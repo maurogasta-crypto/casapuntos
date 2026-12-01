@@ -1,8 +1,8 @@
 name: APK de Casa de Puntos
 
 # Arma la APK con la misma página del repo adentro y la deja en el release «ultimo».
-# Si están los tres secretos FIRMA_* la firma con la clave propia (se puede instalar ENCIMA de la anterior);
-# si no, usa la clave de depuración y lo dice en voz alta (hay que desinstalar la anterior para instalar la nueva).
+# La firma SIEMPRE con la llave de Casa de Puntos (android/firma/, o los secretos FIRMA_* si están cargados): así cada APK
+# nueva se instala ENCIMA de la anterior. Si la huella no es la de esa llave, no se publica.
 on:
   push:
     branches: [main]
@@ -34,35 +34,37 @@ jobs:
           mkdir -p android/app/src/main/assets
           cp index.html manifest.json sw.js icono-192.png icono-512.png icono-512-maskable.png apple-touch-icon.png android/app/src/main/assets/
 
-      - name: Preparar la firma (si están los secretos)
-        id: firma
+      - name: Preparar la firma
         env:
           FIRMA_JKS: ${{ secrets.FIRMA_JKS }}
-          FIRMA_STORE_PASS: ${{ secrets.FIRMA_STORE_PASS }}
-          FIRMA_KEY_PASS: ${{ secrets.FIRMA_KEY_PASS }}
+          S_STORE: ${{ secrets.FIRMA_STORE_PASS }}
+          S_KEY: ${{ secrets.FIRMA_KEY_PASS }}
         run: |
-          if [ -n "$FIRMA_JKS" ] && [ -n "$FIRMA_STORE_PASS" ] && [ -n "$FIRMA_KEY_PASS" ]; then
+          # La llave vive en el repositorio (android/firma/, decisión de Mauro del 1-dic-2026). Si algún día se cargan
+          # los secretos FIRMA_*, se usan ésos; tienen que ser la MISMA llave (lo controla el paso «Verificar la firma»).
+          if [ -n "$FIRMA_JKS" ] && [ -n "$S_STORE" ] && [ -n "$S_KEY" ]; then
             echo "$FIRMA_JKS" | base64 -d > "$RUNNER_TEMP/casapuntos.jks"
-            echo "propia=si" >> "$GITHUB_OUTPUT"
-            echo "Firma propia: se puede instalar encima de la versión anterior."
+            { echo "FIRMA_ARCHIVO=$RUNNER_TEMP/casapuntos.jks"; echo "FIRMA_STORE_PASS=$S_STORE"; echo "FIRMA_KEY_PASS=$S_KEY"; } >> "$GITHUB_ENV"
+            echo "Firma: secretos de GitHub."
           else
-            echo "propia=no" >> "$GITHUB_OUTPUT"
-            echo "::warning::Sin secretos FIRMA_*: la APK sale con clave de depuración. Para instalar una nueva hay que desinstalar la anterior."
+            { echo "FIRMA_ARCHIVO=$GITHUB_WORKSPACE/android/firma/casapuntos.jks"; echo "FIRMA_STORE_PASS=casapuntos2026"; echo "FIRMA_KEY_PASS=casapuntos2026"; } >> "$GITHUB_ENV"
+            echo "Firma: la llave del repositorio."
           fi
 
       - name: Compilar
         working-directory: android
-        env:
-          FIRMA_ARCHIVO: ${{ steps.firma.outputs.propia == 'si' && format('{0}/casapuntos.jks', runner.temp) || '' }}
-          FIRMA_STORE_PASS: ${{ secrets.FIRMA_STORE_PASS }}
-          FIRMA_KEY_PASS: ${{ secrets.FIRMA_KEY_PASS }}
         run: |
-          if [ "${{ steps.firma.outputs.propia }}" = "si" ]; then
-            ./gradlew --no-daemon assembleRelease -PvCode=$(( $(date +%s) / 60 ))
-            cp app/build/outputs/apk/release/app-release.apk ../CasaDePuntos.apk
-          else
-            ./gradlew --no-daemon assembleDebug -PvCode=$(( $(date +%s) / 60 ))
-            cp app/build/outputs/apk/debug/app-debug.apk ../CasaDePuntos.apk
+          ./gradlew --no-daemon assembleRelease -PvCode=$(( $(date +%s) / 60 ))
+          cp app/build/outputs/apk/release/app-release.apk ../CasaDePuntos.apk
+
+      - name: Verificar la firma (siempre la misma llave)
+        run: |
+          SIGNER=$(ls "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          HUELLA=$("$SIGNER" verify --print-certs CasaDePuntos.apk | grep -i "SHA-256 digest" | head -1 | awk '{print $NF}')
+          echo "Huella de la APK: $HUELLA"
+          if [ "$HUELLA" != "8216c4e9fbcde5b34a2a9f26e595e80550d1466f39c3c7a2380af1aa818b0af8" ]; then
+            echo "::error::La APK no está firmada con la llave de Casa de Puntos: no se instalaría encima de la anterior. No se publica."
+            exit 1
           fi
 
       - name: Publicar en el release «ultimo»

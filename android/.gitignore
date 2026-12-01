@@ -6,3 +6,6 @@ app/src/main/assets/
 *.apk
 *.keystore
 *.jks
+
+# Excepción decidida por Mauro (1-dic-2026): la llave de Casa de Puntos va en el repo. Ver firma/LEEME.md
+!firma/casapuntos.jks
