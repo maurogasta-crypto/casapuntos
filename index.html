@@ -346,7 +346,7 @@ function render(){
       '<div class="goal-line">'+(ready?'¡Llegaste! Premio: <strong>'+esc(S.reward)+'</strong>'+extra:'Faltan <strong>'+faltan+'</strong> para ganar <strong>'+esc(S.reward)+'</strong>')+'</div>'+
       (ready?'<button class="redeem ready" data-act="redeem">🎮 Canjear premio ('+S.goal+' puntos)</button>':'')+
     '</section>'+
-    '<div class="tasks-head"><h2>Tareas de hoy</h2><span>Tocá una al terminarla</span></div>'+
+    '<div class="tasks-head"><h2>Tareas de hoy</h2><button class="gear" data-act="addtask">+ Nueva tarea</button></div>'+
     '<div class="tasks">'+tasks+'</div>'+
     '<section class="log"><h2>Últimos movimientos de '+esc(k.name)+'</h2><ul>'+log+'</ul></section>'+
     '<div class="foot"><span id="syncTxt"></span><button data-act="family">'+(code?'Cambiar código':'Compartir entre celulares')+'</button></div>';
@@ -467,6 +467,32 @@ function openSettings(){
   });
 }
 
+/* ---------- agregar tarea rápida ---------- */
+var ICONS=['🧺','👕','🪥','🍳','🍽️','🍴','🧸','🛏️','🧹','🐶','🪴','📚','🚿','🗑️','🧦','🥦'];
+function addTaskForm(){
+  var chosen=ICONS[0];
+  var chips=ICONS.map(function(i){return '<button type="button" class="btn ic" data-ic="'+i+'" aria-label="Ícono '+i+'" style="padding:6px 10px;font-size:1.4rem">'+i+'</button>'}).join('');
+  var m=openModal('<h2>Nueva tarea</h2>'+
+    '<label class="field">Nombre<input type="text" id="ntName" maxlength="40" placeholder="Ej: Hacer la cama"></label>'+
+    '<div class="field">Ícono<div style="display:flex;flex-wrap:wrap;gap:6px" id="ntIcons">'+chips+'</div></div>'+
+    '<label class="field">Puntos<input type="number" id="ntPts" min="1" max="10" value="1"></label>'+
+    '<div class="err" id="ntErr"></div>'+
+    '<div class="btns"><button class="btn" id="ntNo">Cancelar</button><button class="btn primary" id="ntYes">Agregar</button></div>');
+  function mark(){[].forEach.call(m.querySelectorAll('[data-ic]'),function(b){b.style.borderColor=b.dataset.ic===chosen?'var(--accent)':'var(--line)'})}
+  mark();
+  $('#ntIcons',m).addEventListener('click',function(e){var b=e.target.closest('[data-ic]');if(b){chosen=b.dataset.ic;mark()}});
+  $('#ntName',m).focus();
+  function go(){
+    var name=$('#ntName',m).value.trim();
+    if(!name){$('#ntErr',m).textContent='Escribí el nombre de la tarea.';return}
+    var pts=Math.max(1,Math.min(10,parseInt($('#ntPts',m).value,10)||1));
+    S.tasks.push({id:uid(),icon:chosen,name:name,pts:pts});
+    save();closeModal();render();
+  }
+  $('#ntYes',m).onclick=go;$('#ntNo',m).onclick=closeModal;
+  $('#ntName',m).addEventListener('keydown',function(e){if(e.key==='Enter')go()});
+}
+
 /* ---------- eventos ---------- */
 $('#app').addEventListener('click',function(e){
   var b=e.target.closest('[data-act]');if(!b)return;
@@ -475,6 +501,7 @@ $('#app').addEventListener('click',function(e){
   else if(a==='task')doTask(b.dataset.id,b);
   else if(a==='redeem')redeem();
   else if(a==='family')askFamily();
+  else if(a==='addtask')askPin('Nueva tarea','Papá o mamá: ingresá el PIN para agregar una tarea.',addTaskForm);
   else if(a==='settings'){
     askPin('Zona de papás','Ingresá el PIN para cambiar tareas, premio y chicos. (PIN inicial: 1234)',function(){
       draft=JSON.parse(JSON.stringify({kids:S.kids,tasks:S.tasks,goal:S.goal,reward:S.reward,pin:S.pin}));
