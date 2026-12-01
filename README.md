@@ -8,18 +8,24 @@ App para que los chicos sumen puntos por tareas de la casa (juntar ropa sucia, t
 
 ## Puesta en marcha
 
-1. Firebase `casapuntos-743e8`: crear la base **Firestore** y activar **Authentication → Email/contraseña**.
-2. Publicar las reglas: el panel arma el texto con los UID (`proyectos/casapuntos`, solapa «La puerta»). Este repo guarda sólo la plantilla `firestore.rules`.
+1. Firebase `casapuntos-743e8`: Firestore creado y **Authentication → Email/contraseña** activado.
+2. Publicar las reglas **v2**: el panel arma el texto con los UID (`proyectos/casapuntos`, solapa «La puerta»). Este repo guarda sólo la plantilla `firestore.rules`.
 3. Publicar la página: GitHub Pages (Settings → Pages → rama `main`, carpeta raíz).
-4. En cada celular: abrir la página y tocar **Entrar para compartir** con la cuenta propia. Sin sesión, la app funciona igual en ese dispositivo.
+4. Crear las cuentas en Authentication y darles acceso desde la app (⚙ Papás → Cuentas con acceso): una por adulto y **una compartida para los chicos**.
+5. La primera vez que entra un adulto, las actividades se cargan solas.
 
-## Cuentas
+## Cuentas y accesos
 
-- Mauro y el agente entran por UID (están en las reglas publicadas, no en este repo).
-- Otra persona entra con su cuenta de Authentication **más** una ficha activa en `usuarios/<uid>` (`activo: true`) que crea Mauro.
+- **Dueño (Mauro):** entra y toca «Soy el dueño: activar mi cuenta». Desde ⚙ Papás da de alta a las demás.
+- **Adultos** (rol `padre`): ven y anotan por cualquiera de los chicos, descuentan, entregan el premio con PIN, deshacen y configuran.
+- **Chicos** (rol `ninos`, una cuenta para los dos): cada chico elige «¿Quién sos?», anota lo que hizo y, al llegar a 10, pide el premio. Los adultos reciben el aviso en vivo.
+
+## Instalar en el teléfono
+
+Android (Chrome): botón «Instalar en el teléfono» al pie de la app, o menú ⋮ → Instalar app. iPhone (Safari): Compartir → Agregar a inicio.
 
 ## Seguridad
 
 - La configuración de Firebase del código es pública por diseño. El acceso a los datos lo controlan las reglas.
-- El PIN de los adultos se guarda dentro de los datos: protege el canje frente a los chicos, no frente a alguien con acceso a la base.
+- Los chicos no leen el PIN y no pueden descontar, entregar premios ni deshacer (lo impiden las reglas, no sólo la pantalla). Con conocimientos técnicos podrían anotarse tareas de más: queda todo en el registro y un adulto lo deshace.
 - Recomendado: limitar la clave de API a los dominios donde se publique, en Google Cloud Console → Credenciales.

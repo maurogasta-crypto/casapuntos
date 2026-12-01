@@ -4,7 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Casa de Puntos</title>
-<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Tablero de puntos de la casa para los chicos">
+<meta name="theme-color" content="#3b4cf0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Puntos">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icono-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@500;700;800&display=swap">
 <style>
 /* Layout: una sola columna tipo app. Selector de chicos arriba, tablero de puntos, lista de tareas, historial. */
@@ -136,18 +143,47 @@ input[type=text],input[type=password],input[type=number]{font:inherit;font-weigh
   *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
 html{color-scheme:light}body{margin:0}
-.foot{display:flex;justify-content:center;gap:10px;align-items:center;color:var(--muted);font-size:.85rem;font-weight:700}
+.foot{display:flex;justify-content:center;gap:12px;align-items:center;flex-wrap:wrap;color:var(--muted);font-size:.85rem;font-weight:700;text-align:center}
 .foot button{border:0;background:none;color:var(--accent);font-weight:800;text-decoration:underline;padding:4px}
+.foot .ver{opacity:.6}
+.muted{color:var(--muted)} .small{font-size:.85rem}
+.center{align-items:stretch;text-align:center}
+.center h1{font-size:1.8rem}
+.btn.big{padding:14px 18px;font-size:1.1rem}
+.code{font-family:ui-monospace,Menlo,monospace;background:var(--bg);border:2px dashed var(--line);border-radius:14px;padding:10px;word-break:break-all;user-select:all}
+.quien{display:flex;flex-direction:column;gap:12px}
+.kid.big{font-family:var(--font-display);font-size:1.5rem;padding:12px 18px 12px 12px;justify-content:center}
+.kid.big .avatar{width:48px;height:48px;font-size:1.4rem}
+.pip{background:linear-gradient(to right,var(--coin) calc(var(--f,0) * 100%),transparent 0)}
+.pip.on{background:var(--coin)}
+.score .n.neg{color:var(--danger)}
+.task.pen{border-color:color-mix(in srgb,var(--danger) 55%,var(--line))}
+.task.pen .tp{color:var(--danger)}
+.task .cnt{position:absolute;top:8px;right:10px;background:var(--ok-soft);color:var(--ok);font-weight:800;font-size:.75rem;border-radius:999px;padding:2px 8px}
+.banner{display:flex;gap:10px;justify-content:space-between;align-items:center;flex-wrap:wrap;background:var(--coin);color:var(--coin-ink);border-radius:18px;padding:12px 14px;font-weight:800}
+.banner .btn{background:var(--surface);color:var(--ink)} .banner .btn.primary{background:var(--accent);color:var(--accent-ink)}
+.mini{border:0;background:none;color:var(--accent);font-weight:800;text-decoration:underline;padding:0 0 0 6px;font-size:.8rem}
+.float.neg{color:var(--danger);-webkit-text-stroke:1.5px var(--surface)}
+.cheer.sad .ct{border-color:var(--muted)}
+.cheer.sad .ci{animation:none;filter:grayscale(1)}
+select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;min-width:0}
+.trow{display:flex;flex-direction:column;gap:6px;border:2px solid var(--line);border-radius:16px;padding:10px}
+.trow .r1{display:grid;grid-template-columns:56px 1fr;gap:6px}
+.trow .r2{display:grid;grid-template-columns:70px 1fr 1fr 40px;gap:6px;align-items:center}
+.trow input.ic{text-align:center}
+.trow .x{border:2px solid var(--line);background:var(--surface);border-radius:12px;height:40px;color:var(--danger);font-weight:800}
+.acc{display:flex;justify-content:space-between;gap:8px;align-items:center;border:2px solid var(--line);border-radius:14px;padding:8px 10px;min-width:0}
+.acc span{min-width:0;overflow-wrap:anywhere}
+@media (max-width:420px){.trow .r2{grid-template-columns:64px 1fr 40px}.trow .r2 select:nth-of-type(2){grid-column:1 / 3}}
 </style>
 </head>
 <body>
-<div class="wrap" id="app"></div>
+<div id="app"></div>
 <canvas id="fx" aria-hidden="true"></canvas>
 <div id="modalRoot"></div>
-
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, onSnapshot, setDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
 const firebaseConfig = {
@@ -159,372 +195,502 @@ const firebaseConfig = {
   appId: "1:908599551139:web:1a25a858976b929835cb16"
 };
 const fbApp = initializeApp(firebaseConfig);
-const db = getFirestore(fbApp);
+let db;
+try { db = initializeFirestore(fbApp, { localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }) }); }
+catch (e) { db = getFirestore(fbApp); }
 const auth = getAuth(fbApp);
 
-(function(){
+(function () {
 'use strict';
-var KEY='casaDePuntos.v1';
-var COLORS=['#3b4cf0','#e5484d','#12a594','#f76b15','#8e4ec6','#0090ff'];
-var $=function(s,r){return (r||document).querySelector(s)};
-function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
-function uid(){return Math.random().toString(36).slice(2,9)}
-function today(){var d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+var VERSION = 'casapuntos-1';
+var COLORS = ['#3b4cf0', '#e5484d', '#12a594', '#f76b15', '#8e4ec6', '#0090ff'];
+var $ = function (s, r) { return (r || document).querySelector(s) };
+function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
+function uid6() { return Math.random().toString(36).slice(2, 8) }
+function today() { var d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0') }
+function fmt(n) { return String(Math.round(n * 10) / 10).replace('.', ',') }
+function sgn(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n)) }
+function lsGet(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
+function lsSet(k, v) { try { localStorage.setItem(k, v) } catch (e) { } }
 
-function defaults(){
-  return {
-    goal:10, reward:'30 minutos de videojuegos', pin:'1234', sel:null,
-    kids:[{id:uid(),name:'Mateo',points:0,done:{},log:[]},{id:uid(),name:'Sofi',points:0,done:{},log:[]}],
-    tasks:[
-      {id:uid(),icon:'🧺',name:'Juntar la ropa sucia',pts:1},
-      {id:uid(),icon:'👕',name:'Tender la ropa',pts:1},
-      {id:uid(),icon:'🪥',name:'Lavarse los dientes',pts:1},
-      {id:uid(),icon:'🍳',name:'Ayudar a cocinar',pts:1},
-      {id:uid(),icon:'🍽️',name:'Comer toda la comida',pts:1},
-      {id:uid(),icon:'🍴',name:'Poner la mesa',pts:1},
-      {id:uid(),icon:'🧸',name:'Ordenar los juguetes',pts:1}
-    ]
-  };
-}
-var S;
-function load(){
-  try{var raw=localStorage.getItem(KEY);if(raw){var o=JSON.parse(raw);if(o&&o.kids&&o.tasks)return o}}catch(e){}
-  return defaults();
-}
-var user=null,unsub=null,syncState='local',authListo=false;
-function localSave(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function remoteData(){var o=JSON.parse(JSON.stringify(S));delete o.sel;return o}
-function ref(){return doc(db,'hogar','estado')}
-function push(){
-  if(!user)return;
-  setDoc(ref(),remoteData()).then(function(){syncState='ok';paintSync()}).catch(function(e){syncState='error';paintSync();console.error(e)});
-}
-function save(){S.updatedAt=Date.now();localSave();push()}
-function paintSync(){var el=$('#syncTxt');if(el)el.textContent=!user?'Solo en este dispositivo':syncState==='ok'?'Sincronizado con '+user.email:syncState==='error'?'Sin permiso o sin conexión: se guarda en este dispositivo':'Conectando…'}
-function subscribe(){
-  if(unsub){unsub();unsub=null}
-  if(!user)return;
-  unsub=onSnapshot(ref(),function(snap){
-    if(snap.metadata.hasPendingWrites)return;
-    if(!snap.exists()){push();return}
-    var r=snap.data();syncState='ok';
-    if((r.updatedAt||0)>(S.updatedAt||0)){
-      var sel=S.sel;S=Object.assign({},r,{sel:sel});
-      if(!S.kids.some(function(k){return k.id===S.sel}))S.sel=S.kids[0].id;
-      localSave();render();
-    }else paintSync();
-  },function(e){syncState='error';paintSync();console.error(e)});
-}
-var AUTH_MSG={'auth/invalid-credential':'Mail o contraseña incorrectos.','auth/wrong-password':'Mail o contraseña incorrectos.','auth/user-not-found':'Ese mail no tiene cuenta en esta app.','auth/invalid-email':'Revisá el mail.','auth/too-many-requests':'Demasiados intentos. Esperá unos minutos.','auth/network-request-failed':'No hay conexión.'};
-function askLogin(){
-  var m=openModal('<h2>Entrar a la casa</h2><p>Entrá con tu cuenta para compartir los puntos entre celulares. Las cuentas las da de alta Mauro.</p>'+
-    '<label class="field">Mail<input id="lgMail" type="text" inputmode="email" autocomplete="username" autocapitalize="off"></label>'+
-    '<label class="field">Contraseña<input id="lgPass" type="password" autocomplete="current-password"></label>'+
-    '<div class="err" id="lgErr"></div>'+
-    '<div class="btns"><button class="btn" id="lgNo">Solo este dispositivo</button><button class="btn primary" id="lgYes">Entrar</button></div>');
-  $('#lgMail',m).focus();
-  function go(){
-    var mail=$('#lgMail',m).value.trim(),pass=$('#lgPass',m).value;
-    if(!mail||!pass){$('#lgErr',m).textContent='Completá el mail y la contraseña.';return}
-    $('#lgYes',m).disabled=true;
-    signInWithEmailAndPassword(auth,mail,pass).then(function(){closeModal()}).catch(function(e){
-      $('#lgYes',m).disabled=false;$('#lgErr',m).textContent=AUTH_MSG[e.code]||('No se pudo entrar ('+(e.code||'error')+').');
-    });
-  }
-  $('#lgYes',m).onclick=go;
-  $('#lgNo',m).onclick=function(){try{localStorage.setItem(LOCAL_KEY,'1')}catch(e){}closeModal()};
-  $('#lgPass',m).addEventListener('keydown',function(e){if(e.key==='Enter')go()});
-}
-var LOCAL_KEY='casaDePuntos.soloLocal';
-function logout(){signOut(auth)}
-onAuthStateChanged(auth,function(u){
-  user=u;authListo=true;syncState=u?'wait':'local';
-  if(u){closeModal();subscribe()}else{if(unsub){unsub();unsub=null}}
-  render();
-  if(!u){var visto=false;try{visto=!!localStorage.getItem(LOCAL_KEY)}catch(e){}if(!visto)askLogin()}
-});
+/* ---------- las actividades de la casa (se cargan solas la primera vez que entra un adulto) ---------- */
+var DEFAULTS = {
+  goal: 10, reward: '30 minutos de videojuegos',
+  kids: [{ id: 'yacko', name: 'Yacko' }, { id: 'kala', name: 'Kala' }],
+  tasks: [
+    { id: 'cama', icon: '🛏️', name: 'Sacudir y tender la cama', pts: 1.5, veces: 1 },
+    { id: 'dientes', icon: '🪥', name: 'Lavarse muy bien los dientes después de comer', pts: 0.5, veces: 0 },
+    { id: 'cocina-lavar', icon: '🧽', name: 'Lavar lo que usamos en la cocina', pts: 0.5, veces: 0 },
+    { id: 'cocina-impecable', icon: '✨', name: 'Lavar todo lo sucio y dejar la cocina impecable', pts: 3, veces: 1 },
+    { id: 'cocinar', icon: '🍳', name: 'Cocinar para todos', pts: 2, veces: 0 },
+    { id: 'comer', icon: '🍽️', name: 'Comer toda la comida', pts: 0.5, veces: 0 },
+    { id: 'casa', icon: '🏠', name: 'Tarea de la casa', pts: 1, veces: 0 },
+    { id: 'yacko-nuevo', icon: '🥦', name: 'Comer algo nuevo', pts: 3, veces: 0, para: 'yacko' },
+    { id: 'kala-dia', icon: '🌟', name: 'Pasar todo el día sin quejarse, pelear ni decir «No puedo» antes de intentar', pts: 3, veces: 1, para: 'kala' },
+    { id: 'ropa-tirada', icon: '🧺', name: 'Dejar ropa tirada o mojada sin colgar', pts: -1, veces: 0 },
+    { id: 'pelear', icon: '😠', name: 'Pelear contra la papaya y gritos', pts: -2, veces: 0 },
+    { id: 'juguetes', icon: '🧸', name: 'Dejar juguetes o juegos tirados al terminar de jugar', pts: -2, veces: 0 },
+    { id: 'aguantar', icon: '🚽', name: 'Aguantarse las ganas de hacer pipí o caca', pts: -2, veces: 0 }
+  ]
+};
 
-S=load();
-if(!S.sel||!S.kids.some(function(k){return k.id===S.sel}))S.sel=S.kids[0]&&S.kids[0].id;
+/* ---------- estado ---------- */
+var user = null, ficha = null, fichaLista = false, cfg = null, pinDoc = null, movs = [], cuentas = [];
+var subs = [], fichaSub = null, datosOn = false, sig = '', anim = { pip: -1, bump: false, flash: null }, errorDatos = '';
+var selKid = lsGet('cp.kid'), installEvt = null;
 
-function kid(){return S.kids.find(function(k){return k.id===S.sel})||S.kids[0]}
-function kcolor(k){return COLORS[S.kids.indexOf(k)%COLORS.length]}
+function rol() { return ficha && ficha.activo !== false ? ficha.rol : null }
+function esPadre() { return rol() === 'padre' }
+function esNinos() { return rol() === 'ninos' }
+function kids() { return (cfg && cfg.kids) || [] }
+function tasks() { return (cfg && cfg.tasks) || [] }
+function goal() { return (cfg && cfg.goal) || 10 }
+function kidById(id) { return kids().find(function (k) { return k.id === id }) }
+function kcolor(k) { return COLORS[kids().indexOf(k) % COLORS.length] }
+
+/* ---------- el registro: todo lo que pasó, sin deshacer ---------- */
+function activos() {
+  var anulados = {};
+  movs.forEach(function (m) { if (m.tipo === 'deshacer' && m.deshace) anulados[m.deshace] = 1 });
+  return movs.filter(function (m) { return !anulados[m.id] && m.tipo !== 'deshacer' });
+}
+function saldo(kidId) {
+  return activos().reduce(function (a, m) { return a + ((m.kid === kidId && (m.tipo === 'tarea' || m.tipo === 'premio')) ? m.pts : 0) }, 0);
+}
+function vecesHoy(kidId, taskId) {
+  var td = today();
+  return activos().filter(function (m) { return m.tipo === 'tarea' && m.kid === kidId && m.task === taskId && m.dia === td }).length;
+}
+function pedidosPendientes() {
+  var resueltos = {};
+  activos().forEach(function (m) { if (m.resuelve) resueltos[m.resuelve] = 1 });
+  return activos().filter(function (m) { return m.tipo === 'pedido' && !resueltos[m.id] });
+}
+function nuevoMov(extra) {
+  var base = { dia: today(), at: serverTimestamp(), por: user.uid, porNombre: (ficha && ficha.nombre) || '' };
+  return addDoc(collection(db, 'movimientos'), Object.assign(base, extra));
+}
 
 /* ---------- sonido ---------- */
-var actx=null;
-function beep(freqs){
-  try{
-    actx=actx||new (window.AudioContext||window.webkitAudioContext)();
-    var t=actx.currentTime;
-    freqs.forEach(function(f,i){
-      var o=actx.createOscillator(),g=actx.createGain();
-      o.type='triangle';o.frequency.value=f;
-      g.gain.setValueAtTime(0,t+i*.09);g.gain.linearRampToValueAtTime(.18,t+i*.09+.02);g.gain.exponentialRampToValueAtTime(.001,t+i*.09+.22);
-      o.connect(g);g.connect(actx.destination);o.start(t+i*.09);o.stop(t+i*.09+.25);
+var actx = null;
+function beep(freqs, tipo) {
+  try {
+    actx = actx || new (window.AudioContext || window.webkitAudioContext)();
+    var t = actx.currentTime;
+    freqs.forEach(function (f, i) {
+      var o = actx.createOscillator(), g = actx.createGain();
+      o.type = tipo || 'triangle'; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t + i * .09); g.gain.linearRampToValueAtTime(.18, t + i * .09 + .02); g.gain.exponentialRampToValueAtTime(.001, t + i * .09 + .22);
+      o.connect(g); g.connect(actx.destination); o.start(t + i * .09); o.stop(t + i * .09 + .25);
     });
-  }catch(e){}
+  } catch (e) { }
 }
 
 /* ---------- confeti ---------- */
-var cv=$('#fx'),cx=cv.getContext('2d'),parts=[],running=false;
-function fit(){var r=window.devicePixelRatio||1;cv.width=innerWidth*r;cv.height=innerHeight*r;cx.setTransform(r,0,0,r,0,0)}
-fit();addEventListener('resize',fit);
-var reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-var CONF=['#ffc42e','#ff5d73','#3b4cf0','#1fa971','#a56bff','#ff9a3c'];
-function burst(x,y,n,power){
-  if(reduce)return;
-  for(var i=0;i<n;i++){
-    var a=Math.random()*Math.PI*2,v=(Math.random()*.6+.4)*power;
-    parts.push({x:x,y:y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-power*.5,r:Math.random()*6+4,c:CONF[i%CONF.length],rot:Math.random()*6,vr:(Math.random()-.5)*.4,life:1,star:Math.random()<.3});
+var cv = $('#fx'), cx = cv.getContext('2d'), parts = [], running = false;
+function fit() { var r = window.devicePixelRatio || 1; cv.width = innerWidth * r; cv.height = innerHeight * r; cx.setTransform(r, 0, 0, r, 0, 0) }
+fit(); addEventListener('resize', fit);
+var reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+var CONF = ['#ffc42e', '#ff5d73', '#3b4cf0', '#1fa971', '#a56bff', '#ff9a3c'];
+function burst(x, y, n, power, colores) {
+  if (reduce) return;
+  var pal = colores || CONF;
+  for (var i = 0; i < n; i++) {
+    var a = Math.random() * Math.PI * 2, v = (Math.random() * .6 + .4) * power;
+    parts.push({ x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - power * .5, r: Math.random() * 6 + 4, c: pal[i % pal.length], rot: Math.random() * 6, vr: (Math.random() - .5) * .4, life: 1, star: !colores && Math.random() < .3 });
   }
-  if(!running){running=true;requestAnimationFrame(tick)}
+  if (!running) { running = true; requestAnimationFrame(tick) }
 }
-function tick(){
-  cx.clearRect(0,0,innerWidth,innerHeight);
-  parts=parts.filter(function(p){return p.life>0&&p.y<innerHeight+30});
-  parts.forEach(function(p){
-    p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.rot+=p.vr;p.life-=.011;
-    cx.save();cx.globalAlpha=Math.max(p.life,0);cx.translate(p.x,p.y);cx.rotate(p.rot);cx.fillStyle=p.c;
-    if(p.star){cx.beginPath();for(var k=0;k<5;k++){cx.lineTo(Math.cos(k*1.2566-1.57)*p.r*1.4,Math.sin(k*1.2566-1.57)*p.r*1.4);cx.lineTo(Math.cos(k*1.2566-.942)*p.r*.6,Math.sin(k*1.2566-.942)*p.r*.6)}cx.fill()}
-    else cx.fillRect(-p.r/2,-p.r/3,p.r,p.r*.66);
+function tick() {
+  cx.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter(function (p) { return p.life > 0 && p.y < innerHeight + 30 });
+  parts.forEach(function (p) {
+    p.vy += .35; p.vx *= .99; p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life -= .011;
+    cx.save(); cx.globalAlpha = Math.max(p.life, 0); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = p.c;
+    if (p.star) { cx.beginPath(); for (var k = 0; k < 5; k++) { cx.lineTo(Math.cos(k * 1.2566 - 1.57) * p.r * 1.4, Math.sin(k * 1.2566 - 1.57) * p.r * 1.4); cx.lineTo(Math.cos(k * 1.2566 - .942) * p.r * .6, Math.sin(k * 1.2566 - .942) * p.r * .6) } cx.fill() }
+    else cx.fillRect(-p.r / 2, -p.r / 3, p.r, p.r * .66);
     cx.restore();
   });
-  if(parts.length)requestAnimationFrame(tick);else{running=false;cx.clearRect(0,0,innerWidth,innerHeight)}
+  if (parts.length) requestAnimationFrame(tick); else { running = false; cx.clearRect(0, 0, innerWidth, innerHeight) }
 }
-function floatText(x,y,text){
-  var d=document.createElement('div');d.className='float';d.textContent=text;d.style.left=x+'px';d.style.top=y+'px';
-  document.body.appendChild(d);setTimeout(function(){d.remove()},1000);
+function floatText(x, y, text, clase) {
+  var d = document.createElement('div'); d.className = 'float' + (clase ? ' ' + clase : ''); d.textContent = text; d.style.left = x + 'px'; d.style.top = y + 'px';
+  document.body.appendChild(d); setTimeout(function () { d.remove() }, 1000);
 }
-function bigShower(){
-  for(var i=0;i<6;i++)(function(i){setTimeout(function(){burst(innerWidth*(.15+Math.random()*.7),innerHeight*.25,60,9)},i*220)})(i);
-}
+function bigShower() { for (var i = 0; i < 6; i++)(function (i) { setTimeout(function () { burst(innerWidth * (.15 + Math.random() * .7), innerHeight * .25, 60, 9) }, i * 220) })(i) }
 
 /* ---------- efectos divertidos por tarea ---------- */
-var PRAISE=['¡Genial!','¡Bien hecho!','¡Qué crack!','¡Sos un campeón!','¡Eso es!','¡Imparable!','¡Muy bien!','¡Súper!','¡Golazo!','¡Wow!','¡Qué ayuda!','¡Gran equipo!'];
-function pick(a){return a[Math.floor(Math.random()*a.length)]}
-function rnd(a,b){return a+Math.random()*(b-a)}
-function spawn(cls,text,style,ms){
-  var d=document.createElement('div');d.className=cls;d.textContent=text;d.style.cssText=style;
-  document.body.appendChild(d);setTimeout(function(){d.remove()},ms);
+var PRAISE = ['¡Genial!', '¡Bien hecho!', '¡Qué crack!', '¡Sos un campeón!', '¡Eso es!', '¡Imparable!', '¡Muy bien!', '¡Súper!', '¡Golazo!', '¡Wow!', '¡Qué ayuda!', '¡Gran equipo!'];
+function pick(a) { return a[Math.floor(Math.random() * a.length)] }
+function rnd(a, b) { return a + Math.random() * (b - a) }
+function spawn(cls, text, style, ms) {
+  var d = document.createElement('div'); d.className = cls; d.textContent = text; d.style.cssText = style;
+  document.body.appendChild(d); setTimeout(function () { d.remove() }, ms);
 }
-var EFFECTS={
-  emojis:function(t){for(var i=0;i<22;i++)spawn('fall',t.icon,'left:'+rnd(2,96)+'%;font-size:'+rnd(1.6,2.8)+'rem;--d:'+rnd(1.5,2.6)+'s;--dl:'+rnd(0,.6)+'s;--r:'+rnd(-540,540)+'deg',3400)},
-  fireworks:function(){for(var i=0;i<4;i++)(function(i){setTimeout(function(){burst(innerWidth*rnd(.15,.85),innerHeight*rnd(.15,.45),55,rnd(7,10));beep([880+i*120])},i*260)})(i)},
-  balloons:function(){for(var i=0;i<9;i++)spawn('balloon',pick(['🎈','🎈','🎈','🎉']),'left:'+rnd(3,92)+'%;font-size:'+rnd(2.2,3.4)+'rem;--d:'+rnd(2.4,3.6)+'s;--dl:'+rnd(0,.6)+'s;--dx:'+rnd(-40,40)+'px',4400)},
-  rocket:function(){spawn('rocket','🚀','',1400);setTimeout(function(){burst(innerWidth*.84,innerHeight*.12,80,10);beep([523,784,1047])},1150)},
-  stars:function(){for(var i=0;i<18;i++)spawn('fall',pick(['⭐','🌟','✨']),'left:'+rnd(2,96)+'%;font-size:'+rnd(1.4,2.4)+'rem;--d:'+rnd(1.2,2.2)+'s;--dl:'+rnd(0,.5)+'s;--r:'+rnd(-360,360)+'deg',3000)}
+var EFFECTS = {
+  emojis: function (t) { for (var i = 0; i < 22; i++)spawn('fall', t.icon, 'left:' + rnd(2, 96) + '%;font-size:' + rnd(1.6, 2.8) + 'rem;--d:' + rnd(1.5, 2.6) + 's;--dl:' + rnd(0, .6) + 's;--r:' + rnd(-540, 540) + 'deg', 3400) },
+  fireworks: function () { for (var i = 0; i < 4; i++)(function (i) { setTimeout(function () { burst(innerWidth * rnd(.15, .85), innerHeight * rnd(.15, .45), 55, rnd(7, 10)); beep([880 + i * 120]) }, i * 260) })(i) },
+  balloons: function () { for (var i = 0; i < 9; i++)spawn('balloon', pick(['🎈', '🎈', '🎈', '🎉']), 'left:' + rnd(3, 92) + '%;font-size:' + rnd(2.2, 3.4) + 'rem;--d:' + rnd(2.4, 3.6) + 's;--dl:' + rnd(0, .6) + 's;--dx:' + rnd(-40, 40) + 'px', 4400) },
+  rocket: function () { spawn('rocket', '🚀', '', 1400); setTimeout(function () { burst(innerWidth * .84, innerHeight * .12, 80, 10); beep([523, 784, 1047]) }, 1150) },
+  stars: function () { for (var i = 0; i < 18; i++)spawn('fall', pick(['⭐', '🌟', '✨']), 'left:' + rnd(2, 96) + '%;font-size:' + rnd(1.4, 2.4) + 'rem;--d:' + rnd(1.2, 2.2) + 's;--dl:' + rnd(0, .5) + 's;--r:' + rnd(-360, 360) + 'deg', 3000) }
 };
-var lastFx='';
-function celebrate(t){
-  var c=document.createElement('div');c.className='cheer';
-  c.innerHTML='<span class="ci">'+esc(t.icon)+'</span><span class="ct">'+esc(pick(PRAISE))+'</span>';
-  document.body.appendChild(c);setTimeout(function(){c.remove()},1700);
-  if(reduce)return;
-  var names=Object.keys(EFFECTS).filter(function(n){return n!==lastFx});
-  lastFx=pick(names);EFFECTS[lastFx](t);
+var lastFx = '';
+function celebrate(t) {
+  var c = document.createElement('div'); c.className = 'cheer';
+  c.innerHTML = '<span class="ci">' + esc(t.icon) + '</span><span class="ct">' + esc(pick(PRAISE)) + '</span>';
+  document.body.appendChild(c); setTimeout(function () { c.remove() }, 1700);
+  if (reduce) return;
+  var names = Object.keys(EFFECTS).filter(function (n) { return n !== lastFx });
+  lastFx = pick(names); EFFECTS[lastFx](t);
+}
+function lament(t, x, y) {
+  var c = document.createElement('div'); c.className = 'cheer sad';
+  c.innerHTML = '<span class="ci">' + esc(t.icon) + '</span><span class="ct">Uy, se descuenta</span>';
+  document.body.appendChild(c); setTimeout(function () { c.remove() }, 1700);
+  burst(x, y, 18, 4, ['#8d93b8', '#b9bdd6', '#6f7599']); floatText(x, y, sgn(t.pts), 'neg'); beep([330, 262], 'sawtooth');
 }
 
-/* ---------- render ---------- */
-var anim={pip:-1,bump:false,flash:null};
-function render(){
-  var k=kid();
-  if(!k){$('#app').innerHTML='<p>Agregá un chico desde Configuración.</p>';return}
-  var td=today();
-  var doneToday=S.tasks.filter(function(t){return k.done[t.id]===td}).length;
-  var ready=k.points>=S.goal;
-  var filled=Math.min(k.points,S.goal);
-  var pips='';
-  for(var i=0;i<S.goal;i++)pips+='<div class="pip'+(i<filled?' on':'')+(anim.pip===i?' new':'')+'">'+(i<filled?'★':'')+'</div>';
-  var extra=k.points>S.goal?' (+'+(k.points-S.goal)+' de sobra)':'';
-  var faltan=Math.max(S.goal-k.points,0);
-
-  var kids=S.kids.map(function(x){
-    return '<button class="kid" data-act="kid" data-id="'+x.id+'" aria-pressed="'+(x.id===k.id)+'"><span class="avatar" style="background:'+kcolor(x)+'">'+esc(x.name.charAt(0).toUpperCase())+'</span>'+esc(x.name)+' <span class="pts">'+x.points+' ★</span></button>';
-  }).join('');
-
-  var tasks=S.tasks.map(function(t){
-    var d=k.done[t.id]===td;
-    return '<button class="task'+(d?' done':'')+(anim.flash===t.id?' flash':'')+'" data-act="task" data-id="'+t.id+'"><span class="ico">'+esc(t.icon)+'</span><span class="nm">'+esc(t.name)+'</span><span class="tp">'+(d?'Hecho hoy':'+'+t.pts+(t.pts===1?' punto':' puntos'))+'</span></button>';
-  }).join('');
-
-  var log=k.log.slice(-6).reverse().map(function(e){
-    return '<li><span class="'+(e.prize?'prize':'')+'">'+esc(e.text)+'</span><span>'+new Date(e.t).toLocaleString('es-AR',{weekday:'short',hour:'2-digit',minute:'2-digit'})+'</span></li>';
-  }).join('')||'<li class="empty">Todavía no hay movimientos.</li>';
-
-  $('#app').innerHTML=
-    '<header><h1>Casa de Puntos</h1><button class="gear" data-act="settings">⚙ Papás</button></header>'+
-    '<div class="kids">'+kids+'</div>'+
-    '<section class="board">'+
-      '<div class="board-top"><div class="score"><span class="n'+(anim.bump?' bump':'')+'">'+k.points+'</span><span class="l">puntos</span></div>'+
-      '<span class="today">Hoy: '+doneToday+' de '+S.tasks.length+' tareas</span></div>'+
-      '<div class="pips" style="--goal:'+S.goal+'">'+pips+'</div>'+
-      '<div class="goal-line">'+(ready?'¡Llegaste! Premio: <strong>'+esc(S.reward)+'</strong>'+extra:'Faltan <strong>'+faltan+'</strong> para ganar <strong>'+esc(S.reward)+'</strong>')+'</div>'+
-      (ready?'<button class="redeem ready" data-act="redeem">🎮 Canjear premio ('+S.goal+' puntos)</button>':'')+
-    '</section>'+
-    '<div class="tasks-head"><h2>Tareas de hoy</h2><button class="gear" data-act="addtask">+ Nueva tarea</button></div>'+
-    '<div class="tasks">'+tasks+'</div>'+
-    '<section class="log"><h2>Últimos movimientos de '+esc(k.name)+'</h2><ul>'+log+'</ul></section>'+
-    '<div class="foot"><span id="syncTxt"></span><button data-act="login">'+(user?'Salir':'Entrar para compartir')+'</button></div>';
-  paintSync();
-  anim={pip:-1,bump:false,flash:null};
+/* ---------- pantallas ---------- */
+function visibles(kid) {
+  return tasks().filter(function (t) {
+    if (t.para && t.para !== kid.id) return false;
+    if (esNinos() && t.pts <= 0) return false;
+    return true;
+  });
 }
+function kidActual() {
+  var ks = kids(); if (!ks.length) return null;
+  return kidById(selKid) || (esNinos() ? null : ks[0]);
+}
+
+function pantallaSimple(html) { $('#app').innerHTML = '<div class="wrap"><div class="board center">' + html + '</div></div>' }
+
+function render() {
+  if (!user) {
+    pantallaSimple('<h1>Casa de Puntos</h1><p class="muted">Entrá con tu cuenta para ver y sumar puntos. La cuenta la da de alta Mauro.</p>' +
+      '<label class="field">Mail<input id="lgMail" type="text" inputmode="email" autocomplete="username" autocapitalize="off"></label>' +
+      '<label class="field">Contraseña<input id="lgPass" type="password" autocomplete="current-password"></label>' +
+      '<div class="err" id="lgErr"></div><button class="btn primary big" data-act="login">Entrar</button>' + pie());
+    return;
+  }
+  if (!fichaLista) { pantallaSimple('<h1>Casa de Puntos</h1><p class="muted">Conectando…</p>' + pie()); return }
+  if (!ficha || ficha.activo === false) {
+    pantallaSimple('<h1>Esta cuenta todavía no tiene permiso</h1><p class="muted">Pedile a Mauro que la active y pasale este código:</p>' +
+      '<div class="code" id="uidTxt">' + esc(user.uid) + '</div><div class="btns"><button class="btn" data-act="copyuid">Copiar código</button></div>' +
+      '<p class="muted small">¿Sos el dueño de la app? Si es tu primera vez, activá tu cuenta:</p>' +
+      '<div class="err" id="actErr"></div><button class="btn primary" data-act="activar">Soy el dueño: activar mi cuenta</button>' + pie());
+    return;
+  }
+  if (!cfg) { pantallaSimple('<h1>Casa de Puntos</h1><p class="muted">' + (esPadre() ? 'Cargando las actividades…' : 'Todavía no hay actividades. Pedile a mamá o papá que abran la app una vez.') + '</p>' + pie()); return }
+  if (esNinos() && !kidById(selKid)) {
+    pantallaSimple('<h1>¿Quién sos?</h1><div class="quien">' + kids().map(function (k) {
+      return '<button class="kid big" data-act="soy" data-id="' + esc(k.id) + '"><span class="avatar" style="background:' + kcolor(k) + '">' + esc(k.name.charAt(0).toUpperCase()) + '</span>' + esc(k.name) + '</button>';
+    }).join('') + '</div>' + pie());
+    return;
+  }
+  var k = kidActual(); if (!k) { pantallaSimple('<p>Agregá un chico desde Configuración.</p>' + pie()); return }
+  var td = today(), g = goal(), pts = saldo(k.id), listo = pts >= g;
+  var lista = visibles(k);
+  var hechasHoy = lista.filter(function (t) { return t.pts > 0 && vecesHoy(k.id, t.id) > 0 }).length;
+  var totalHoy = lista.filter(function (t) { return t.pts > 0 }).length;
+  var pips = '';
+  for (var i = 0; i < g; i++) {
+    var f = Math.max(0, Math.min(1, pts - i));
+    pips += '<div class="pip' + (f >= 1 ? ' on' : '') + (anim.pip === i ? ' new' : '') + '" style="--f:' + f + '">' + (f >= 1 ? '★' : '') + '</div>';
+  }
+  var kidsH = esNinos() ? '' : '<div class="kids">' + kids().map(function (x) {
+    return '<button class="kid" data-act="kid" data-id="' + esc(x.id) + '" aria-pressed="' + (x.id === k.id) + '"><span class="avatar" style="background:' + kcolor(x) + '">' + esc(x.name.charAt(0).toUpperCase()) + '</span>' + esc(x.name) + ' <span class="pts">' + fmt(saldo(x.id)) + ' ★</span></button>';
+  }).join('') + '</div>';
+
+  var pedidos = esPadre() ? pedidosPendientes().map(function (p) {
+    var kk = kidById(p.kid); if (!kk) return '';
+    return '<div class="banner"><span>🎮 <b>' + esc(kk.name) + '</b> pide su premio: ' + esc(cfg.reward) + '</span><span class="btns"><button class="btn" data-act="descartar" data-id="' + p.id + '">Ahora no</button><button class="btn primary" data-act="entregar" data-kid="' + esc(p.kid) + '" data-id="' + p.id + '">Entregar</button></span></div>';
+  }).join('') : '';
+  var miPedido = esNinos() && pedidosPendientes().some(function (p) { return p.kid === k.id });
+
+  var tareasH = lista.map(function (t) {
+    var n = vecesHoy(k.id, t.id), unaVez = t.veces === 1, hecha = n > 0, pen = t.pts < 0;
+    var cls = 'task' + (pen ? ' pen' : '') + (unaVez && hecha ? ' done' : '') + (anim.flash === t.id ? ' flash' : '');
+    var sub = (unaVez && hecha) ? 'Hecho hoy' : sgn(t.pts) + (Math.abs(t.pts) === 1 ? ' punto' : ' puntos') + (!unaVez ? ' · cada vez' : '');
+    return '<button class="' + cls + '" data-act="task" data-id="' + esc(t.id) + '"><span class="ico">' + esc(t.icon) + '</span><span class="nm">' + esc(t.name) + '</span><span class="tp">' + sub + '</span>' +
+      ((!unaVez && n > 0) ? '<span class="cnt">hoy ×' + n + '</span>' : '') + '</button>';
+  }).join('');
+
+  var log = activos().filter(function (m) { return m.kid === k.id && (m.tipo === 'tarea' || m.tipo === 'premio') }).sort(function (a, b) { return b.ms - a.ms }).slice(0, 8).map(function (m) {
+    var texto = m.tipo === 'premio' ? '🎮 Premio entregado: ' + esc(cfg.reward) : esc(m.nombre || m.task || '') ;
+    var quien = m.porNombre ? ' · ' + esc(m.porNombre) : '';
+    return '<li><span class="' + (m.tipo === 'premio' ? 'prize' : '') + '">' + texto + ' (' + sgn(m.pts) + ')</span><span>' + new Date(m.ms).toLocaleString('es-AR', { weekday: 'short', hour: '2-digit', minute: '2-digit' }) + quien +
+      (esPadre() ? ' <button class="mini" data-act="undo" data-id="' + m.id + '">deshacer</button>' : '') + '</span></li>';
+  }).join('') || '<li class="empty">Todavía no hay movimientos.</li>';
+
+  $('#app').innerHTML = '<div class="wrap">' +
+    '<header><h1>Casa de Puntos</h1>' + (esPadre() ? '<button class="gear" data-act="settings">⚙ Papás</button>' : (esNinos() ? '<button class="gear" data-act="nosoy">Cambiar de chico</button>' : '')) + '</header>' +
+    kidsH + pedidos +
+    '<section class="board">' +
+      '<div class="board-top"><div class="score"><span class="n' + (pts < 0 ? ' neg' : '') + (anim.bump ? ' bump' : '') + '">' + fmt(pts) + '</span><span class="l">puntos' + (esNinos() ? ' de ' + esc(k.name) : '') + '</span></div>' +
+      '<span class="today">Hoy: ' + hechasHoy + ' de ' + totalHoy + ' tareas</span></div>' +
+      '<div class="pips" style="--goal:' + g + '">' + pips + '</div>' +
+      '<div class="goal-line">' + (listo ? '¡Llegaste! Premio: <strong>' + esc(cfg.reward) + '</strong>' : 'Faltan <strong>' + fmt(g - pts) + '</strong> para ganar <strong>' + esc(cfg.reward) + '</strong>') + '</div>' +
+      (listo && esPadre() ? '<button class="redeem ready" data-act="entregar" data-kid="' + esc(k.id) + '">🎮 Entregar premio (' + fmt(g) + ' puntos)</button>' : '') +
+      (listo && esNinos() ? (miPedido ? '<div class="goal-line">⏳ Ya le avisaste a mamá y papá. ¡Ya van!</div>' : '<button class="redeem ready" data-act="pedir">🎮 ¡Pedir mi premio!</button>') : '') +
+    '</section>' +
+    '<div class="tasks-head"><h2>Tareas de hoy</h2><span>' + (esNinos() ? 'Tocá la que hiciste' : 'Tocá una al terminarla') + '</span></div>' +
+    '<div class="tasks">' + tareasH + '</div>' +
+    '<section class="log"><h2>Últimos movimientos de ' + esc(k.name) + '</h2><ul>' + log + '</ul></section>' +
+    pie() + '</div>';
+  anim = { pip: -1, bump: false, flash: null };
+}
+function pie() {
+  var inst = installEvt ? '<button data-act="instalar">Instalar en el teléfono</button>' : (esIOS() && !standalone() ? '<button data-act="instalar-ios">Instalar en el teléfono</button>' : '');
+  return '<div class="foot"><span>' + (user ? esc((ficha && ficha.nombre) || user.email) + ' · ' + (rol() === 'padre' ? 'adulto' : rol() === 'ninos' ? 'chicos' : 'sin permiso') : 'Sin sesión') + (errorDatos ? ' · ' + esc(errorDatos) : '') + '</span>' +
+    inst + (user ? '<button data-act="logout">Salir</button>' : '') + '<span class="ver">' + VERSION + '</span></div>';
+}
+function esIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) }
+function standalone() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true }
 
 /* ---------- modales ---------- */
-function openModal(html){
+function openModal(html) {
   closeModal();
-  var bg=document.createElement('div');bg.className='modal-bg';
-  bg.innerHTML='<div class="modal" role="dialog" aria-modal="true">'+html+'</div>';
-  bg.addEventListener('mousedown',function(e){if(e.target===bg)closeModal()});
+  var bg = document.createElement('div'); bg.className = 'modal-bg';
+  bg.innerHTML = '<div class="modal" role="dialog" aria-modal="true">' + html + '</div>';
+  bg.addEventListener('mousedown', function (e) { if (e.target === bg) closeModal() });
   $('#modalRoot').appendChild(bg);
   return bg.firstChild;
 }
-function closeModal(){$('#modalRoot').innerHTML=''}
+function closeModal() { $('#modalRoot').innerHTML = '' }
 
-function askPin(title,text,onOk){
-  var m=openModal('<h2>'+esc(title)+'</h2><p>'+esc(text)+'</p>'+
-    '<input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN de papá o mamá">'+
-    '<div class="err" id="pinErr"></div>'+
+function askPin(title, text, onOk) {
+  var m = openModal('<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p>' +
+    '<input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="8" aria-label="PIN de papá o mamá">' +
+    '<div class="err" id="pinErr"></div>' +
     '<div class="btns"><button class="btn" id="pinNo">Cancelar</button><button class="btn primary" id="pinYes">Confirmar</button></div>');
-  var inp=$('#pinIn',m);inp.focus();
-  function go(){
-    if(inp.value===S.pin){closeModal();onOk()}
-    else{$('#pinErr',m).textContent='PIN incorrecto';inp.value='';inp.classList.remove('shake');void inp.offsetWidth;inp.classList.add('shake');inp.focus()}
+  var inp = $('#pinIn', m); inp.focus();
+  function go() {
+    var buscado = pinDoc && pinDoc.pin;
+    if (!buscado) { $('#pinErr', m).textContent = 'Todavía no se cargó el PIN. Probá de nuevo en unos segundos.'; return }
+    if (inp.value === buscado) { closeModal(); onOk() }
+    else { $('#pinErr', m).textContent = 'PIN incorrecto'; inp.value = ''; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.focus() }
   }
-  $('#pinYes',m).onclick=go;$('#pinNo',m).onclick=closeModal;
-  inp.addEventListener('keydown',function(e){if(e.key==='Enter')go();if(e.key==='Escape')closeModal()});
+  $('#pinYes', m).onclick = go; $('#pinNo', m).onclick = closeModal;
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); if (e.key === 'Escape') closeModal() });
 }
 
 /* ---------- acciones ---------- */
-function doTask(id,btn){
-  var k=kid(),t=S.tasks.find(function(x){return x.id===id}),td=today();
-  if(!t)return;
-  if(k.done[id]===td){
-    askPin('¿Deshacer esta tarea?','Papá o mamá: ingresá el PIN para quitar "'+t.name+'" de hoy.',function(){
-      delete k.done[id];k.points=Math.max(0,k.points-t.pts);
-      k.log.push({t:Date.now(),text:'Se deshizo: '+t.name+' (−'+t.pts+')'});
-      save();render();
-    });
+function hacerTarea(id, btn) {
+  var k = kidActual(), t = tasks().find(function (x) { return x.id === id });
+  if (!k || !t) return;
+  var n = vecesHoy(k.id, id);
+  if (t.pts > 0 && t.veces === 1 && n > 0) {
+    if (esPadre()) {
+      askPin('¿Deshacer esta tarea?', 'Papá o mamá: ingresá el PIN para quitar "' + t.name + '" de hoy.', function () {
+        var ult = activos().filter(function (m) { return m.tipo === 'tarea' && m.kid === k.id && m.task === id && m.dia === today() }).sort(function (a, b) { return a.ms - b.ms }).pop();
+        if (ult) nuevoMov({ tipo: 'deshacer', kid: k.id, pts: 0, deshace: ult.id, nombre: 'Se deshizo: ' + t.name });
+      });
+    } else { var r0 = btn.getBoundingClientRect(); floatText(r0.left + r0.width / 2, r0.top, '¡Ya está hecha hoy!'); }
     return;
   }
-  var before=k.points;
-  k.done[id]=td;k.points+=t.pts;
-  k.log.push({t:Date.now(),text:t.name+' (+'+t.pts+')'});
-  save();
-  var r=btn.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2;
-  burst(x,y,36,7);floatText(x,y,'+'+t.pts+' ★');
-  beep([660,880]);celebrate(t);
-  anim={pip:Math.min(k.points,S.goal)-1,bump:true,flash:id};
-  render();
-  if(before<S.goal&&k.points>=S.goal){
-    setTimeout(function(){bigShower();beep([523,659,784,1047])},350);
-  }
+  if (t.pts < 0 && !esPadre()) return;
+  var antes = saldo(k.id), r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  var despues = antes + t.pts;
+  anim = { pip: t.pts > 0 ? Math.max(0, Math.min(goal() - 1, Math.ceil(despues) - 1)) : -1, bump: true, flash: id };
+  nuevoMov({ tipo: 'tarea', kid: k.id, task: id, nombre: t.name, pts: t.pts }).catch(function (e) { console.error(e); errorDatos = 'no se pudo guardar'; render() });
+  if (t.pts > 0) {
+    burst(x, y, 36, 7); floatText(x, y, sgn(t.pts) + ' ★'); beep([660, 880]); celebrate(t);
+    if (antes < goal() && despues >= goal()) setTimeout(function () { bigShower(); beep([523, 659, 784, 1047]) }, 350);
+  } else lament(t, x, y);
 }
-function redeem(){
-  var k=kid();
-  askPin('Confirmación de papá o mamá','Ingresá el PIN para entregar el premio a '+k.name+': '+S.reward+'.',function(){
-    k.points-=S.goal;
-    k.log.push({t:Date.now(),text:'🎮 Premio entregado: '+S.reward+' (−'+S.goal+')',prize:true});
-    save();render();
-    bigShower();beep([523,659,784,1047,1319]);
-    var m=openModal('<div class="big-prize"><div class="em">🏆</div><h2>¡Premio entregado!</h2><p>'+esc(k.name)+' ganó '+esc(S.reward)+'. ¡A disfrutarlo!</p></div><div class="btns"><button class="btn primary" id="okBtn">Listo</button></div>');
-    $('#okBtn',m).onclick=closeModal;
+function pedirPremio() {
+  var k = kidActual(); if (!k) return;
+  nuevoMov({ tipo: 'pedido', kid: k.id, pts: 0, nombre: 'Pidió el premio' }).catch(function (e) { console.error(e) });
+  bigShower(); beep([523, 659, 784]);
+}
+function entregarPremio(kidId, pedidoId) {
+  var k = kidById(kidId); if (!k) return;
+  askPin('Confirmación de papá o mamá', 'Ingresá el PIN para entregar el premio a ' + k.name + ': ' + cfg.reward + '.', function () {
+    var extra = { tipo: 'premio', kid: kidId, pts: -goal(), nombre: 'Premio: ' + cfg.reward };
+    if (pedidoId) extra.resuelve = pedidoId;
+    else { var p = pedidosPendientes().filter(function (x) { return x.kid === kidId }).pop(); if (p) extra.resuelve = p.id }
+    nuevoMov(extra);
+    bigShower(); beep([523, 659, 784, 1047, 1319]);
+    var m = openModal('<div class="big-prize"><div class="em">🏆</div><h2>¡Premio entregado!</h2><p>' + esc(k.name) + ' ganó ' + esc(cfg.reward) + '. ¡A disfrutarlo!</p></div><div class="btns"><button class="btn primary" id="okBtn">Listo</button></div>');
+    $('#okBtn', m).onclick = closeModal;
+  });
+}
+function descartarPedido(id) {
+  var p = movs.find(function (m) { return m.id === id }); if (!p) return;
+  nuevoMov({ tipo: 'descarte', kid: p.kid, pts: 0, resuelve: id, nombre: 'Pedido de premio: ahora no' });
+}
+function deshacerMov(id) {
+  var m = movs.find(function (x) { return x.id === id }); if (!m) return;
+  askPin('¿Deshacer este movimiento?', 'Papá o mamá: ingresá el PIN para anular "' + (m.nombre || m.tipo) + '". Queda anotado en el registro.', function () {
+    nuevoMov({ tipo: 'deshacer', kid: m.kid, pts: 0, deshace: id, nombre: 'Se deshizo: ' + (m.nombre || m.tipo) });
   });
 }
 
-/* ---------- configuración ---------- */
-var draft=null;
-function readDraft(){
-  var m=$('.modal');if(!m||!draft)return;
-  draft.kids.forEach(function(k,i){var el=$('#kn'+i,m);if(el)k.name=el.value});
-  draft.tasks.forEach(function(t,i){
-    var a=$('#ti'+i,m),b=$('#tn'+i,m),c=$('#tp'+i,m);
-    if(a)t.icon=a.value;if(b)t.name=b.value;if(c)t.pts=Math.max(1,parseInt(c.value,10)||1);
+/* ---------- configuración (adultos) ---------- */
+var draft = null;
+function readDraft() {
+  var m = $('.modal'); if (!m || !draft) return;
+  draft.kids.forEach(function (k, i) { var el = $('#kn' + i, m); if (el) k.name = el.value });
+  draft.tasks.forEach(function (t, i) {
+    var a = $('#ti' + i, m), b = $('#tn' + i, m), c = $('#tp' + i, m), d = $('#tv' + i, m), e = $('#tk' + i, m);
+    if (a) t.icon = a.value; if (b) t.name = b.value;
+    if (c) { var n = parseFloat(String(c.value).replace(',', '.')); t.pts = isNaN(n) ? 1 : Math.round(n * 10) / 10 }
+    if (d) t.veces = parseInt(d.value, 10) === 1 ? 1 : 0;
+    if (e) { if (e.value) t.para = e.value; else delete t.para }
   });
-  var g=$('#sGoal',m),r=$('#sReward',m),p=$('#sPin',m);
-  if(g)draft.goal=Math.max(1,Math.min(20,parseInt(g.value,10)||10));
-  if(r)draft.reward=r.value;if(p)draft.pin=p.value;
+  var g = $('#sGoal', m), r = $('#sReward', m), p = $('#sPin', m);
+  if (g) draft.goal = Math.max(1, Math.min(30, parseInt(g.value, 10) || 10));
+  if (r) draft.reward = r.value; if (p) draft.pin = p.value;
 }
-function openSettings(){
-  var kidsH=draft.kids.map(function(k,i){
-    return '<div class="row kidrow"><input type="text" id="kn'+i+'" value="'+esc(k.name)+'" aria-label="Nombre"><button class="x" data-s="rmkid" data-i="'+i+'" aria-label="Quitar">✕</button></div>';
+function openSettings() {
+  var kidsH = draft.kids.map(function (k, i) { return '<div class="row kidrow"><input type="text" id="kn' + i + '" value="' + esc(k.name) + '" aria-label="Nombre"></div>' }).join('');
+  var paraOpts = function (sel) { return '<option value="">Los dos</option>' + draft.kids.map(function (k) { return '<option value="' + esc(k.id) + '"' + (sel === k.id ? ' selected' : '') + '>Sólo ' + esc(k.name) + '</option>' }).join('') };
+  var tasksH = draft.tasks.map(function (t, i) {
+    return '<div class="trow"><div class="r1"><input type="text" id="ti' + i + '" value="' + esc(t.icon) + '" aria-label="Ícono" class="ic"><input type="text" id="tn' + i + '" value="' + esc(t.name) + '" aria-label="Tarea"></div>' +
+      '<div class="r2"><input type="text" inputmode="decimal" id="tp' + i + '" value="' + esc(String(t.pts).replace('.', ',')) + '" aria-label="Puntos">' +
+      '<select id="tv' + i + '" aria-label="Cuántas veces"><option value="1"' + (t.veces === 1 ? ' selected' : '') + '>1 vez por día</option><option value="0"' + (t.veces === 1 ? '' : ' selected') + '>Cada vez</option></select>' +
+      '<select id="tk' + i + '" aria-label="Para quién">' + paraOpts(t.para || '') + '</select>' +
+      '<button class="x" data-s="rmtask" data-i="' + i + '" aria-label="Quitar">✕</button></div></div>';
   }).join('');
-  var tasksH=draft.tasks.map(function(t,i){
-    return '<div class="row"><input type="text" id="ti'+i+'" value="'+esc(t.icon)+'" aria-label="Ícono" style="text-align:center"><input type="text" id="tn'+i+'" value="'+esc(t.name)+'" aria-label="Tarea"><input type="number" id="tp'+i+'" value="'+t.pts+'" min="1" max="10" aria-label="Puntos"><button class="x" data-s="rmtask" data-i="'+i+'" aria-label="Quitar">✕</button></div>';
-  }).join('');
-  var m=openModal(
-    '<h2>Configuración de papás</h2>'+
-    '<div class="sub">Chicos</div>'+kidsH+
-    '<button class="btn" data-s="addkid">+ Agregar chico</button>'+
-    '<div class="sub">Tareas (ícono, nombre, puntos)</div>'+tasksH+
-    '<button class="btn" data-s="addtask">+ Agregar tarea</button>'+
-    '<div class="sub">Premio</div>'+
-    '<label class="field">Puntos para ganar<input type="number" id="sGoal" value="'+draft.goal+'" min="1" max="20"></label>'+
-    '<label class="field">Premio<input type="text" id="sReward" value="'+esc(draft.reward)+'"></label>'+
-    '<label class="field">PIN de papás<input type="text" id="sPin" inputmode="numeric" value="'+esc(draft.pin)+'" maxlength="8"></label>'+
-    '<div class="btns"><button class="btn danger" data-s="reset">Borrar todos los puntos</button><button class="btn" data-s="cancel">Cancelar</button><button class="btn primary" data-s="save">Guardar</button></div>');
-  m.addEventListener('click',function(e){
-    var b=e.target.closest('[data-s]');if(!b)return;
-    var a=b.dataset.s,i=+b.dataset.i;
+  var cuentasH = '';
+  if (ficha && ficha.admin) {
+    cuentasH = '<div class="sub">Cuentas con acceso</div>' + (cuentas.map(function (c) {
+      return '<div class="acc"><span><b>' + esc(c.nombre || '—') + '</b> · ' + (c.rol === 'padre' ? 'adulto' : 'chicos') + (c.activo === false ? ' · apagada' : '') + '<br><small>' + esc(c.id) + '</small></span>' +
+        '<button class="btn" data-s="toggle" data-uid="' + esc(c.id) + '">' + (c.activo === false ? 'Activar' : 'Apagar') + '</button></div>';
+    }).join('') || '<p class="muted small">Todavía no hay otras cuentas.</p>') +
+      '<p class="muted small">Para sumar a alguien: creá su cuenta en Firebase → Authentication, copiá su UID y cargalo acá.</p>' +
+      '<label class="field">UID<input type="text" id="aUid" autocomplete="off"></label><label class="field">Nombre<input type="text" id="aNom"></label>' +
+      '<label class="field">Es<select id="aRol"><option value="padre">Adulto (mamá o papá)</option><option value="ninos">Cuenta de los chicos</option></select></label>' +
+      '<button class="btn" data-s="addcuenta">Dar acceso</button><div class="err" id="aErr"></div>';
+  }
+  var m = openModal('<h2>Configuración de papás</h2>' +
+    '<div class="sub">Chicos</div>' + kidsH +
+    '<div class="sub">Tareas (ícono, nombre, puntos; negativo descuenta)</div>' + tasksH +
+    '<button class="btn" data-s="addtask">+ Agregar tarea</button>' +
+    '<div class="sub">Premio</div>' +
+    '<label class="field">Puntos para ganar<input type="number" id="sGoal" value="' + draft.goal + '" min="1" max="30"></label>' +
+    '<label class="field">Premio<input type="text" id="sReward" value="' + esc(draft.reward) + '"></label>' +
+    '<label class="field">PIN de papás<input type="text" id="sPin" inputmode="numeric" value="' + esc(draft.pin) + '" maxlength="8"></label>' +
+    cuentasH +
+    '<div class="err" id="sErr"></div>' +
+    '<div class="btns"><button class="btn" data-s="cancel">Cancelar</button><button class="btn primary" data-s="save">Guardar</button></div>');
+  m.addEventListener('click', function (e) {
+    var b = e.target.closest('[data-s]'); if (!b) return;
+    var a = b.dataset.s, i = +b.dataset.i;
+    if (a === 'toggle' || a === 'addcuenta') {
+      if (a === 'toggle') { var c = cuentas.find(function (x) { return x.id === b.dataset.uid }); if (c) setDoc(doc(db, 'usuarios', c.id), { activo: c.activo === false }, { merge: true }).catch(function (er) { $('#sErr', m).textContent = 'No se pudo cambiar: ' + (er.code || er.message) }) }
+      else {
+        var uidv = $('#aUid', m).value.trim(), nom = $('#aNom', m).value.trim();
+        if (!uidv || !nom) { $('#aErr', m).textContent = 'Completá el UID y el nombre.'; return }
+        setDoc(doc(db, 'usuarios', uidv), { nombre: nom, rol: $('#aRol', m).value, activo: true }).then(function () { $('#aUid', m).value = ''; $('#aNom', m).value = ''; $('#aErr', m).textContent = 'Listo: ' + nom + ' ya puede entrar.' })
+          .catch(function (er) { $('#aErr', m).textContent = 'No se pudo: ' + (er.code || er.message) });
+      }
+      return;
+    }
     readDraft();
-    if(a==='cancel'){draft=null;closeModal();return}
-    if(a==='addkid'){draft.kids.push({id:uid(),name:'Nuevo',points:0,done:{},log:[]});openSettings();return}
-    if(a==='rmkid'){if(draft.kids.length>1)draft.kids.splice(i,1);openSettings();return}
-    if(a==='addtask'){draft.tasks.push({id:uid(),icon:'⭐',name:'Nueva tarea',pts:1});openSettings();return}
-    if(a==='rmtask'){draft.tasks.splice(i,1);openSettings();return}
-    if(a==='reset'){draft.kids.forEach(function(k){k.points=0;k.done={};k.log=[]});b.textContent='Listo: se borran al guardar';return}
-    if(a==='save'){
-      if(!/^\d{3,8}$/.test(draft.pin)){draft.pin=S.pin;b.textContent='El PIN debe tener 3 a 8 números';return}
-      draft.kids.forEach(function(k){k.name=(k.name||'').trim()||'Sin nombre'});
-      S.kids=draft.kids;S.tasks=draft.tasks;S.goal=draft.goal;S.reward=draft.reward.trim()||'Premio';S.pin=draft.pin;
-      if(!S.kids.some(function(k){return k.id===S.sel}))S.sel=S.kids[0].id;
-      draft=null;save();closeModal();render();
+    if (a === 'cancel') { draft = null; closeModal(); return }
+    if (a === 'addtask') { draft.tasks.push({ id: uid6(), icon: '⭐', name: 'Nueva tarea', pts: 1, veces: 0 }); openSettings(); return }
+    if (a === 'rmtask') { draft.tasks.splice(i, 1); openSettings(); return }
+    if (a === 'save') {
+      if (!/^\d{3,8}$/.test(draft.pin)) { $('#sErr', m).textContent = 'El PIN debe tener de 3 a 8 números.'; return }
+      draft.kids.forEach(function (k) { k.name = (k.name || '').trim() || 'Sin nombre' });
+      draft.tasks.forEach(function (t) { t.name = (t.name || '').trim() || 'Tarea'; t.icon = (t.icon || '').trim() || '⭐' });
+      var nuevo = { goal: draft.goal, reward: draft.reward.trim() || 'Premio', kids: draft.kids, tasks: draft.tasks };
+      Promise.all([setDoc(doc(db, 'hogar', 'config'), nuevo), setDoc(doc(db, 'hogar', 'pin'), { pin: draft.pin })])
+        .then(function () { draft = null; closeModal() }).catch(function (er) { $('#sErr', m).textContent = 'No se pudo guardar: ' + (er.code || er.message) });
     }
   });
 }
 
-/* ---------- agregar tarea rápida ---------- */
-var ICONS=['🧺','👕','🪥','🍳','🍽️','🍴','🧸','🛏️','🧹','🐶','🪴','📚','🚿','🗑️','🧦','🥦'];
-function addTaskForm(){
-  var chosen=ICONS[0];
-  var chips=ICONS.map(function(i){return '<button type="button" class="btn ic" data-ic="'+i+'" aria-label="Ícono '+i+'" style="padding:6px 10px;font-size:1.4rem">'+i+'</button>'}).join('');
-  var m=openModal('<h2>Nueva tarea</h2>'+
-    '<label class="field">Nombre<input type="text" id="ntName" maxlength="40" placeholder="Ej: Hacer la cama"></label>'+
-    '<div class="field">Ícono<div style="display:flex;flex-wrap:wrap;gap:6px" id="ntIcons">'+chips+'</div></div>'+
-    '<label class="field">Puntos<input type="number" id="ntPts" min="1" max="10" value="1"></label>'+
-    '<div class="err" id="ntErr"></div>'+
-    '<div class="btns"><button class="btn" id="ntNo">Cancelar</button><button class="btn primary" id="ntYes">Agregar</button></div>');
-  function mark(){[].forEach.call(m.querySelectorAll('[data-ic]'),function(b){b.style.borderColor=b.dataset.ic===chosen?'var(--accent)':'var(--line)'})}
-  mark();
-  $('#ntIcons',m).addEventListener('click',function(e){var b=e.target.closest('[data-ic]');if(b){chosen=b.dataset.ic;mark()}});
-  $('#ntName',m).focus();
-  function go(){
-    var name=$('#ntName',m).value.trim();
-    if(!name){$('#ntErr',m).textContent='Escribí el nombre de la tarea.';return}
-    var pts=Math.max(1,Math.min(10,parseInt($('#ntPts',m).value,10)||1));
-    S.tasks.push({id:uid(),icon:chosen,name:name,pts:pts});
-    save();closeModal();render();
-  }
-  $('#ntYes',m).onclick=go;$('#ntNo',m).onclick=closeModal;
-  $('#ntName',m).addEventListener('keydown',function(e){if(e.key==='Enter')go()});
-}
-
 /* ---------- eventos ---------- */
-$('#app').addEventListener('click',function(e){
-  var b=e.target.closest('[data-act]');if(!b)return;
-  var a=b.dataset.act;
-  if(a==='kid'){S.sel=b.dataset.id;save();render()}
-  else if(a==='task')doTask(b.dataset.id,b);
-  else if(a==='redeem')redeem();
-  else if(a==='login'){if(user)logout();else askLogin()}
-  else if(a==='addtask')askPin('Nueva tarea','Papá o mamá: ingresá el PIN para agregar una tarea.',addTaskForm);
-  else if(a==='settings'){
-    askPin('Zona de papás','Ingresá el PIN para cambiar tareas, premio y chicos. (PIN inicial: 1234)',function(){
-      draft=JSON.parse(JSON.stringify({kids:S.kids,tasks:S.tasks,goal:S.goal,reward:S.reward,pin:S.pin}));
+$('#app').addEventListener('click', function (e) {
+  var b = e.target.closest('[data-act]'); if (!b) return;
+  var a = b.dataset.act;
+  if (a === 'login') return entrar();
+  if (a === 'logout') return signOut(auth);
+  if (a === 'kid') { selKid = b.dataset.id; lsSet('cp.kid', selKid); sig = ''; return render() }
+  if (a === 'soy') { selKid = b.dataset.id; lsSet('cp.kid', selKid); return render() }
+  if (a === 'nosoy') { selKid = null; lsSet('cp.kid', ''); return render() }
+  if (a === 'task') return hacerTarea(b.dataset.id, b);
+  if (a === 'pedir') return pedirPremio();
+  if (a === 'entregar') return entregarPremio(b.dataset.kid, b.dataset.id);
+  if (a === 'descartar') return descartarPedido(b.dataset.id);
+  if (a === 'undo') return deshacerMov(b.dataset.id);
+  if (a === 'copyuid') { var t = $('#uidTxt'); try { navigator.clipboard.writeText(user.uid).catch(function () { }) } catch (er) { } if (t && window.getSelection) { var r = document.createRange(); r.selectNodeContents(t); var s = getSelection(); s.removeAllRanges(); s.addRange(r) } return }
+  if (a === 'activar') {
+    setDoc(doc(db, 'usuarios', user.uid), { nombre: (user.email || 'Mauro').split('@')[0], rol: 'padre', activo: true, admin: true })
+      .catch(function () { var el = $('#actErr'); if (el) el.textContent = 'Esta cuenta no es la del dueño. Pasale el código a Mauro.' });
+    return;
+  }
+  if (a === 'settings') {
+    askPin('Zona de papás', 'Ingresá el PIN para cambiar tareas, premio y cuentas.', function () {
+      draft = JSON.parse(JSON.stringify({ kids: cfg.kids, tasks: cfg.tasks, goal: cfg.goal, reward: cfg.reward, pin: (pinDoc && pinDoc.pin) || '' }));
       openSettings();
     });
+    return;
   }
+  if (a === 'instalar' && installEvt) { installEvt.prompt(); installEvt.userChoice.finally(function () { installEvt = null; render() }); return }
+  if (a === 'instalar-ios') { var m = openModal('<h2>Instalar en el iPhone</h2><p>Tocá el botón Compartir de Safari y elegí «Agregar a inicio». Queda como una app más.</p><div class="btns"><button class="btn primary" id="okBtn">Entendido</button></div>'); $('#okBtn', m).onclick = closeModal }
 });
-addEventListener('keydown',function(e){if(e.key==='Escape')closeModal()});
+$('#app').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.target.id === 'lgPass' || e.target.id === 'lgMail')) entrar() });
+addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal() });
+addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; sig = ''; if (user) render() });
+
+var AUTH_MSG = { 'auth/invalid-credential': 'Mail o contraseña incorrectos.', 'auth/wrong-password': 'Mail o contraseña incorrectos.', 'auth/user-not-found': 'Ese mail no tiene cuenta en esta app.', 'auth/invalid-email': 'Revisá el mail.', 'auth/too-many-requests': 'Demasiados intentos. Esperá unos minutos.', 'auth/network-request-failed': 'No hay conexión.' };
+function entrar() {
+  var mail = ($('#lgMail') || {}).value, pass = ($('#lgPass') || {}).value;
+  if (!mail || !pass) { $('#lgErr').textContent = 'Completá el mail y la contraseña.'; return }
+  signInWithEmailAndPassword(auth, mail.trim(), pass).catch(function (e) { var el = $('#lgErr'); if (el) el.textContent = AUTH_MSG[e.code] || ('No se pudo entrar (' + (e.code || 'error') + ').') });
+}
+
+/* ---------- datos en vivo ---------- */
+function dejarDeEscuchar() { subs.forEach(function (u) { try { u() } catch (e) { } }); subs = []; datosOn = false }
+function falla(e) { errorDatos = e && e.code === 'permission-denied' ? 'sin permiso (¿se publicaron las reglas?)' : 'sin conexión'; console.error(e); render() }
+function sembrar() {
+  setDoc(doc(db, 'hogar', 'config'), DEFAULTS).catch(falla);
+}
+function arrancarDatos() {
+  if (datosOn || !ficha || ficha.activo === false) return;
+  datosOn = true;
+  subs.push(onSnapshot(doc(db, 'hogar', 'config'), function (s) {
+    cfg = s.exists() ? s.data() : null;
+    if (!cfg && esPadre()) sembrar();
+    errorDatos = ''; sig = ''; render();
+  }, falla));
+  subs.push(onSnapshot(collection(db, 'movimientos'), function (s) {
+    movs = s.docs.map(function (d) {
+      var x = d.data({ serverTimestamps: 'estimate' }); x.id = d.id;
+      x.ms = x.at && x.at.toMillis ? x.at.toMillis() : Date.now();
+      return x;
+    });
+    var nueva = movs.length + ':' + movs.map(function (m) { return m.id + (m.pts || 0) }).join('|');
+    if (nueva !== sig) { sig = nueva; render() }
+  }, falla));
+  if (esPadre()) {
+    subs.push(onSnapshot(doc(db, 'hogar', 'pin'), function (s) {
+      pinDoc = s.exists() ? s.data() : null;
+      if (!pinDoc) setDoc(doc(db, 'hogar', 'pin'), { pin: '1234' }).catch(falla);
+    }, falla));
+    if (ficha.admin) subs.push(onSnapshot(collection(db, 'usuarios'), function (s) {
+      cuentas = s.docs.map(function (d) { var x = d.data(); x.id = d.id; return x }).filter(function (c) { return c.id !== user.uid });
+    }, falla));
+  }
+}
+onAuthStateChanged(auth, function (u) {
+  dejarDeEscuchar(); if (fichaSub) { fichaSub(); fichaSub = null }
+  user = u; ficha = null; fichaLista = false; cfg = null; pinDoc = null; movs = []; cuentas = []; sig = ''; errorDatos = '';
+  render();
+  if (!u) return;
+  fichaSub = onSnapshot(doc(db, 'usuarios', u.uid), function (s) {
+    ficha = s.exists() ? s.data() : null; fichaLista = true;
+    if (ficha && ficha.activo !== false && !datosOn) arrancarDatos();
+    if ((!ficha || ficha.activo === false) && datosOn) dejarDeEscuchar();
+    render();
+  }, falla);
+});
+
+if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () { });
 render();
 })();
 </script>

@@ -2,8 +2,9 @@ rules_version = '2';
 
 // ═══════════════════════════════════════════════════════════════
 //  CASA DE PUNTOS — reglas de Firestore del proyecto casapuntos-743e8
-//  v1 · 2026-12-01 · entran con cuenta: Mauro, el agente (sólo lee) y quien
-//  tenga ficha activa en `usuarios/`. Se va el «código de familia».
+//  v2 · 2026-12-01 · dos accesos: ADULTOS (rol `padre`) y CHICOS (rol `ninos`).
+//                    Todo lo que pasa queda como un documento en `movimientos/`.
+//  v1 · 2026-12-01 · un documento `hogar/estado` (reemplazado por esta versión)
 //
 //  ⚠ ESTE ARCHIVO ES LA PLANTILLA, Y NO SE PEGA TAL CUAL. Los dos UID de acá
 //  abajo dicen TU-UID-ACA y UID-DEL-AGENTE a propósito: este repositorio es
@@ -13,12 +14,21 @@ rules_version = '2';
 //  ⚠ ESTE ARCHIVO ES UNA COPIA. La autoridad es lo publicado en la consola.
 //  LAS REGLAS SE SUMAN: se pegan SIEMPRE completas, nunca por fragmentos.
 //
+//  Quién es quién:
+//    soyYo()    el dueño (Mauro): todo, y es el único que da de alta cuentas.
+//    esAgente() el agente de Claude: LEE todo, no escribe puntos.
+//    esPadre()  ficha activa con rol `padre` (mamá, papá): ve todo, anota,
+//               descuenta, entrega premios, deshace y cambia la configuración.
+//    esNinos()  ficha activa con rol `ninos` (la cuenta de los chicos): ve y
+//               sólo anota tareas con puntos a favor o pide el premio.
+//
 //  Qué guarda cada colección:
-//    hogar/estado   el tablero entero: chicos, tareas, puntos e historial.
-//                   Lo escribe Mauro o quien tenga ficha activa. El agente lo LEE.
-//                   Sólo `get`: no se lista.
-//    usuarios/{uid} la ficha de quien entra (`activo`, `nombre`). La escribe
-//                   sólo Mauro. Cada uno lee la suya.
+//    hogar/config   chicos, tareas, puntos del premio. Lo cambian los adultos.
+//    hogar/pin      el PIN de los adultos. Sólo lo ven los adultos.
+//    movimientos/   el registro: cada tarea, premio, pedido y deshacer. Se
+//                   crea y se lee; NUNCA se edita ni se borra (deshacer es otro
+//                   movimiento que anula al anterior).
+//    usuarios/{uid} la ficha de quien entra. La escribe sólo el dueño.
 //  Todo lo demás: cerrado.
 // ═══════════════════════════════════════════════════════════════
 service cloud.firestore {
@@ -27,19 +37,51 @@ service cloud.firestore {
     function conSesion() { return request.auth != null; }
     function soyYo()     { return conSesion() && request.auth.uid == 'TU-UID-ACA'; }
     function esAgente()  { return conSesion() && request.auth.uid == 'UID-DEL-AGENTE'; }
-    function fichaActiva() {
-      return conSesion()
-        && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid))
-        && get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data.activo == true;
+    function ficha()     { return get(/databases/$(database)/documents/usuarios/$(request.auth.uid)).data; }
+    function tieneFicha() { return conSesion() && exists(/databases/$(database)/documents/usuarios/$(request.auth.uid)); }
+    function esPadre()   { return tieneFicha() && ficha().activo == true && ficha().rol == 'padre'; }
+    function esNinos()   { return tieneFicha() && ficha().activo == true && ficha().rol == 'ninos'; }
+    function adulto()    { return soyYo() || esPadre(); }
+    function dentro()    { return adulto() || esNinos(); }
+
+    // Forma común de todo movimiento nuevo: quién lo hizo y cuándo lo pone el servidor.
+    function movValido() {
+      let d = request.resource.data;
+      return d.keys().hasAll(['kid', 'tipo', 'pts', 'dia', 'at', 'por'])
+        && d.keys().hasOnly(['kid', 'tipo', 'pts', 'dia', 'at', 'por', 'porNombre', 'task', 'nombre', 'deshace', 'resuelve'])
+        && d.por == request.auth.uid
+        && d.at == request.time
+        && d.kid is string && d.kid.size() > 0 && d.kid.size() <= 24
+        && d.pts is number
+        && d.dia is string && d.dia.size() == 10
+        && (!('nombre' in d) || (d.nombre is string && d.nombre.size() <= 160))
+        && (!('task' in d) || (d.task is string && d.task.size() <= 40));
     }
 
-    match /hogar/estado {
-      allow get: if soyYo() || esAgente() || fichaActiva();
-      allow create, update: if (soyYo() || fichaActiva())
+    match /hogar/config {
+      allow get: if dentro() || esAgente();
+      allow create, update: if (adulto() || esAgente())
         && request.resource.data.kids is list
         && request.resource.data.tasks is list
         && request.resource.data.goal is number;
       allow list, delete: if false;
+    }
+
+    match /hogar/pin {
+      allow get: if adulto();
+      allow create, update: if adulto() && request.resource.data.pin is string;
+      allow list, delete: if false;
+    }
+
+    match /movimientos/{id} {
+      allow get, list: if dentro() || esAgente();
+      allow create: if movValido() && (
+          (adulto() && request.resource.data.pts >= -50 && request.resource.data.pts <= 50
+            && request.resource.data.tipo in ['tarea', 'premio', 'pedido', 'deshacer', 'descarte'])
+          || (esNinos()
+            && ((request.resource.data.tipo == 'tarea' && request.resource.data.pts > 0 && request.resource.data.pts <= 5)
+                || (request.resource.data.tipo == 'pedido' && request.resource.data.pts == 0))));
+      allow update, delete: if false;
     }
 
     match /usuarios/{uid} {
