@@ -11,6 +11,7 @@ import android.os.Bundle;
 import android.provider.Settings;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
@@ -24,7 +25,11 @@ import androidx.webkit.WebViewAssetLoader;
  * No llama a requestDismissKeyguard: el teléfono sigue bloqueado y el resto de las apps también.
  */
 public class MainActivity extends Activity {
-    private static final String INICIO = "https://appassets.androidplatform.net/assets/index.html";
+    /* Desde el 2-dic-2026 (Mauro: «que se actualice sola»): abre la página PUBLICADA, así cada cambio llega sin reinstalar la APK
+       (el aviso «Hay una versión nueva» la recarga). Si no hay señal al abrir, usa la copia que viene adentro. */
+    private static final String REMOTO = "https://maurogasta-crypto.github.io/casapuntos/";
+    private static final String LOCAL = "https://appassets.androidplatform.net/assets/index.html";
+    private boolean enLocal = false;
     private WebView web;
 
     @Override protected void onCreate(Bundle b) {
@@ -54,10 +59,13 @@ public class MainActivity extends Activity {
                 return loader.shouldInterceptRequest(r.getUrl());
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                return !"appassets.androidplatform.net".equals(r.getUrl().getHost());   // nada de salir a otros sitios
+                return !esNuestra(r.getUrl());   // sólo Casa de Puntos (publicada o la copia de adentro); nada de salir a otros sitios
+            }
+            @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
+                if (r.isForMainFrame() && !enLocal) { enLocal = true; v.loadUrl(LOCAL); }
             }
         });
-        web.loadUrl(INICIO);
+        web.loadUrl(REMOTO);
 
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 1);
@@ -83,6 +91,12 @@ public class MainActivity extends Activity {
     @Override protected void onDestroy() {
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
+    }
+
+    private static boolean esNuestra(Uri u) {
+        if (u == null) return false;
+        String h = u.getHost(), p = u.getPath() == null ? "" : u.getPath();
+        return "appassets.androidplatform.net".equals(h) || ("maurogasta-crypto.github.io".equals(h) && p.startsWith("/casapuntos"));
     }
 
     /** Lo que la página puede pedirle al teléfono (sólo existe dentro de la APK). */

@@ -229,6 +229,7 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .row.prow .field{min-width:0}
 .rc-lista{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
 .toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:14px;font-weight:800;z-index:90;max-width:90vw;text-align:center}
+.nueva{position:fixed;left:50%;top:calc(10px + env(safe-area-inset-top,0px));transform:translateX(-50%);z-index:95;display:flex;gap:10px;align-items:center;flex-wrap:wrap;justify-content:center;background:var(--surface);color:var(--ink);border:2px solid var(--accent);border-radius:18px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-weight:800;width:min(380px, calc(100vw - 24px))}
 </style>
 </head>
 <body>
@@ -258,7 +259,7 @@ const auth = getAuth(fbApp);
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-11';
+var VERSION = 'casapuntos-12';
 var COLORS = ['#3b4cf0', '#e5484d', '#12a594', '#f76b15', '#8e4ec6', '#0090ff'];
 var $ = function (s, r) { return (r || document).querySelector(s) };
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
@@ -1051,6 +1052,34 @@ onAuthStateChanged(auth, function (u) {
 });
 
 if ('serviceWorker' in navigator && location.protocol.indexOf('http') === 0) navigator.serviceWorker.register('sw.js').catch(function () { });
+
+/* ---------- versión nueva (Mauro, 2-dic: «que le llegue el mensaje de que está disponible para actualizar y se actualice») ----------
+   Cada tanto (al abrir, al volver a la app y cada 10 minutos) se mira el VERSION de la página publicada; si es más nuevo, aparece un
+   aviso con «Actualizar». En la web y en la APK (que abre la página publicada) eso recarga con la versión nueva. */
+var PUBLICADA = 'https://maurogasta-crypto.github.io/casapuntos/index.html';
+var nueva = null;
+function numVersion(v) { var m = /(\d+)$/.exec(String(v || '')); return m ? Number(m[1]) : 0 }
+function buscarVersion() {
+  fetch(PUBLICADA + '?v=' + Date.now(), { cache: 'no-store' }).then(function (r) { return r.ok ? r.text() : '' }).then(function (t) {
+    var m = /var VERSION = '(casapuntos-\d+)'/.exec(t || '');
+    if (m && numVersion(m[1]) > numVersion(VERSION)) { nueva = m[1]; avisoVersion() }
+  }).catch(function () { });
+}
+function avisoVersion() {
+  if (!nueva || document.getElementById('nueva')) return;
+  var d = document.createElement('div'); d.id = 'nueva'; d.className = 'nueva';
+  d.innerHTML = '<span>✨ Hay una versión nueva de Casa de Puntos</span><button class="btn primary" id="nuevaSi">Actualizar</button>';
+  document.body.appendChild(d);
+  document.getElementById('nuevaSi').onclick = function () {
+    this.disabled = true; this.textContent = 'Actualizando…';
+    var ir = function () { if (location.host === 'maurogasta-crypto.github.io') location.reload(); else location.href = PUBLICADA.replace('index.html', '') };
+    var r = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration() : Promise.resolve(null);
+    r.then(function (g) { return g && g.update() }).catch(function () { }).then(ir, ir);
+  };
+}
+setTimeout(buscarVersion, 4000);
+setInterval(buscarVersion, 10 * 60 * 1000);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') buscarVersion() });
 render();
 })();
 </script>

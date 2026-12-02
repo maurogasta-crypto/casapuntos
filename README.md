@@ -41,6 +41,10 @@ Se juega **un día sí y un día no**, desde el 1 de diciembre (el calendario lo
 
 Los últimos movimientos se ven en dos renglones: arriba el día y la hora, abajo la actividad con sus puntos; la ✕ de la derecha la deshace (con el código).
 
+## Actualizaciones
+
+La app se fija sola si hay una versión nueva (al abrirla, al volver a ella y cada 10 minutos). Si la hay, arriba aparece **«✨ Hay una versión nueva de Casa de Puntos — Actualizar»**: un toque y queda al día. Vale para la web y para la APK, que desde casapuntos-12 abre la página publicada (sin señal, usa la copia que trae adentro). Sólo hace falta instalar una APK nueva si cambia la parte de Android (permisos, avisos, pantalla de bloqueo).
+
 ## Empezar de cero
 
 Si un canje o una tarea extra se hicieron por fuera de la app, o simplemente quieren arrancar de nuevo: abrir la **Auditoría** (con el código) → **↺ Empezar de cero**. Se elige desde cuándo se cuenta: **desde hoy a las 0:00** (lo marcado hoy sigue valiendo) o **desde ahora**. La pantalla muestra cómo queda cada uno antes de confirmar. No se borra nada: queda anotado «↺ Empezamos de cero» en la lista de cada chico y se deshace con la ✕ (con el código).

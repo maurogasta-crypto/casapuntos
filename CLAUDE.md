@@ -50,8 +50,12 @@ del ecosistema). Lleva `OFRECE` (lo que se puede usar; el banco de Timón lo com
 veces del día, tele, días de juego, niveles: regla 3); `index.html` importa esas mismas funciones, así que la app y Timón no pueden dar
 números distintos. Timón entra con la cuenta de la casa y su propio SDK (`cargar({ sdk })`). Un cambio incompatible es un `conector-2.js`.
 
-**La APK** (`android/`): un WebView con la misma página adentro, que se muestra encima del bloqueo, con avisos a horas fijas y un botón fijo en
-las notificaciones. Es **un empaquetado aparte**: el sitio sigue sin build ni `npm`; Gradle vive sólo en `android/`. La compila
+**Se actualiza sola** (Mauro, 2-dic): la página mira cada tanto el `VERSION` publicado en Pages y, si es más nuevo, muestra «✨ Hay una versión
+nueva — Actualizar». Por eso **el sello `VERSION` sube en cada cambio**. El `sw.js` sirve lo propio con la red primero (página y conector llegan juntos).
+
+**La APK** (`android/`, desde casapuntos-12): un WebView que abre la **página publicada** (los cambios llegan sin reinstalar) y, si no hay señal al
+abrir, la copia que trae adentro; que se muestra encima del bloqueo, con avisos a horas fijas y un botón fijo en
+las notificaciones. Sólo un cambio de `android/` pide una APK nueva. Es **un empaquetado aparte**: el sitio sigue sin build ni `npm`; Gradle vive sólo en `android/`. La compila
 `.github/workflows/apk.yml` y la deja en el release `ultimo`. Si cambia algo de `index.html` hay que bajar la APK nueva (lleva la página adentro).
 
 ## Documentación técnica
