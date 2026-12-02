@@ -104,6 +104,17 @@ public class MainActivity extends Activity {
         @JavascriptInterface public void abrirPermisos() {
             runOnUiThread(new Runnable() { @Override public void run() { abrirAjustes(); } });
         }
+        // casapuntos-13: copia de la sesión de la cuenta de la casa, para que actualizar o abrir sin señal (otra dirección,
+        // otro almacenamiento) no pida la contraseña. Privada de la app; allowBackup="false" la deja fuera de las copias.
+        @JavascriptInterface public void guardarSesion(String json) {
+            if (json != null && json.length() < 20000) getSharedPreferences("sesion", MODE_PRIVATE).edit().putString("usuario", json).apply();
+        }
+        @JavascriptInterface public String leerSesion() {
+            return getSharedPreferences("sesion", MODE_PRIVATE).getString("usuario", "");
+        }
+        @JavascriptInterface public void borrarSesion() {
+            getSharedPreferences("sesion", MODE_PRIVATE).edit().remove("usuario").apply();
+        }
     }
 
     private void abrirAjustes() {

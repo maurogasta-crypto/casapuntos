@@ -45,6 +45,8 @@ Los últimos movimientos se ven en dos renglones: arriba el día y la hora, abaj
 
 La app se fija sola si hay una versión nueva (al abrirla, al volver a ella y cada 10 minutos). Si la hay, arriba aparece **«✨ Hay una versión nueva de Casa de Puntos — Actualizar»**: un toque y queda al día. Vale para la web y para la APK, que desde casapuntos-12 abre la página publicada (sin señal, usa la copia que trae adentro). Sólo hace falta instalar una APK nueva si cambia la parte de Android (permisos, avisos, pantalla de bloqueo).
 
+**Actualizar no cierra la sesión** (desde casapuntos-13): la APK guarda en el teléfono una copia privada de la sesión de la cuenta de la casa y la vuelve a poner si la página la perdió (por ejemplo, al pasar de la copia sin señal a la publicada). Instalar una APK nueva encima conserva los datos de la app porque la firma es siempre la misma; **desinstalar sí borra la sesión** y hay que volver a entrar. «Salir» borra también la copia.
+
 ## Empezar de cero
 
 Si un canje o una tarea extra se hicieron por fuera de la app, o simplemente quieren arrancar de nuevo: abrir la **Auditoría** (con el código) → **↺ Empezar de cero**. Se elige desde cuándo se cuenta: **desde hoy a las 0:00** (lo marcado hoy sigue valiendo) o **desde ahora**. La pantalla muestra cómo queda cada uno antes de confirmar. No se borra nada: queda anotado «↺ Empezamos de cero» en la lista de cada chico y se deshace con la ✕ (con el código).

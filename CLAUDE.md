@@ -55,7 +55,10 @@ nueva — Actualizar». Por eso **el sello `VERSION` sube en cada cambio**. El `
 
 **La APK** (`android/`, desde casapuntos-12): un WebView que abre la **página publicada** (los cambios llegan sin reinstalar) y, si no hay señal al
 abrir, la copia que trae adentro; que se muestra encima del bloqueo, con avisos a horas fijas y un botón fijo en
-las notificaciones. Sólo un cambio de `android/` pide una APK nueva. Es **un empaquetado aparte**: el sitio sigue sin build ni `npm`; Gradle vive sólo en `android/`. La compila
+las notificaciones. Sólo un cambio de `android/` pide una APK nueva.
+**La sesión no se pierde** (casapuntos-13, Mauro 2-dic): la página y la copia de adentro son direcciones distintas, con almacenamiento distinto; la APK guarda una copia de
+la sesión (`CasaNativa.guardarSesion`, privada, fuera de las copias de seguridad) y la devuelve a la dirección que no la tenga. Sólo «Salir» la borra. Actualizar
+encima conserva todo porque la llave de firma es siempre la misma; desinstalar sí la borra. Es **un empaquetado aparte**: el sitio sigue sin build ni `npm`; Gradle vive sólo en `android/`. La compila
 `.github/workflows/apk.yml` y la deja en el release `ultimo`. Si cambia algo de `index.html` hay que bajar la APK nueva (lleva la página adentro).
 
 ## Documentación técnica
@@ -76,6 +79,7 @@ un archivo después no alcanza. Este proyecto documenta acá solo nombres, tipo 
 | Código de papá y mamá (4 números) | auditoría, correcciones, editar y canjear | candado de la app, no credencial | `hogar/pin` guarda sólo la huella con sal; el número lo saben los padres | `index.html` | 2026-12-01 |
 | UID de Mauro y del agente | lo que comparan `soyYo()` y `esAgente()` | no secreto, pero no se escribe en archivos | `proyectos/casapuntos` del panel y las reglas publicadas | las reglas | 2026-12-01 |
 | `FIRMA_JKS` · `FIRMA_STORE_PASS` · `FIRMA_KEY_PASS` | firma de la APK (alias `casapuntos`; sin ellos sale con clave de depuración y no se puede instalar encima) | **no secreta, por decisión de Mauro (1-dic-2026)**: app familiar sin datos sensibles | **en el repo**, `android/firma/casapuntos.jks` (contraseña `casapuntos2026`; Mauro: «Subí la llave al repositorio»), y copia en Firestore `hogar/firma`. Los secretos de GitHub ya no hacen falta (si se cargan, tienen que ser la misma llave) | `apk.yml` (falla si la APK sale con otra huella) | llave creada 2026-12-01 (SHA-256 `82:16:C4:E9…8B:0A:F8`); en el repo desde el 1-dic |
+| Sesión de la cuenta de la casa en la APK | que no pida la contraseña al actualizar o abrir sin señal | secreto (abre la cuenta) | sólo en el teléfono: `SharedPreferences` «sesion» de la app, `allowBackup="false"`; nunca sale del teléfono | `index.html` + `MainActivity.java` | 2026-12-02 |
 | `FB_AGENTE_*` / `FB_PANEL_*` | contraseña del agente (la herramienta cae a ésta si no hay `FB_CASAPUNTOS_*`) | secreto | variables de entorno de Claude Code, cargadas por Mauro | `herramientas/firestore.mjs` en `datos` | 2026-12-01 |
 
 Lo que NO está acá y no tiene que estar: UID, mails, contraseñas ni el código de cuatro dígitos. **La llave de firma es la única excepción, decidida por Mauro**: está en `android/firma/` (ver su `LEEME.md`), también en `hogar/firma`, y **no se copia a otros proyectos** ni se cambia (con otra llave hay que desinstalar en cada teléfono).
