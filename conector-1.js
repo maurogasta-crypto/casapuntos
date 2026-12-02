@@ -1,5 +1,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// conector-1.js — El CONTRATO de Casa de Puntos. Sello: conector-1.1
+// conector-1.js — El CONTRATO de Casa de Puntos. Sello: conector-1.2
+//
+// conector-1.2 (2-dic-2026, Mauro: «empezar a contar de cero a partir de tal momento, sin borrar el historial»): el movimiento
+// `ajuste` (lo crea «Empezar de cero» en la app, con el código) cuenta en el saldo; `saldoHasta` dice cuánto había hasta un momento.
 //
 // Por acá, y sólo por acá, otra app (Timón) LEE y ACTÚA sobre Casa de Puntos (regla 2 de ARQUITECTURA de `datos`:
 // «un negocio se muestra en Timón por su contrato»). Lo que se puede usar está en `OFRECE`; el banco de Timón falla
@@ -13,9 +16,9 @@
 // Diferido: nada de Firebase corre al importar este archivo.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const VERSION = 'conector-1.1';
+export const VERSION = 'conector-1.2';
 export const OFRECE = Object.freeze({
-  puro: Object.freeze(['activos', 'saldo', 'vecesDelDia', 'diasEntre', 'sumarDias', 'planTele', 'esDiaDeJuego', 'premios', 'resumen']),
+  puro: Object.freeze(['activos', 'saldo', 'saldoHasta', 'cuenta', 'vecesDelDia', 'diasEntre', 'sumarDias', 'planTele', 'esDiaDeJuego', 'premios', 'resumen']),
   base: Object.freeze(['estado', 'entrar', 'salir', 'escuchar', 'aprobar', 'rechazar', 'crearActividad', 'publicarAgenda'])
 });
 
@@ -40,9 +43,17 @@ export function activos(movs) {
   for (const m of movs || []) if (m && m.tipo === 'deshacer' && m.deshace) anulados[m.deshace] = 1;
   return (movs || []).filter((m) => m && !anulados[m.id] && m.tipo !== 'deshacer');
 }
-/** El saldo de un chico: lo que sumó y restó, menos lo canjeado. */
+/** Qué movimientos mueven el saldo: lo que suma o resta, lo canjeado y los ajustes de «Empezar de cero». */
+export function cuenta(m) { return m && (m.tipo === 'tarea' || m.tipo === 'premio' || m.tipo === 'ajuste') }
+/** El saldo de un chico: lo que sumó y restó, menos lo canjeado, más los ajustes. */
 export function saldo(movs, kid) {
-  return activos(movs).reduce((a, m) => a + ((m.kid === kid && (m.tipo === 'tarea' || m.tipo === 'premio')) ? (Number(m.pts) || 0) : 0), 0);
+  return activos(movs).reduce((a, m) => a + ((m.kid === kid && cuenta(m)) ? (Number(m.pts) || 0) : 0), 0);
+}
+const tiempoDe = (m) => (m.tipo === 'ajuste' && typeof m.corte === 'number') ? m.corte
+  : (typeof m.ms === 'number' ? m.ms : (m.at && typeof m.at.toMillis === 'function' ? m.at.toMillis() : Date.now()));
+/** El saldo de un chico con lo anterior a `corte` (ms): lo que «Empezar de cero» lleva a cero. Un ajuste vale en su corte. */
+export function saldoHasta(movs, kid, corte) {
+  return activos(movs).reduce((a, m) => a + ((m.kid === kid && cuenta(m) && tiempoDe(m) < corte) ? (Number(m.pts) || 0) : 0), 0);
 }
 /** Cuántas veces vale hoy una actividad de un chico. */
 export function vecesDelDia(movs, kid, task, dia) {

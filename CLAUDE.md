@@ -37,7 +37,11 @@ marcas quitar; cada una se anula con un movimiento `deshacer` (nada se borra).
   aprobada con puntos aparece ese día entre las tareas del chico, una vez. Lo de la agenda de Timón llega armado en `agenda/timon`
   (los próximos días; lo escribe Timón con la cuenta de la casa, o el agente). Nada de esto se borra: lo que no va queda `rechazada`.
 
-**El registro**: cada tarea, premio y deshacer es un documento en `movimientos/`, que se crea y se lee y **nunca se edita ni se
+**Empezar de cero** (Mauro, 2-dic, reglas v6): en la auditoría abierta, «↺ Empezar de cero» anota por chico un movimiento `ajuste` que lleva
+a cero lo que había hasta un corte (`corte`, en ms: «desde hoy a las 0:00» o «desde ahora»), sin borrar nada (`saldoHasta` del conector). Se
+ve en la lista y se deshace con la ✕. El agente no crea ajustes.
+
+**El registro**: cada tarea, premio, ajuste y deshacer es un documento en `movimientos/`, que se crea y se lee y **nunca se edita ni se
 borra**. El saldo de cada chico es la suma de sus movimientos vigentes; por eso dos celulares a la vez nunca se pisan. La configuración
 (chicos, actividades, puntos del premio) es `hogar/config`.
 
@@ -51,7 +55,7 @@ las notificaciones. Es **un empaquetado aparte**: el sitio sigue sin build ni `n
 `.github/workflows/apk.yml` y la deja en el release `ultimo`. Si cambia algo de `index.html` hay que bajar la APK nueva (lleva la página adentro).
 
 ## Documentación técnica
-`README.md` (puesta en marcha), `firestore.rules` (plantilla v5 de las reglas, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
+`README.md` (puesta en marcha), `firestore.rules` (plantilla v6 de las reglas, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
 del proyecto en el panel está en `proyectos/casapuntos` (https://maurogasta-crypto.github.io/datos/).
 
 ## Secretos

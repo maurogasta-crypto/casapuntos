@@ -227,6 +227,8 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .chk{display:flex;gap:8px;align-items:center;font-size:.85rem;font-weight:700;color:var(--muted)}
 .row.prow{grid-template-columns:80px 1fr 40px}
 .row.prow .field{min-width:0}
+.rc-lista{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--surface);padding:10px 16px;border-radius:14px;font-weight:800;z-index:90;max-width:90vw;text-align:center}
 </style>
 </head>
 <body>
@@ -256,7 +258,7 @@ const auth = getAuth(fbApp);
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-10';
+var VERSION = 'casapuntos-11';
 var COLORS = ['#3b4cf0', '#e5484d', '#12a594', '#f76b15', '#8e4ec6', '#0090ff'];
 var $ = function (s, r) { return (r || document).querySelector(s) };
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
@@ -498,8 +500,8 @@ function render() {
       cnt + '</button>';
   }).join('');
 
-  var log = activos().filter(function (m) { return m.kid === k.id && (m.tipo === 'tarea' || m.tipo === 'premio') }).sort(function (a, b) { return b.ms - a.ms }).slice(0, 8).map(function (m) {
-    var texto = m.tipo === 'premio' ? '🎮 ' + esc(m.nombre || 'Premio') : esc(m.nombre || m.task || '');
+  var log = activos().filter(function (m) { return m.kid === k.id && N.cuenta(m) }).sort(function (a, b) { return b.ms - a.ms }).slice(0, 8).map(function (m) {
+    var texto = m.tipo === 'premio' ? '🎮 ' + esc(m.nombre || 'Premio') : m.tipo === 'ajuste' ? '↺ ' + esc(m.nombre || 'Empezamos de cero') : esc(m.nombre || m.task || '');
     var hora = new Date(m.ms).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
     return '<li class="mov"><span class="mov-h">' + esc(etiquetaDia(m.dia || today())) + ' · ' + esc(hora) + '</span>' +
       '<span class="mov-n' + (m.tipo === 'premio' ? ' prize' : '') + '">' + texto + ' <b class="' + (m.pts < 0 ? 'neg' : 'pos') + '">' + sgn(m.pts) + '</b></span>' +
@@ -524,7 +526,7 @@ function render() {
     auditoria = '<section class="log audit"><h2>Auditoría de ' + esc(k.name) + '</h2>' +
       '<label class="field">Día<select id="auditDia">' + dias.map(function (d) { return '<option value="' + d + '"' + (d === auditDia ? ' selected' : '') + '>' + esc(etiquetaDia(d)) + '</option>' }).join('') + '</select></label>' +
       '<ul>' + filas + '</ul><div class="aud-total">Total del día: <b>' + sgn(totalDia) + '</b> puntos</div>' +
-      '<div class="btns"><button class="btn" data-act="cerrar-audit">🔓 Cerrar auditoría</button></div></section>';
+      '<div class="btns"><button class="btn" data-act="reinicio">↺ Empezar de cero</button><button class="btn" data-act="cerrar-audit">🔓 Cerrar auditoría</button></div></section>';
   }
   $('#app').innerHTML = '<div class="wrap">' +
     cabecera() +
@@ -824,6 +826,41 @@ function corregir(taskId) {
   });
 }
 
+/* ---------- empezar de cero (Mauro, 2-dic: «resetear los puntos sin borrar el historial, a partir de tal momento») ----------
+   No borra nada: anota un movimiento `ajuste` por chico que lleva a cero lo que había hasta el corte (`N.saldoHasta`). Se ve en el
+   registro como «↺ Empezamos de cero» y se deshace con la ✕, como cualquier otro. */
+function empezarDeCero() {
+  conCodigo('Empezar de cero', 'Papá o mamá: ingresá el código.', function () {
+    var hoy0 = new Date(today() + 'T00:00:00').getTime();
+    var m = openModal('<h2>↺ Empezar de cero</h2><p>Los puntos vuelven a cero <b>sin borrar el historial</b>: queda anotado y se puede deshacer.</p>' +
+      '<label class="field">¿Desde cuándo se cuenta?<select id="rcDesde"><option value="hoy">Desde hoy a las 0:00 (lo marcado hoy sigue valiendo)</option><option value="ahora">Desde ahora (todo lo de hasta este momento)</option></select></label>' +
+      '<ul class="rc-lista" id="rcLista"></ul><div class="err" id="rcErr"></div>' +
+      '<div class="btns"><button class="btn" id="rcNo">Cancelar</button><button class="btn primary" id="rcSi">Empezar de cero</button></div>');
+    /* «Desde ahora» incluye seguro lo último marcado aunque el reloj del teléfono atrase respecto del de la base. */
+    function corte() { return $('#rcDesde', m).value === 'ahora' ? Math.max(Date.now(), movs.reduce(function (a, x) { return Math.max(a, x.ms || 0) }, 0)) + 1 : hoy0 }
+    function pinta() {
+      var c = corte();
+      $('#rcLista', m).innerHTML = kids().map(function (k) {
+        var antes = N.saldoHasta(movs, k.id, c), queda = saldo(k.id) - antes;
+        return '<li><b>' + esc(k.name) + '</b>: ' + fmt(saldo(k.id)) + ' → <b>' + fmt(queda) + '</b> puntos</li>';
+      }).join('');
+    }
+    $('#rcDesde', m).addEventListener('change', pinta); pinta();
+    $('#rcNo', m).onclick = closeModal;
+    $('#rcSi', m).onclick = function () {
+      var c = corte(), fechaHoy = new Date(today() + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }), etiqueta = $('#rcDesde', m).value === 'ahora' ? 'desde el ' + fechaHoy + ' a las ' + new Date(Math.min(c, Date.now() + 60000)).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : 'desde el ' + fechaHoy + ' a las 0:00';
+      var pend = kids().map(function (k) {
+        var antes = Math.round(N.saldoHasta(movs, k.id, c) * 100) / 100;
+        if (!antes) return null;
+        return nuevoMov({ tipo: 'ajuste', kid: k.id, pts: -antes, corte: c, nombre: 'Empezamos de cero (' + etiqueta + ')' });
+      }).filter(Boolean);
+      Promise.all(pend).then(function () { closeModal(); aviso_ok('Listo: empiezan de cero ' + etiqueta + '.') })
+        .catch(function (e) { $('#rcErr', m).textContent = 'No se pudo (' + (e.code || e.message) + '). ¿Se publicaron las reglas v6?' });
+    };
+  });
+}
+function aviso_ok(t) { floatText(innerWidth / 2, 120, '↺'); var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove() }, 3500) }
+
 /* ---------- configuración (adultos) ---------- */
 var draft = null;
 function readDraft() {
@@ -929,6 +966,7 @@ $('#app').addEventListener('click', function (e) {
   if (a === 'act-revisar') return revisarActividad(b.dataset.id);
   if (a === 'abrir-audit') return abrirAuditoria();
   if (a === 'cerrar-audit') { auditHasta = 0; return render() }
+  if (a === 'reinicio') return empezarDeCero();
   if (a === 'undo') return deshacerMov(b.dataset.id);
   if (a === 'corregir') return corregir(b.dataset.task);
   if (a === 'copyuid') { var t = $('#uidTxt'); try { navigator.clipboard.writeText(user.uid).catch(function () { }) } catch (er) { } if (t && window.getSelection) { var r = document.createRange(); r.selectNodeContents(t); var s = getSelection(); s.removeAllRanges(); s.addRange(r) } return }

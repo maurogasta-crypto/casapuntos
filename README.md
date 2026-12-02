@@ -8,10 +8,10 @@ App para que los chicos sumen puntos por tareas de la casa (juntar ropa sucia, t
 
 ## Puesta en marcha
 
-> Reglas actuales: **v5** (una sola sesión; calendario de la tele y de actividades). Si el repo tiene una versión más nueva que la publicada, el panel avisa «reglas sin publicar».
+> Reglas actuales: **v6** (una sola sesión; calendario; «Empezar de cero»). Si el repo tiene una versión más nueva que la publicada, el panel avisa «reglas sin publicar».
 
 1. Firebase `casapuntos-743e8`: Firestore creado y **Authentication → Email/contraseña** activado.
-2. Publicar las reglas **v5**: el panel arma el texto con los UID (`proyectos/casapuntos`, solapa «La puerta»). Este repo guarda sólo la plantilla `firestore.rules`.
+2. Publicar las reglas **v6**: el panel arma el texto con los UID (`proyectos/casapuntos`, solapa «La puerta»). Este repo guarda sólo la plantilla `firestore.rules`.
 3. Publicar la página: GitHub Pages (Settings → Pages → rama `main`, carpeta raíz).
 4. Crear las cuentas en Authentication y darles acceso desde la app (⚙ Papás → Cuentas con acceso): una por adulto y **una compartida para los chicos**.
 5. La primera vez que entra un adulto, las actividades se cargan solas.
@@ -40,6 +40,10 @@ Las actividades de la casa (limpiar, dejar la cocina impecable, ayudar a cocinar
 Se juega **un día sí y un día no**, desde el 1 de diciembre (el calendario lo marca con 🎮). El día de juego, si **los dos** llegaron a **10 puntos** canjean **30 minutos**; si llegaron a **20**, **1 hora** (con el código). El día sin juego siguen sumando y los puntos quedan para el día siguiente. Los niveles y los días se cambian en ✏ Editar.
 
 Los últimos movimientos se ven en dos renglones: arriba el día y la hora, abajo la actividad con sus puntos; la ✕ de la derecha la deshace (con el código).
+
+## Empezar de cero
+
+Si un canje o una tarea extra se hicieron por fuera de la app, o simplemente quieren arrancar de nuevo: abrir la **Auditoría** (con el código) → **↺ Empezar de cero**. Se elige desde cuándo se cuenta: **desde hoy a las 0:00** (lo marcado hoy sigue valiendo) o **desde ahora**. La pantalla muestra cómo queda cada uno antes de confirmar. No se borra nada: queda anotado «↺ Empezamos de cero» en la lista de cada chico y se deshace con la ✕ (con el código).
 
 ## El contador de cada actividad
 

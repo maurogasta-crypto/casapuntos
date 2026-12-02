@@ -2,6 +2,8 @@ rules_version = '2';
 
 // ═══════════════════════════════════════════════════════════════
 //  CASA DE PUNTOS — reglas de Firestore del proyecto casapuntos-743e8
+//  v6 · 2026-12-02 · «Empezar de cero»: el movimiento `ajuste` (con `corte`, el momento desde el que se cuenta),
+//                    que lleva el saldo a cero sin borrar el historial. Sólo lo crea una cuenta de la casa, nunca el agente.
 //  v5 · 2026-12-01 · el CALENDARIO de los chicos: `tele/` (qué día se vio y quién eligió), `actividades/`
 //                    (las que proponen los chicos y aprueban los padres) y `agenda/timon` (lo que arma Timón).
 //                    El agente (Claude) también escribe ahí y puede CORREGIR puntos (sólo con un `deshacer`).
@@ -53,12 +55,13 @@ service cloud.firestore {
     function movValido() {
       let d = request.resource.data;
       return d.keys().hasAll(['kid', 'tipo', 'pts', 'dia', 'at', 'por'])
-        && d.keys().hasOnly(['kid', 'tipo', 'pts', 'dia', 'at', 'por', 'porNombre', 'task', 'nombre', 'deshace'])
+        && d.keys().hasOnly(['kid', 'tipo', 'pts', 'dia', 'at', 'por', 'porNombre', 'task', 'nombre', 'deshace', 'corte'])
         && d.por == request.auth.uid
         && d.at == request.time
         && d.kid is string && d.kid.size() > 0 && d.kid.size() <= 24
-        && d.pts is number && d.pts >= -50 && d.pts <= 50
-        && d.tipo in ['tarea', 'premio', 'deshacer']
+        && d.pts is number
+        && ((d.tipo in ['tarea', 'premio', 'deshacer'] && d.pts >= -50 && d.pts <= 50)
+            || (d.tipo == 'ajuste' && d.pts >= -1000 && d.pts <= 1000 && d.corte is number))
         && d.dia is string && d.dia.size() == 10
         && (!('nombre' in d) || (d.nombre is string && d.nombre.size() <= 160))
         && (!('task' in d) || (d.task is string && d.task.size() <= 40));
