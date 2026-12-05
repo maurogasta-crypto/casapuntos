@@ -3,14 +3,18 @@ package com.maurogasta.casapuntos;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ActivityNotFoundException;
+import android.content.ClipData;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.provider.MediaStore;
 import android.provider.Settings;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebChromeClient;
 import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
@@ -31,6 +35,10 @@ public class MainActivity extends Activity {
     private static final String LOCAL = "https://appassets.androidplatform.net/assets/index.html";
     private boolean enLocal = false;
     private WebView web;
+    /* 5-dic-2026: la ficha del día de la escuela (repo roli) se abre ADENTRO, desde la tarjeta «📘 La ficha de hoy», y pide fotos. */
+    private static final int FOTOS = 7;
+    private ValueCallback<Uri[]> alElegir;
+    private Uri fotoCamara;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -65,6 +73,25 @@ public class MainActivity extends Activity {
                 if (r.isForMainFrame() && !enLocal) { enLocal = true; v.loadUrl(LOCAL); }
             }
         });
+        // Sin esto, un <input type="file"> no hace nada dentro de un WebView: se ofrece la cámara y la galería.
+        web.setWebChromeClient(new WebChromeClient() {
+            @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
+                if (alElegir != null) alElegir.onReceiveValue(null);
+                alElegir = cb;
+                Intent galeria = new Intent(Intent.ACTION_GET_CONTENT).addCategory(Intent.CATEGORY_OPENABLE).setType("image/*");
+                if (p.getMode() == FileChooserParams.MODE_OPEN_MULTIPLE) galeria.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+                fotoCamara = Fotos.nueva(MainActivity.this);
+                Intent camara = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+                camara.putExtra(MediaStore.EXTRA_OUTPUT, fotoCamara);
+                camara.setClipData(ClipData.newRawUri("", fotoCamara));
+                camara.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+                Intent elegir = Intent.createChooser(galeria, "Foto del trabajo");
+                elegir.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[] { camara });
+                try { startActivityForResult(elegir, FOTOS); }
+                catch (ActivityNotFoundException e) { alElegir = null; cb.onReceiveValue(null); return false; }
+                return true;
+            }
+        });
         web.loadUrl(REMOTO);
 
         if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
@@ -72,6 +99,25 @@ public class MainActivity extends Activity {
         }
         Avisos.fijo(this);
         Avisos.programar(this);
+    }
+
+    @Override protected void onActivityResult(int pedido, int resultado, Intent datos) {
+        if (pedido != FOTOS || alElegir == null) { super.onActivityResult(pedido, resultado, datos); return; }
+        Uri[] elegidas = null;
+        if (resultado == RESULT_OK) {
+            ClipData varias = datos == null ? null : datos.getClipData();
+            if (varias != null && varias.getItemCount() > 0) {
+                elegidas = new Uri[varias.getItemCount()];
+                for (int i = 0; i < elegidas.length; i++) elegidas[i] = varias.getItemAt(i).getUri();
+            } else if (datos != null && datos.getData() != null) {
+                elegidas = new Uri[] { datos.getData() };
+            } else {   // la cámara no devuelve nada: la foto quedó en el archivo que le dimos
+                java.io.File f = Fotos.archivo(this, fotoCamara);
+                if (f != null && f.length() > 0) elegidas = new Uri[] { fotoCamara };
+            }
+        }
+        alElegir.onReceiveValue(elegidas);
+        alElegir = null;
     }
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
@@ -96,7 +142,8 @@ public class MainActivity extends Activity {
     private static boolean esNuestra(Uri u) {
         if (u == null) return false;
         String h = u.getHost(), p = u.getPath() == null ? "" : u.getPath();
-        return "appassets.androidplatform.net".equals(h) || ("maurogasta-crypto.github.io".equals(h) && p.startsWith("/casapuntos"));
+        return "appassets.androidplatform.net".equals(h) || ("maurogasta-crypto.github.io".equals(h)
+            && (p.startsWith("/casapuntos") || p.equals("/roli/fichas.html")));   // y la ficha del día de la escuela (5-dic-2026)
     }
 
     /** Lo que la página puede pedirle al teléfono (sólo existe dentro de la APK). */

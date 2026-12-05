@@ -72,6 +72,14 @@ header h1{font-size:1.7rem;font-weight:700}
 .redeem.ready{animation:wiggle 1.4s ease-in-out infinite}
 @keyframes wiggle{0%,100%{transform:rotate(0)}8%{transform:rotate(-2deg) scale(1.02)}16%{transform:rotate(2deg) scale(1.02)}24%{transform:rotate(0)}}
 
+.escuela{display:flex;align-items:center;gap:14px;border:2px solid var(--accent);background:var(--surface);border-radius:22px;padding:14px 16px;box-shadow:var(--shadow);color:var(--ink);text-decoration:none;font-weight:800}
+.escuela .ico{font-size:2.4rem;line-height:1}
+.escuela .tx{display:flex;flex-direction:column;flex:1;min-width:0}
+.escuela .tx b{font-family:var(--font-display);font-size:1.25rem;font-weight:700}
+.escuela .tx span{color:var(--muted);font-size:.9rem}
+.escuela .ir{font-size:1.4rem;color:var(--accent)}
+.escuela:active{transform:translateY(3px);box-shadow:none}
+@media (prefers-reduced-motion: reduce){.escuela:active{transform:none}}
 .tasks-head{display:flex;justify-content:space-between;align-items:baseline}
 .tasks-head h2{font-size:1.25rem}
 .tasks-head span{color:var(--muted);font-weight:700;font-size:.9rem}
@@ -267,7 +275,11 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-13';
+var VERSION = 'casapuntos-14';
+/* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
+   escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
+   bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
+var ESCUELA = 'https://maurogasta-crypto.github.io/roli/fichas.html';
 var COLORS = ['#3b4cf0', '#e5484d', '#12a594', '#f76b15', '#8e4ec6', '#0090ff'];
 var $ = function (s, r) { return (r || document).querySelector(s) };
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
@@ -550,6 +562,7 @@ function render() {
         return (ya ? '¡Ya tenés para ' + esc(ya.texto) + '! ' : '') + 'Faltan <strong>' + fmt(sig.pts - pts) + '</strong> para <strong>' + esc(sig.texto) + '</strong> (' + fmt(sig.pts) + ' puntos)';
       })() + '</div>' +
     '</section>' +
+    '<a class="escuela" href="' + ESCUELA + '?chico=' + encodeURIComponent(k.name) + '&amp;desde=puntos"><span class="ico">📘</span><span class="tx"><b>La ficha de hoy</b><span>La actividad de la escuela de ' + esc(k.name) + ' para hoy</span></span><span class="ir">→</span></a>' +
     '<div class="tasks-head"><h2>Tareas de hoy</h2><span>' + 'Tocá la que hiciste' + '</span></div>' +
     '<div class="tasks">' + tareasH + '</div>' +
     '<section class="log"><h2>Últimos movimientos de ' + esc(k.name) + '</h2><ul>' + log + '</ul></section>' + auditoria +

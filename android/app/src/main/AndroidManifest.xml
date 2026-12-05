@@ -29,6 +29,13 @@
             </intent-filter>
         </activity>
 
+        <!-- La foto que saca la cámara para la ficha del día de la escuela (Fotos.java): privada, con permiso de una vez. -->
+        <provider
+            android:name=".Fotos"
+            android:authorities="com.maurogasta.casapuntos.fotos"
+            android:exported="false"
+            android:grantUriPermissions="true" />
+
         <receiver android:name=".AvisoReceiver" android:exported="false" />
 
         <receiver android:name=".ArranqueReceiver" android:exported="true">

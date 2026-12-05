@@ -61,6 +61,12 @@ la sesión (`CasaNativa.guardarSesion`, privada, fuera de las copias de segurida
 encima conserva todo porque la llave de firma es siempre la misma; desinstalar sí la borra. Es **un empaquetado aparte**: el sitio sigue sin build ni `npm`; Gradle vive sólo en `android/`. La compila
 `.github/workflows/apk.yml` y la deja en el release `ultimo`. Si cambia algo de `index.html` hay que bajar la APK nueva (lleva la página adentro).
 
+**La ficha de la escuela** (casapuntos-14, Mauro 5-dic: «tienen que tener un link a la actividad propuesta para ese día»): la tarjeta
+«📘 La ficha de hoy» abre `maurogasta-crypto.github.io/roli/fichas.html?chico=<nombre>&desde=puntos` (repo `roli`, base `roli-467a4`, otra
+cuenta: la de rol **casa**). Allá la ficha tiene ESTA misma cara (`chicos.css` copia las variables de `:root`: si cambian acá, cambian allá;
+el banco de `roli` las compara). La APK la abre adentro —es la única dirección de afuera que deja (`esNuestra`)— y ofrece cámara y galería a
+cualquier `<input type="file">` (`onShowFileChooser`; la foto de la cámara queda en la caché privada, `Fotos.java`, sin dependencias nuevas).
+
 ## Documentación técnica
 `README.md` (puesta en marcha), `firestore.rules` (plantilla v6 de las reglas, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
 del proyecto en el panel está en `proyectos/casapuntos` (https://maurogasta-crypto.github.io/datos/).
