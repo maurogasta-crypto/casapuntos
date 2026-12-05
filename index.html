@@ -275,7 +275,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-14';
+var VERSION = 'casapuntos-15';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -588,6 +588,18 @@ function openModal(html) {
   return bg.firstChild;
 }
 function closeModal() { $('#modalRoot').innerHTML = '' }
+
+var APK = 'https://github.com/maurogasta-crypto/casapuntos/releases/download/ultimo/CasaDePuntos.apk';
+function apkVieja() {
+  var m = openModal('<h2>📘 Falta actualizar la app</h2><p>Esta app del teléfono es la de antes y todavía no sabe abrir la ficha de la escuela.</p>' +
+    '<p>Un adulto la actualiza una vez: abrí esta dirección en Chrome, bajá la app e instalala encima (no se pierde nada).</p>' +
+    '<p style="word-break:break-all;font-weight:800">' + esc(APK) + '</p>' +
+    '<div class="btns"><button class="btn primary" id="apkCopiar">Copiar la dirección</button><button class="btn" id="apkNo">Listo</button></div>');
+  $('#apkNo', m).onclick = closeModal;
+  $('#apkCopiar', m).onclick = function () {
+    try { navigator.clipboard.writeText(APK).then(function () { aviso_ok('Dirección copiada') }, function () { }) } catch (er) { }
+  };
+}
 
 function sha(t) {
   return crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)).then(function (b) { return Array.from(new Uint8Array(b)).map(function (x) { return x.toString(16).padStart(2, '0') }).join('') });
@@ -972,6 +984,11 @@ function openSettings() {
 
 /* ---------- eventos ---------- */
 $('#app').addEventListener('click', function (e) {
+  /* casapuntos-15 (Mauro, 5-dic: «la ficha de hoy no hizo nada en la APK»): una APK de antes de casapuntos-14 no deja
+     salir de /casapuntos y el toque se perdía en silencio. La APK nueva lo dice con `CasaNativa.abreEscuela`; si no está,
+     se explica qué hacer en vez de no hacer nada. */
+  var esc_ = e.target.closest('a.escuela');
+  if (esc_ && window.CasaNativa && !window.CasaNativa.abreEscuela) { e.preventDefault(); return apkVieja() }
   var b = e.target.closest('[data-act]'); if (!b) return;
   var a = b.dataset.act;
   if (a === 'login') return entrar();

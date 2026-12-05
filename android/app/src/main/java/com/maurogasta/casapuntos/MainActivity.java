@@ -20,6 +20,7 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.widget.Toast;
 import android.webkit.WebViewClient;
 
 import androidx.webkit.WebViewAssetLoader;
@@ -67,7 +68,10 @@ public class MainActivity extends Activity {
                 return loader.shouldInterceptRequest(r.getUrl());
             }
             @Override public boolean shouldOverrideUrlLoading(WebView v, WebResourceRequest r) {
-                return !esNuestra(r.getUrl());   // sólo Casa de Puntos (publicada o la copia de adentro); nada de salir a otros sitios
+                if (esNuestra(r.getUrl())) return false;   // sólo Casa de Puntos (publicada o la copia de adentro) y la ficha de la escuela
+                // nada de salir a otros sitios, pero tampoco en silencio (Mauro, 5-dic: «no hizo nada»)
+                if (r.hasGesture()) Toast.makeText(MainActivity.this, "Ese enlace no se abre en esta app", Toast.LENGTH_SHORT).show();
+                return true;
             }
             @Override public void onReceivedError(WebView v, WebResourceRequest r, WebResourceError e) {
                 if (r.isForMainFrame() && !enLocal) { enLocal = true; v.loadUrl(LOCAL); }
@@ -148,6 +152,8 @@ public class MainActivity extends Activity {
 
     /** Lo que la página puede pedirle al teléfono (sólo existe dentro de la APK). */
     private class Puente {
+        // casapuntos-15: la página pregunta esto para saber que esta APK abre la ficha de la escuela (las de antes no la dejaban).
+        @JavascriptInterface public boolean abreEscuela() { return true; }
         @JavascriptInterface public void abrirPermisos() {
             runOnUiThread(new Runnable() { @Override public void run() { abrirAjustes(); } });
         }

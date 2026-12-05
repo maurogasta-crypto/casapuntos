@@ -66,6 +66,8 @@ encima conserva todo porque la llave de firma es siempre la misma; desinstalar s
 cuenta: la de rol **casa**). Allá la ficha tiene ESTA misma cara (`chicos.css` copia las variables de `:root`: si cambian acá, cambian allá;
 el banco de `roli` las compara). La APK la abre adentro —es la única dirección de afuera que deja (`esNuestra`)— y ofrece cámara y galería a
 cualquier `<input type="file">` (`onShowFileChooser`; la foto de la cámara queda en la caché privada, `Fotos.java`, sin dependencias nuevas).
+Una APK de antes no la deja abrir: la página lo nota (`CasaNativa.abreEscuela` no existe) y explica cómo actualizarla, en vez de no hacer nada (casapuntos-15); la
+APK nueva tampoco bloquea en silencio: un enlace de afuera dice «Ese enlace no se abre en esta app».
 
 ## Documentación técnica
 `README.md` (puesta en marcha), `firestore.rules` (plantilla v6 de las reglas, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
