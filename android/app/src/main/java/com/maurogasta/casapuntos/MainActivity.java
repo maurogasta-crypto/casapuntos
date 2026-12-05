@@ -19,6 +19,7 @@ import android.webkit.WebResourceError;
 import android.webkit.WebResourceRequest;
 import android.webkit.WebResourceResponse;
 import android.webkit.WebSettings;
+import android.webkit.PermissionRequest;
 import android.webkit.WebView;
 import android.widget.Toast;
 import android.webkit.WebViewClient;
@@ -79,6 +80,23 @@ public class MainActivity extends Activity {
         });
         // Sin esto, un <input type="file"> no hace nada dentro de un WebView: se ofrece la cámara y la galería.
         web.setWebChromeClient(new WebChromeClient() {
+            // casapuntos-16 (Mauro, 5-dic: los chicos usan la app con la pantalla bloqueada): la ficha de la escuela saca la foto
+            // con la cámara DENTRO de la página, porque la app de cámara o la galería piden desbloquear. Sólo a nuestra dirección,
+            // sólo video, y sólo si el permiso ya se dio (se pide al abrir la app, cuando la abre un adulto).
+            @Override public void onPermissionRequest(final PermissionRequest pr) {
+                runOnUiThread(new Runnable() { @Override public void run() {
+                    Uri o = pr.getOrigin();
+                    boolean nuestra = o != null && "https".equals(o.getScheme()) && "maurogasta-crypto.github.io".equals(o.getHost());
+                    boolean soloVideo = true;
+                    for (String r : pr.getResources()) if (!PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(r)) soloVideo = false;
+                    if (nuestra && soloVideo && checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+                        pr.grant(new String[] { PermissionRequest.RESOURCE_VIDEO_CAPTURE });
+                    } else {
+                        pr.deny();
+                        if (nuestra && soloVideo) requestPermissions(new String[] { Manifest.permission.CAMERA }, 2);
+                    }
+                } });
+            }
             @Override public boolean onShowFileChooser(WebView v, ValueCallback<Uri[]> cb, FileChooserParams p) {
                 if (alElegir != null) alElegir.onReceiveValue(null);
                 alElegir = cb;
@@ -92,15 +110,17 @@ public class MainActivity extends Activity {
                 Intent elegir = Intent.createChooser(galeria, "Foto del trabajo");
                 elegir.putExtra(Intent.EXTRA_INITIAL_INTENTS, new Intent[] { camara });
                 try { startActivityForResult(elegir, FOTOS); }
-                catch (ActivityNotFoundException e) { alElegir = null; cb.onReceiveValue(null); return false; }
+                catch (ActivityNotFoundException | SecurityException e) { alElegir = null; cb.onReceiveValue(null); return false; }
                 return true;
             }
         });
         web.loadUrl(REMOTO);
 
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
-            requestPermissions(new String[] { Manifest.permission.POST_NOTIFICATIONS }, 1);
-        }
+        // Al abrir se piden juntos los avisos y la cámara (la de la ficha de la escuela): con la pantalla bloqueada no se podría.
+        java.util.ArrayList<String> faltan = new java.util.ArrayList<>();
+        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) faltan.add(Manifest.permission.POST_NOTIFICATIONS);
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) faltan.add(Manifest.permission.CAMERA);
+        if (!faltan.isEmpty()) requestPermissions(faltan.toArray(new String[0]), 1);
         Avisos.fijo(this);
         Avisos.programar(this);
     }
@@ -154,6 +174,8 @@ public class MainActivity extends Activity {
     private class Puente {
         // casapuntos-15: la página pregunta esto para saber que esta APK abre la ficha de la escuela (las de antes no la dejaban).
         @JavascriptInterface public boolean abreEscuela() { return true; }
+        // casapuntos-16: y esto, que la ficha puede sacar la foto con la cámara adentro de la página.
+        @JavascriptInterface public boolean camaraAdentro() { return true; }
         @JavascriptInterface public void abrirPermisos() {
             runOnUiThread(new Runnable() { @Override public void run() { abrirAjustes(); } });
         }

@@ -68,6 +68,8 @@ el banco de `roli` las compara). La APK la abre adentro —es la única direcci�
 cualquier `<input type="file">` (`onShowFileChooser`; la foto de la cámara queda en la caché privada, `Fotos.java`, sin dependencias nuevas).
 Una APK de antes no la deja abrir: la página lo nota (`CasaNativa.abreEscuela` no existe) y explica cómo actualizarla, en vez de no hacer nada (casapuntos-15); la
 APK nueva tampoco bloquea en silencio: un enlace de afuera dice «Ese enlace no se abre en esta app».
+**Los chicos la usan con la pantalla bloqueada** (casapuntos-16): la app de cámara y la galería piden desbloquear, así que la ficha saca la foto con la
+cámara DENTRO de la página (`onPermissionRequest`: sólo video, sólo nuestra dirección; `CasaNativa.camaraAdentro`). El permiso CAMERA se pide al abrir la app, junto con los avisos.
 
 ## Documentación técnica
 `README.md` (puesta en marcha), `firestore.rules` (plantilla v6 de las reglas, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
