@@ -275,7 +275,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-17';
+var VERSION = 'casapuntos-18';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -538,6 +538,8 @@ var PT = {
 "Actualizar":"Atualizar",
 "Actualizando…":"Atualizando…",
 "Casa de Puntos":"Casa de Pontos",
+"Desde un momento puntual (p. ej. un canje que quedó mal anotado)":"Desde um momento específico (p. ex. uma troca anotada errado)",
+"Todo lo de hasta ese momento vuelve a cero":"Tudo até esse momento volta a zero",
 "Quitar ✕":"Tirar ✕",
 "Quitar tarea":"Remover tarefa"
 };
@@ -1137,11 +1139,13 @@ function empezarDeCero() {
   conCodigo(T('Empezar de cero'), T('Papá o mamá: ingresá el código.'), function () {
     var hoy0 = new Date(today() + 'T00:00:00').getTime();
     var m = openModal('<h2>' + T('↺ Empezar de cero') + '</h2><p>' + T('Los puntos vuelven a cero <b>sin borrar el historial</b>: queda anotado y se puede deshacer.') + '</p>' +
-      '<label class="field">' + T('¿Desde cuándo se cuenta?') + '<select id="rcDesde"><option value="hoy">' + T('Desde hoy a las 0:00 (lo marcado hoy sigue valiendo)') + '</option><option value="ahora">' + T('Desde ahora (todo lo de hasta este momento)') + '</option></select></label>' +
+      '<label class="field">' + T('¿Desde cuándo se cuenta?') + '<select id="rcDesde"><option value="hoy">' + T('Desde hoy a las 0:00 (lo marcado hoy sigue valiendo)') + '</option><option value="ahora">' + T('Desde ahora (todo lo de hasta este momento)') + '</option><option value="otro">' + T('Desde un momento puntual (p. ej. un canje que quedó mal anotado)') + '</option></select></label>' +
+      '<label class="field" id="rcOtroF" hidden>' + T('Todo lo de hasta ese momento vuelve a cero') + '<input type="datetime-local" id="rcOtro"></label>' +
       '<ul class="rc-lista" id="rcLista"></ul><div class="err" id="rcErr"></div>' +
       '<div class="btns"><button class="btn" id="rcNo">' + T('Cancelar') + '</button><button class="btn primary" id="rcSi">' + T('Empezar de cero') + '</button></div>');
     /* «Desde ahora» incluye seguro lo último marcado aunque el reloj del teléfono atrase respecto del de la base. */
-    function corte() { return $('#rcDesde', m).value === 'ahora' ? Math.max(Date.now(), movs.reduce(function (a, x) { return Math.max(a, x.ms || 0) }, 0)) + 1 : hoy0 }
+    function momento() { var v = $('#rcOtro', m).value, t = v ? new Date(v).getTime() : NaN; return isNaN(t) ? null : t }
+    function corte() { return $('#rcDesde', m).value === 'otro' ? (momento() || hoy0) : $('#rcDesde', m).value === 'ahora' ? Math.max(Date.now(), movs.reduce(function (a, x) { return Math.max(a, x.ms || 0) }, 0)) + 1 : hoy0 }
     function pinta() {
       var c = corte();
       $('#rcLista', m).innerHTML = kids().map(function (k) {
@@ -1149,10 +1153,11 @@ function empezarDeCero() {
         return '<li>' + T('{0}: {1} → <b>{2}</b> puntos', '<b>' + esc(k.name) + '</b>', fmt(saldo(k.id)), fmt(queda)) + '</li>';
       }).join('');
     }
-    $('#rcDesde', m).addEventListener('change', pinta); pinta();
+    $('#rcDesde', m).addEventListener('change', function () { $('#rcOtroF', m).hidden = this.value !== 'otro'; pinta() });
+    $('#rcOtro', m).addEventListener('input', pinta); pinta();
     $('#rcNo', m).onclick = closeModal;
     $('#rcSi', m).onclick = function () {
-      var c = corte(), fechaHoy = new Date(today() + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }), etiqueta = $('#rcDesde', m).value === 'ahora' ? 'desde el ' + fechaHoy + ' a las ' + new Date(Math.min(c, Date.now() + 60000)).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : 'desde el ' + fechaHoy + ' a las 0:00';   /* lo que se guarda va siempre en castellano; se traduce al mostrar (nombreMov) */
+      var c = corte(), otro = $('#rcDesde', m).value === 'otro', ref = otro ? new Date(c) : new Date(today() + 'T12:00:00'), fechaHoy = ref.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }), etiqueta = otro ? 'desde el ' + fechaHoy + ' a las ' + ref.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : $('#rcDesde', m).value === 'ahora' ? 'desde el ' + fechaHoy + ' a las ' + new Date(Math.min(c, Date.now() + 60000)).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : 'desde el ' + fechaHoy + ' a las 0:00';   /* lo que se guarda va siempre en castellano; se traduce al mostrar (nombreMov) */
       var pend = kids().map(function (k) {
         var antes = Math.round(N.saldoHasta(movs, k.id, c) * 100) / 100;
         if (!antes) return null;
