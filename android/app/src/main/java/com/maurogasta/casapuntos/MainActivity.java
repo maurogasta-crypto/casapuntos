@@ -11,6 +11,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.provider.MediaStore;
 import android.provider.Settings;
+import android.speech.tts.TextToSpeech;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
 import android.webkit.ValueCallback;
@@ -22,6 +23,7 @@ import android.webkit.WebSettings;
 import android.webkit.PermissionRequest;
 import android.webkit.WebView;
 import android.widget.Toast;
+import java.util.Locale;
 import android.webkit.WebViewClient;
 
 import androidx.webkit.WebViewAssetLoader;
@@ -158,7 +160,43 @@ public class MainActivity extends Activity {
         if (web != null && web.canGoBack()) web.goBack(); else moveTaskToBack(true);
     }
 
+    // casapuntos-23: el WebView no trae speechSynthesis; la voz sale del sintetizador del teléfono (portugués de Brasil, un poco lento).
+    private TextToSpeech tts;
+    private boolean ttsListo = false;
+    private String ttsPendiente;
+
+    private void leerEnVoz(String texto) {
+        if (texto == null || texto.length() == 0 || texto.length() > 600) return;
+        if (tts != null && ttsListo) { decir(texto); return; }
+        ttsPendiente = texto;
+        if (tts != null) return;   // todavía arrancando: lo dice cuando esté listo
+        tts = new TextToSpeech(getApplicationContext(), new TextToSpeech.OnInitListener() {
+            @Override public void onInit(int estado) {
+                if (estado != TextToSpeech.SUCCESS || tts == null) {
+                    tts = null; ttsPendiente = null;
+                    Toast.makeText(MainActivity.this, "Este celular no puede leer en voz alta.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                int r = tts.setLanguage(new Locale("pt", "BR"));
+                if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    tts.shutdown(); tts = null; ttsPendiente = null;
+                    Toast.makeText(MainActivity.this, "No hay voz en portugués en este celular. Se instala en Ajustes → Idioma → Salida de texto a voz.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                tts.setSpeechRate(0.85f);
+                ttsListo = true;
+                if (ttsPendiente != null) { decir(ttsPendiente); ttsPendiente = null; }
+            }
+        });
+    }
+
+    private void decir(String t) {
+        tts.stop();
+        tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "cp");
+    }
+
     @Override protected void onDestroy() {
+        if (tts != null) { tts.shutdown(); tts = null; ttsListo = false; }
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
     }
@@ -176,6 +214,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean abreEscuela() { return true; }
         // casapuntos-16: y esto, que la ficha puede sacar la foto con la cámara adentro de la página.
         @JavascriptInterface public boolean camaraAdentro() { return true; }
+        // casapuntos-23: la página lee en voz alta lo que está escrito en portugués (el botón 🔊).
+        @JavascriptInterface public boolean hablarPt() { return true; }
+        @JavascriptInterface public void hablar(final String texto) {
+            runOnUiThread(new Runnable() { @Override public void run() { leerEnVoz(texto); } });
+        }
         @JavascriptInterface public void abrirPermisos() {
             runOnUiThread(new Runnable() { @Override public void run() { abrirAjustes(); } });
         }

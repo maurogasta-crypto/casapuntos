@@ -287,7 +287,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-22';
+var VERSION = 'casapuntos-23';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -576,7 +576,8 @@ var PT = {
 "Ayudar a Yacko en una tarea":"Ajudar o Yacko em uma tarefa",
 "Pasar todo el día sin quejarse,  ni decir «No puedo» antes de intentar":"Passar o dia todo sem reclamar nem dizer «Não consigo» antes de tentar",
 "Este celular no puede leer en voz alta.":"Este celular não consegue ler em voz alta.",
-"No hay voz en portugués en este celular.":"Não há voz em português neste celular."
+"No hay voz en portugués en este celular.":"Não há voz em português neste celular.",
+"Para escuchar hay que actualizar la app del celular.":"Para ouvir, é preciso atualizar o app do celular."
 };
 var PRAISE_PT = ["Genial!", "Muito bem!", "Que craque!", "Você é um campeão!", "É isso aí!", "Imparável!", "Muito bom!", "Super!", "Golaço!", "Uau!", "Que ajuda!", "Grande equipe!"];
 var LANG = lsGet('cp.lang');
@@ -598,10 +599,18 @@ var OIR = '<span class="oir" role="button" tabindex="0" aria-label="Escuchar / O
 var hablando = null;
 function limpiaVoz(t) { return String(t).replace(/[\p{Extended_Pictographic}\uFE0F★→✓✕＋]/gu, ' ').replace(/−/g, ' menos ').replace(/[+×]/g, ' ').replace(/\s+/g, ' ').trim() }
 function hablar(icono) {
-  var ss = window.speechSynthesis;
-  if (!ss || typeof SpeechSynthesisUtterance === 'undefined') return aviso_ok(T('Este celular no puede leer en voz alta.'));
   var cl = icono.parentNode.cloneNode(true), q = cl.querySelector('.oir'); if (q) q.remove();
   var txt = limpiaVoz(cl.textContent); if (!txt) return;
+  /* En la APK el WebView no trae speechSynthesis: la voz la pone el teléfono por CasaNativa.hablar (casapuntos-23). Una APK de antes no la tiene. */
+  if (window.CasaNativa) {
+    if (!window.CasaNativa.hablar) return aviso_ok(T('Para escuchar hay que actualizar la app del celular.'));
+    if (hablando) hablando.classList.remove('habla');
+    icono.classList.add('habla'); hablando = icono; setTimeout(function () { icono.classList.remove('habla') }, 2500);
+    try { window.CasaNativa.hablar(txt) } catch (e) { }
+    return;
+  }
+  var ss = window.speechSynthesis;
+  if (!ss || typeof SpeechSynthesisUtterance === 'undefined') return aviso_ok(T('Este celular no puede leer en voz alta.'));
   try {
     ss.cancel(); if (hablando) hablando.classList.remove('habla');
     var u = new SpeechSynthesisUtterance(txt); u.lang = 'pt-BR'; u.rate = .85;
