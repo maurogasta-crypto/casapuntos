@@ -294,7 +294,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-25';
+var VERSION = 'casapuntos-26';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -726,7 +726,7 @@ function etiquetaDia(d) {
   if (d === man.getFullYear() + '-' + String(man.getMonth() + 1).padStart(2, '0') + '-' + String(man.getDate()).padStart(2, '0')) return T('Mañana');
   var ayer = new Date(); ayer.setDate(ayer.getDate() - 1);
   if (d === ayer.getFullYear() + '-' + String(ayer.getMonth() + 1).padStart(2, '0') + '-' + String(ayer.getDate()).padStart(2, '0')) return T('Ayer');
-  var f = new Date(d + 'T12:00:00'), o = { weekday: 'long', day: 'numeric', month: 'short' };
+  var f = new Date(d + 'T12:00:00'), o = { weekday: 'long', day: 'numeric', month: 'long' };
   return LANG === 'bi' ? par(f.toLocaleDateString('es-AR', o), f.toLocaleDateString('pt-BR', o)) : f.toLocaleDateString(LOC, o);
 }
 function diasRecientes() {
