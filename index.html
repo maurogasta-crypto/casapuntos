@@ -223,6 +223,50 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .tabs button,.subtabs button{flex:1;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:10px;font-weight:800;font-family:var(--font-display);font-size:1.05rem}
 .tabs button[aria-pressed="true"],.subtabs button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .subtabs button{font-size:.95rem;padding:8px}
+/* El disco del año (casapuntos-27): estilos de las piezas que dibuja disco-1.js. */
+:root{--mes0:rgba(93,101,147,.10);--mes1:rgba(93,101,147,.24)}
+.dsc-sec{display:flex;flex-direction:column;gap:10px}
+.dsc-mira{display:flex;align-items:center;gap:10px;font-weight:800;min-height:44px}
+.dsc-pt{width:18px;height:18px;border-radius:50%;flex:none}
+.dsc{position:relative;width:100%;aspect-ratio:1/1.2;max-height:76vh;background:var(--surface);border:2px solid var(--line);border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.dsc-g{position:absolute;left:0;top:0;transform-origin:50% 50%}
+.dsc-g>div,.dsc-c{position:absolute}
+.dsc-r{border-radius:50%}
+.dsc-d{border-radius:1px}.dsc-d.m0,.dsc-c.m0{background:var(--mes0)}.dsc-d.m1,.dsc-c.m1{background:var(--mes1)}
+.dsc-d.tele,.dsc-c.tele{background:var(--coin);color:var(--coin-ink)}
+.dsc-d.hoy,.dsc-c.hoy{background:var(--ink);color:var(--surface)}
+.dsc-d.pas,.dsc-c.pas{opacity:.6}
+.dsc-d.act{background:#6b3fa0;z-index:2}
+.dsc-sel{border:2px solid var(--accent);border-radius:2px;z-index:4;pointer-events:none}
+.dsc-m{text-align:center;font-size:11px;font-weight:800;white-space:nowrap;pointer-events:none;color:var(--ink)}
+.dsc-c{overflow:hidden;display:flex;flex-direction:column;gap:2px;border-radius:8px;color:var(--ink)}
+.dsc-c.fin:not(.tele):not(.hoy){background-image:linear-gradient(rgba(255,196,46,.2),rgba(255,196,46,.2))}
+.dsc-c.sel{box-shadow:0 0 0 3px var(--accent);z-index:3}
+.dsc-e{height:7px;flex:none;display:block}.dsc-j{height:5px;flex:none;display:block}.dsc-j.si{background:var(--ok)}
+.dsc-hd{display:flex;flex-direction:column;align-items:center;gap:1px;flex:none;overflow:hidden}
+.dsc-n{font-family:var(--font-display);line-height:1.1;font-weight:700}
+.dsc-l{font-size:11px;font-weight:700;line-height:1.1;opacity:.9;white-space:nowrap}
+.dsc-v{font-size:10px;font-weight:800;line-height:1.1;white-space:nowrap;min-height:11px}
+.dsc-t{position:relative;flex:none;margin:0 1px}
+.dsc-h{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(93,101,147,.35)}
+.dsc-h u{position:absolute;left:1px;top:0;font-size:9px;text-decoration:none;opacity:.7}
+.dsc-k{position:absolute;left:1px;right:1px;overflow:hidden;border-radius:6px;font-size:11px;font-weight:800;line-height:1.15;padding:3px 4px;color:#fff;white-space:pre-line;overflow-wrap:anywhere;font-style:normal;background:#6b3fa0}
+.dsc-k.aprobada{background:#17706b}
+.dsc-k.propuesta{background:#efe6fa;color:#2b2a33;border:1.5px dashed #6b3fa0}
+.dsc-k.v{writing-mode:vertical-rl;white-space:nowrap;text-overflow:ellipsis;padding:4px 2px}
+.dsc-k.dot{left:50%;right:auto;width:9px;height:9px;margin-left:-4.5px;padding:0;border-radius:50%}
+.dsc-lb{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:11px;font-style:normal;opacity:.7}
+.dsc-lb.v{writing-mode:vertical-rl;left:50%;right:auto;margin-left:-6px}
+.dsc-mk{position:absolute;left:50%;top:0;width:3px;height:12px;margin-left:-1px;background:var(--ink);border-radius:0 0 2px 2px;pointer-events:none;z-index:6}
+.dsc-ct{position:absolute;left:50%;top:50%;width:46%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;display:flex;flex-direction:column;gap:2px;font-weight:800}
+.dsc-ctl{display:flex;flex-wrap:wrap;gap:8px}
+.dsc-ctl .btn{min-height:44px}
+.dsc-ctl .btn[aria-pressed="true"]{border-color:var(--coin);background:color-mix(in srgb,var(--coin) 35%,var(--surface))}
+.dsc-ley{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.85rem}
+.dsc-ley i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.dsc-fila{display:flex;gap:10px;align-items:baseline;text-align:left;width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+.dsc-fila{flex-wrap:wrap}.dsc-fila b{flex:0 0 100%}.dsc-fila span:first-of-type{flex:1 1 60%}
+@media (prefers-reduced-motion: reduce){.dsc-g{transition:none}}
 .pend{display:inline-grid;place-items:center;min-width:22px;height:22px;border-radius:999px;background:var(--danger);color:var(--surface);font-size:.8rem;margin-left:4px}
 .tele-hoy{flex-direction:row;align-items:center;gap:14px;flex-wrap:wrap}
 .tele-hoy .btn{flex-basis:100%}
@@ -269,6 +313,7 @@ import { initializeFirestore, getFirestore, persistentLocalCache, persistentMult
 import { getAuth, onAuthStateChanged, onIdTokenChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 /* La cuenta de los puntos vive UNA vez, en el contrato que también usa Timón (regla 3 del ecosistema). */
 import * as N from "./conector-1.js";
+import * as DS from "./disco-1.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD7N5xyOLqGQfT_UP-oJDWI5wUUusUjZNI",
@@ -294,7 +339,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-26';
+var VERSION = 'casapuntos-27';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -584,7 +629,32 @@ var PT = {
 "Pasar todo el día sin quejarse,  ni decir «No puedo» antes de intentar":"Passar o dia todo sem reclamar nem dizer «Não consigo» antes de tentar",
 "Este celular no puede leer en voz alta.":"Este celular não consegue ler em voz alta.",
 "No hay voz en portugués en este celular.":"Não há voz em português neste celular.",
-"Para escuchar hay que actualizar la app del celular.":"Para ouvir, é preciso atualizar o app do celular."
+"Para escuchar hay que actualizar la app del celular.":"Para ouvir, é preciso atualizar o app do celular.",
+"🌀 Año":"🌀 Ano",
+"Año":"Ano",
+"Mes":"Mês",
+"Semana":"Semana",
+"Mirando: {0}":"Olhando: {0}",
+"El año entero":"O ano inteiro",
+"libre":"livre",
+"Primavera":"Primavera",
+"Verano":"Verão",
+"Otoño":"Outono",
+"Invierno":"Inverno",
+"Girá con un dedo; con dos dedos acercás o alejás. Tocá un día para ver su lista.":"Gire com um dedo; com dois dedos aproxime ou afaste. Toque num dia para ver a lista.",
+"Lo que viene":"O que vem aí",
+"Las que se agregaron":"As que foram adicionadas",
+"Nada por ahora.":"Nada por enquanto.",
+"＋ Proponer para este día":"＋ Propor para este dia",
+"Girar hacia atrás":"Girar para trás",
+"Girar hacia adelante":"Girar para a frente",
+"Disco del año":"Disco do ano",
+"tele":"TV",
+"juego":"jogo",
+"actividad":"atividade",
+"estaciones de Brasil":"estações do Brasil",
+"Día de {0}":"Dia de {0}",
+"Hoy es {0}":"Hoje é {0}"
 };
 var PRAISE_PT = ["Genial!", "Muito bem!", "Que craque!", "Você é um campeão!", "É isso aí!", "Imparável!", "Muito bom!", "Super!", "Golaço!", "Uau!", "Que ajuda!", "Grande equipe!"];
 var LANG = lsGet('cp.lang');
@@ -1073,7 +1143,7 @@ function deshacerMov(id) {
    `electores` (los chicos con Flor y Mauro intercalados). Lo que pasó de verdad se anota en `tele/{día}`: si se vio y quién eligió. */
 var TELE_DEF = { registroDesde: '2026-12-01', inicio: '2026-12-03', ciclo: ['tele', 'sin', 'sin'], electores: ['yacko', 'flor', 'kala', 'mauro'] };
 var ADULTOS_DEF = [{ id: 'flor', name: 'Flor' }, { id: 'mauro', name: 'Mauro' }];
-var teleDocs = {}, actividades = [], agendaTimon = [], vista = lsGet('cp.vista') || 'puntos', subCal = lsGet('cp.subcal') || 'tele';
+var teleDocs = {}, actividades = [], agendaTimon = [], vista = lsGet('cp.vista') || 'puntos', subCal = lsGet('cp.subcal') || 'anio';
 function teleCfg() { return (cfg && cfg.tele) || TELE_DEF }
 function personas() { return kids().concat((cfg && cfg.adultos) || ADULTOS_DEF) }
 function nombreDe(id) { if (id === 'todos') return T('los dos'); var p = personas().find(function (x) { return x.id === id }); return p ? p.name : (id || '') }
@@ -1162,8 +1232,8 @@ function leerForm(m, adulto) {
   if (adulto) { var n = parseFloat(String($('#acPts', m).value).replace(',', '.')); x.pts = isNaN(n) ? 0 : Math.max(-5, Math.min(10, Math.round(n * 10) / 10)) }
   return x;
 }
-function proponerActividad() {
-  var m = openModal('<h2>' + T('Proponer una actividad') + '</h2><p class="muted">' + T('Queda esperando hasta que papá o mamá la aprueben.') + '</p>' + formActividad({}, false) +
+function proponerActividad(dia) {
+  var m = openModal('<h2>' + T('Proponer una actividad') + '</h2><p class="muted">' + T('Queda esperando hasta que papá o mamá la aprueben.') + '</p>' + formActividad({ dia: dia && dia >= today() ? dia : today() }, false) +
     '<div class="btns"><button class="btn" id="acNo">' + T('Cancelar') + '</button><button class="btn primary" id="acSi">' + T('Proponer') + '</button></div>');
   $('#acT', m).focus(); $('#acNo', m).onclick = closeModal;
   $('#acSi', m).onclick = function () {
@@ -1193,11 +1263,137 @@ function especialesDe(kid) {
   return actividades.filter(function (a) { return a.estado === 'aprobada' && a.dia === d && a.pts && (a.para === 'todos' || a.para === kid.id) })
     .map(function (a) { var t = { id: 'act:' + a.id, icon: '⭐', name: a.titulo, pts: a.pts, veces: 1, especial: true }; if (a.para && a.para !== 'todos') t.para = a.para; return t });
 }
+/* ---------- el disco del año (casapuntos-27; Mauro, 7-dic) ----------
+   Un disco con el año entero (1-dic → 30-nov) y, en el anillo de colores, las estaciones de Brasil. Se abre en la SEMANA: cada día es una barra
+   de arriba (comienzo del día) a abajo (final) con sus actividades en el orden del reloj; con dos dedos se achica hasta ver el disco completo, con
+   uno se corre. Tocar una barra abre abajo la lista de ese día. La cuenta y el dibujo viven en `disco-1.js` (sin DOM) para que Timón lo importe
+   tal cual: acá sólo se ponen los datos, el idioma y los gestos. Qué se aprendió y cómo se porta: DISCO.md. */
+var disco = { est: null, sel: null, ptr: {}, mov: 0, raf: 0 };
+var MARCA_DSC = '<div class="dsc-mk"></div><div class="dsc-ct" id="dscCt" hidden></div>';
+function discoEnt() {
+  var v = DS.ventanaAnio(today());
+  return {
+    ini: v.ini, n: v.n, hoy: today(), sel: disco.sel || today(),
+    info: function (d) { var p = planTele(d); return { tele: p.tele, elige: p.tele ? nombreDe(p.elige) : '', juego: esDiaDeJuego(d), acts: actividadesDelDia(d).map(function (a) { return { hora: a.hora, titulo: a.titulo, fuente: a.fuente } }) } },
+    corto: function (d) { return new Date(d + 'T12:00:00').toLocaleDateString(LOC, { weekday: 'short' }).replace('.', '') },
+    mesCorto: function (d) { return new Date(d + 'T12:00:00').toLocaleDateString(LOC, { month: 'short' }).replace('.', '') },
+    mesLargo: function (i) { return new Date(2027, i, 1).toLocaleDateString(LOC, { month: 'long' }) },
+    libre: LANG === 'pt' ? 'livre' : 'libre'
+  };
+}
+function discoGeo() { var r = $('#disco').getBoundingClientRect(); return DS.geometria(Math.round(r.width), Math.round(r.height), DS.ventanaAnio(today()).n) }
+var EST_NOM = ['Primavera', 'Verano', 'Otoño', 'Invierno'];
+function anioHtml() {
+  var ley = DS.ESTACIONES.map(function (e, i) { return '<span><i style="background:' + e.col + '"></i>' + T(EST_NOM[i]) + '</span>' }).join('') +
+    '<span><i style="background:var(--coin)"></i>' + T('tele') + '</span><span><i style="background:var(--ok)"></i>' + T('juego') + '</span><span><i style="background:#6b3fa0"></i>' + T('actividad') + '</span><span><i style="background:var(--ink)"></i>' + T('hoy') + '</span>';
+  return '<section class="board dsc-sec"><div class="dsc-mira" id="dscMira"></div>' +
+    '<div class="dsc" id="disco" role="group" aria-label="' + esc(TP('Disco del año')) + '"></div>' +
+    '<div class="dsc-ctl"><button class="btn" data-act="disco-paso" data-p="-1" aria-label="' + esc(TP('Girar hacia atrás')) + '">‹</button><button class="btn" data-act="disco-paso" data-p="1" aria-label="' + esc(TP('Girar hacia adelante')) + '">›</button>' +
+    '<button class="btn" data-act="disco-z" data-z="semana" id="dz-semana">' + T('Semana') + '</button><button class="btn" data-act="disco-z" data-z="mes" id="dz-mes">' + T('Mes') + '</button><button class="btn" data-act="disco-z" data-z="anio" id="dz-anio">' + T('Año') + '</button><button class="btn primary" data-act="disco-z" data-z="hoy">' + T('Hoy') + '</button></div>' +
+    '<p class="muted small">' + T('Girá con un dedo; con dos dedos acercás o alejás. Tocá un día para ver su lista.') + '</p>' +
+    '<div class="dsc-ley">' + ley + '</div></section>' +
+    '<section class="log" id="dscDet"></section>' + discoListasHtml();
+}
+function discoListasHtml() {
+  var hoy = today(), prox = [], i, l;
+  for (i = 0; i < 14 && prox.length < 6; i++) { var d = sumarDia(hoy, i); actividadesDelDia(d).forEach(function (a) { if (prox.length < 6) prox.push({ d: d, a: a }) }) }
+  var fila = function (d, txt, der) { return '<li><button class="dsc-fila" data-act="disco-ir" data-dia="' + d + '"><b>' + esc(etiquetaDia(d)) + '</b><span style="flex:1">' + txt + '</span><span>' + der + '</span></button></li>' };
+  var h = '<section class="log"><h2>' + T('Lo que viene') + '</h2><ul>' + (prox.map(function (x) { return fila(x.d, (x.a.hora ? '<b>' + esc(x.a.hora) + '</b> ' : '') + esc(x.a.titulo) + ' <small class="muted">· ' + esc(nombreDe(x.a.para)) + '</small>', '') }).join('') || '<li class="empty">' + T('Nada por ahora.') + '</li>') + '</ul></section>';
+  var ag = actividades.filter(function (a) { return a.estado !== 'rechazada' }).sort(function (a, b) { return b.dia < a.dia ? -1 : 1 }).slice(0, 8);
+  h += '<section class="log"><h2>' + T('Las que se agregaron') + '</h2><ul>' + (ag.map(function (a) {
+    return fila(a.dia, esc(a.titulo) + ' <small class="muted">· ' + esc(nombreDe(a.para)) + (a.hora ? ' · ' + esc(a.hora) : '') + '</small>', a.estado === 'propuesta' ? '<span class="chip prop">' + T('⏳ espera a papá o mamá') + '</span>' : '<span class="chip ok">' + T('✓ aprobada') + '</span>')
+  }).join('') || '<li class="empty">' + T('Nada por ahora.') + '</li>') + '</ul></section>';
+  return h;
+}
+function discoDetalleHtml() {
+  var d = disco.sel || today(), l = actividadesDelDia(d), p = planTele(d), r = teleDocs[d], e = DS.estacionDe(d), filas = '';
+  if (p.tele) filas += '<li><span>' + T('📺 elige <b>{0}</b>', esc(nombreDe(p.elige))) + (r && r.visto ? ' · ' + T('✓ Se vio tele · eligió {0}', esc(nombreDe(r.eligio))) : '') + '</span><span></span></li>';
+  l.forEach(function (a) {
+    var marca = a.fuente === 'timon' ? '<span class="chip timon">📅 Timón</span>' : a.fuente === 'propuesta' ? '<span class="chip prop">' + T('⏳ espera a papá o mamá') + '</span>' : '<span class="chip ok">' + T('✓ aprobada') + '</span>';
+    var btn = a.fuente === 'timon' ? '' : '<button class="mini" data-act="act-revisar" data-id="' + esc(a.id) + '">' + (a.fuente === 'propuesta' ? T('revisar') : T('cambiar')) + '</button>';
+    filas += '<li><span>' + (a.hora ? '<b>' + esc(a.hora) + '</b> ' : '') + esc(a.titulo) + ' <small class="muted">· ' + esc(nombreDe(a.para)) + '</small>' + (a.pts ? ' <span class="chip pts">⭐ ' + sgn(a.pts) + '</span>' : '') + '</span><span>' + marca + ' ' + btn + '</span></li>';
+  });
+  if (!l.length && !p.tele) filas = '<li class="empty">' + T('Nada para este día.') + '</li>';
+  return '<h2>' + esc(etiquetaDia(d)) + ' <span class="chip" style="background:' + DS.ESTACIONES[e].col + ';color:#fff">' + T(EST_NOM[e]) + '</span>' + (esDiaDeJuego(d) ? ' <span class="chip pts">' + T('🎮 juego') + '</span>' : '') + '</h2><ul>' + filas + '</ul>' +
+    '<div class="btns izq"><button class="btn primary" data-act="act-proponer" data-dia="' + d + '">' + T('＋ Proponer para este día') + '</button>' +
+    (d === today() && p.tele && !r ? '<button class="btn" data-act="tele-anotar" data-dia="' + d + '">' + T('Anotar la tele de hoy') + '</button>' : '') + '</div>';
+}
+function discoMontar() {
+  var box = $('#disco'); if (!box) return;
+  var g = discoGeo(), ent = discoEnt();
+  if (!disco.sel) disco.sel = today();
+  if (!disco.est) disco.est = DS.centrar(ent, today(), DS.escalaPara(7, g));
+  $('#dscDet').innerHTML = H(discoDetalleHtml());
+  discoPintar(true);
+}
+function discoPintar(fuerza) {
+  var box = $('#disco'); if (!box || !disco.est) return;
+  var g = discoGeo(), ent = discoEnt(), est = disco.est = DS.limitar(disco.est, g);
+  if (DS.modoZoom(est)) { box.dataset.m = 'z'; box.innerHTML = DS.htmlZoom(g, est, ent) + MARCA_DSC }
+  else {
+    var k = g.W + '|' + g.H + '|' + ent.sel + '|' + LANG;
+    if (fuerza || box.dataset.m !== 'g' || box.dataset.k !== k) { box.innerHTML = DS.htmlGiro(g, est, ent) + MARCA_DSC; box.dataset.m = 'g'; box.dataset.k = k }
+    var gi = $('#dscGiro', box); if (gi) gi.style.transform = DS.transformGiro(g, est);
+  }
+  var top = DS.sumar(ent.ini, Math.floor(est.vd)), e = DS.estacionDe(top), z = est.sc >= 1.6;
+  $('#dscMira').innerHTML = H('<span class="dsc-pt" style="background:' + DS.ESTACIONES[e].col + '"></span><span>' + (z ? T('Mirando: {0}', esc(etiquetaDia(top))) : T('El año entero')) + ' · ' + T(EST_NOM[e]) + '</span>');
+  var ct = $('#dscCt', box), se = DS.estacionDe(ent.sel);
+  if (ct) { if (est.sc < 1.1) { ct.hidden = false; ct.innerHTML = H(esc(etiquetaDia(ent.sel)) + '<span style="color:' + DS.ESTACIONES[se].col + '">' + T(EST_NOM[se]) + '</span>') } else ct.hidden = true }
+  var sc = est.sc;
+  [['semana', 7], ['mes', 20]].forEach(function (z2) { var b = $('#dz-' + z2[0]); if (b) b.setAttribute('aria-pressed', Math.abs(sc - DS.escalaPara(z2[1], g)) / sc < 0.25) });
+  var ba = $('#dz-anio'); if (ba) ba.setAttribute('aria-pressed', sc < 1.6);
+}
+function discoSolicitar() { if (disco.raf) return; disco.raf = requestAnimationFrame(function () { disco.raf = 0; discoPintar() }) }
+function discoElegir(iso) { disco.sel = iso; var d = $('#dscDet'); if (d) d.innerHTML = H(discoDetalleHtml()); discoPintar(true) }
+function discoZoom(z) {
+  var g = discoGeo(), ent = discoEnt(), est = disco.est;
+  if (z === 'hoy') { disco.sel = today(); disco.est = DS.centrar(ent, today(), est.sc); var d = $('#dscDet'); if (d) d.innerHTML = H(discoDetalleHtml()); return discoPintar(true) }
+  disco.est = { vd: est.vd, sc: z === 'anio' ? 1 : DS.escalaPara(z === 'mes' ? 20 : 7, g) }; discoPintar();
+}
+function discoPaso(p) { var g = discoGeo(), est = disco.est, dias = est.sc >= DS.ZOOM_DISCO ? Math.max(1, Math.round(g.W / (g.arc * est.sc) / 2)) : 30; disco.est = DS.limitar({ vd: est.vd + p * dias, sc: est.sc }, g); discoPintar() }
+function discoIr(d) { var g = discoGeo(), est = disco.est; disco.est = DS.centrar(discoEnt(), d, est.sc >= DS.ZOOM_DISCO ? est.sc : DS.escalaPara(7, g)); discoElegir(d); var b = $('#disco'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }) }
+function discoPunto(e) { var r = $('#disco').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top } }
+document.addEventListener('pointerdown', function (e) {
+  var b = e.target.closest && e.target.closest('#disco'); if (!b || !disco.est) return;
+  try { b.setPointerCapture(e.pointerId) } catch (x) { }
+  if (!Object.keys(disco.ptr).length) disco.mov = 0;
+  disco.ptr[e.pointerId] = { p: discoPunto(e), p0: discoPunto(e) };
+  if (Object.keys(disco.ptr).length > 1) disco.mov = 99;
+});
+document.addEventListener('pointermove', function (e) {
+  var q = disco.ptr[e.pointerId]; if (!q || !$('#disco')) return;
+  var g = discoGeo(), np = discoPunto(e), ids = Object.keys(disco.ptr);
+  if (ids.length >= 2) {
+    var o = disco.ptr[ids.filter(function (k) { return k !== String(e.pointerId) })[0]], d0 = Math.hypot(q.p.x - o.p.x, q.p.y - o.p.y), d1 = Math.hypot(np.x - o.p.x, np.y - o.p.y);
+    disco.est = DS.pellizcar(g, disco.est, d0, d1);
+  } else {
+    disco.mov = Math.max(disco.mov, Math.hypot(np.x - q.p0.x, np.y - q.p0.y));
+    disco.est = DS.arrastrar(g, disco.est, q.p, np);
+  }
+  q.p = np; discoSolicitar();
+});
+function discoSoltar(e) {
+  var q = disco.ptr[e.pointerId]; if (!q) return;
+  if (e.type === 'pointerup' && Object.keys(disco.ptr).length === 1 && disco.mov < 8 && $('#disco')) {
+    var i = DS.tocar(discoGeo(), disco.est, discoPunto(e));
+    if (i != null) discoElegir(DS.sumar(discoEnt().ini, i));
+  }
+  delete disco.ptr[e.pointerId];
+}
+document.addEventListener('pointerup', discoSoltar); document.addEventListener('pointercancel', discoSoltar);
+document.addEventListener('wheel', function (e) {
+  if (!e.target.closest || !e.target.closest('#disco') || !disco.est) return;
+  e.preventDefault(); var g = discoGeo(), est = disco.est;
+  disco.est = (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) ? DS.limitar({ vd: est.vd + (e.deltaX || e.deltaY) / (g.arc * Math.max(1, est.sc)), sc: est.sc }, g) : DS.limitar({ vd: est.vd, sc: est.sc * Math.exp(-e.deltaY / 300) }, g);
+  discoSolicitar();
+}, { passive: false });
+addEventListener('resize', function () { if ($('#disco')) discoPintar(true) });
 function renderCal() {
   var pend = actividades.filter(function (a) { return a.estado === 'propuesta' }).length;
   $('#app').innerHTML = H('<div class="wrap">' + cabecera() +
-    '<div class="subtabs"><button data-act="subcal" data-v="tele" aria-pressed="' + (subCal === 'tele') + '">' + T('📺 Tele y 🎮') + '</button><button data-act="subcal" data-v="act" aria-pressed="' + (subCal === 'act') + '">' + T('🗓 Actividades') + (pend ? ' <span class="pend">' + pend + '</span>' : '') + '</button></div>' +
-    (subCal === 'tele' ? teleHtml() : actividadesHtml()) + pie() + '</div>');
+    '<div class="subtabs"><button data-act="subcal" data-v="anio" aria-pressed="' + (subCal === 'anio') + '">' + T('🌀 Año') + '</button><button data-act="subcal" data-v="tele" aria-pressed="' + (subCal === 'tele') + '">' + T('📺 Tele y 🎮') + '</button><button data-act="subcal" data-v="act" aria-pressed="' + (subCal === 'act') + '">' + T('🗓 Actividades') + (pend ? ' <span class="pend">' + pend + '</span>' : '') + '</button></div>' +
+    (subCal === 'anio' ? anioHtml() : subCal === 'tele' ? teleHtml() : actividadesHtml()) + pie() + '</div>');
+  if (subCal === 'anio') discoMontar();
 }
 function cabecera() {
   return '<header><h1>' + T('Casa de Puntos') + '</h1><button class="gear" data-act="settings">' + T('⚙ Editar') + '</button></header>' +
@@ -1447,7 +1643,10 @@ $('#app').addEventListener('click', function (e) {
   if (a === 'subcal') { subCal = b.dataset.v; lsSet('cp.subcal', subCal); return render() }
   if (a === 'tele-anotar') return anotarTele(b.dataset.dia);
   if (a === 'tele-corregir') { var dt = b.dataset.dia; return askPin(T('Corregir la tele'), T('Papá o mamá: ingresá el código para cambiar lo anotado del {0}.', etiquetaDia(dt)), function () { anotarTele(dt) }) }
-  if (a === 'act-proponer') return proponerActividad();
+  if (a === 'act-proponer') return proponerActividad(b.dataset.dia);
+  if (a === 'disco-z') return discoZoom(b.dataset.z);
+  if (a === 'disco-paso') return discoPaso(Number(b.dataset.p));
+  if (a === 'disco-ir') return discoIr(b.dataset.dia);
   if (a === 'act-revisar') return revisarActividad(b.dataset.id);
   if (a === 'abrir-audit') return abrirAuditoria();
   if (a === 'cerrar-audit') { auditHasta = 0; return render() }

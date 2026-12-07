@@ -1,7 +1,7 @@
 /* Casa de Puntos — service worker. Sólo guarda la cáscara de la app para que abra sin conexión.
    Los datos van por Firestore (que tiene su propia caché). Si cambia algo de SHELL, sube VERSION. */
-const VERSION = 'casapuntos-shell-v26';
-const SHELL = ['./', 'index.html', 'manifest.json', 'icono-192.png', 'icono-512.png', 'icono-512-maskable.png', 'apple-touch-icon.png', 'conector-1.js'];
+const VERSION = 'casapuntos-shell-v27';
+const SHELL = ['./', 'index.html', 'manifest.json', 'icono-192.png', 'icono-512.png', 'icono-512-maskable.png', 'apple-touch-icon.png', 'conector-1.js', 'disco-1.js'];
 const EXTERNOS = ['www.gstatic.com', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', (e) => {

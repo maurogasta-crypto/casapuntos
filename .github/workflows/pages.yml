@@ -35,7 +35,7 @@ jobs:
         with:
           enablement: true
       # El sitio es la raíz tal cual (sin build); la carpeta android/ no se publica.
-      - run: mkdir -p _sitio && cp index.html manifest.json sw.js icono-192.png icono-512.png icono-512-maskable.png apple-touch-icon.png _sitio/ && cp conector-*.js _sitio/ 2>/dev/null || true
+      - run: mkdir -p _sitio && cp index.html manifest.json sw.js icono-192.png icono-512.png icono-512-maskable.png apple-touch-icon.png _sitio/ && cp conector-*.js disco-*.js _sitio/ 2>/dev/null || true
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _sitio
