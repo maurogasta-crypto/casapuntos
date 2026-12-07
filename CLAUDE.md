@@ -26,7 +26,7 @@ puntos se juntan para el siguiente. Si faltan `premios` o `juego` (una app vieja
 comer) pregunta «¿solo o con …?»; si fue juntos, los puntos se reparten (un `movimiento` por chico con la mitad, nombre «… (juntos)»). En las
 de UNA vez sólo se ofrece con quien todavía no la hizo ese día. «Personal» se marca al editar.
 
-**Auditoría** (con candado): por día (últimos 7) muestra cuántas veces se marcó cada actividad y cuánto suma. «Corregir» deja elegir cuántas
+**Auditoría** (con candado; desde casapuntos-19 también «Registro línea por línea»: editar una línea = anularla y anotar la nueva, agregar «entre medio» = línea nueva con hora elegida en `corte`; nada se borra, no cambian las reglas): por día (últimos 7) muestra cuántas veces se marcó cada actividad y cuánto suma. «Corregir» deja elegir cuántas
 marcas quitar; cada una se anula con un movimiento `deshacer` (nada se borra).
 
 **Calendario** (pestaña 📅, desde casapuntos-7, reglas v5):

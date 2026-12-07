@@ -16,7 +16,7 @@
 // Diferido: nada de Firebase corre al importar este archivo.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const VERSION = 'conector-1.2';
+export const VERSION = 'conector-1.3';
 export const OFRECE = Object.freeze({
   puro: Object.freeze(['activos', 'saldo', 'saldoHasta', 'cuenta', 'vecesDelDia', 'diasEntre', 'sumarDias', 'planTele', 'esDiaDeJuego', 'premios', 'resumen']),
   base: Object.freeze(['estado', 'entrar', 'salir', 'escuchar', 'aprobar', 'rechazar', 'crearActividad', 'publicarAgenda'])
@@ -49,9 +49,9 @@ export function cuenta(m) { return m && (m.tipo === 'tarea' || m.tipo === 'premi
 export function saldo(movs, kid) {
   return activos(movs).reduce((a, m) => a + ((m.kid === kid && cuenta(m)) ? (Number(m.pts) || 0) : 0), 0);
 }
-const tiempoDe = (m) => (m.tipo === 'ajuste' && typeof m.corte === 'number') ? m.corte
+const tiempoDe = (m) => (typeof m.corte === 'number') ? m.corte
   : (typeof m.ms === 'number' ? m.ms : (m.at && typeof m.at.toMillis === 'function' ? m.at.toMillis() : Date.now()));
-/** El saldo de un chico con lo anterior a `corte` (ms): lo que «Empezar de cero» lleva a cero. Un ajuste vale en su corte. */
+/** El saldo de un chico con lo anterior a `corte` (ms): lo que «Empezar de cero» lleva a cero. Un ajuste —o una línea corregida o agregada «entre medio»— vale en su `corte`. */
 export function saldoHasta(movs, kid, corte) {
   return activos(movs).reduce((a, m) => a + ((m.kid === kid && cuenta(m) && tiempoDe(m) < corte) ? (Number(m.pts) || 0) : 0), 0);
 }

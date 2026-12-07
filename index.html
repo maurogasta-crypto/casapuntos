@@ -198,6 +198,11 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .audit ul{margin-top:6px}
 .audit select{width:100%}
 .aud-total{margin-top:8px;font-weight:700;color:var(--muted)}
+.log li.ins{justify-content:center;margin:-3px 0}
+.log li.ins button{border:0;background:none;color:var(--accent);font-weight:800;font-size:1rem;line-height:1;padding:0 12px;text-decoration:none;opacity:.55}
+.log li.lin{padding:4px 0;border-bottom:1px solid var(--line)}
+.log li.lin .hh{color:var(--muted);font-weight:700;margin-right:6px}
+.sublin{margin:14px 0 6px;font-weight:800;color:var(--muted)}
 .stepper{display:flex;align-items:center;justify-content:center;gap:18px;font-family:var(--font-display);font-size:2rem;font-weight:700}
 .stepper .btn{font-size:1.6rem;min-width:56px}
 .tabs,.subtabs{display:flex;gap:8px}
@@ -275,7 +280,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-18';
+var VERSION = 'casapuntos-19';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -538,6 +543,21 @@ var PT = {
 "Actualizar":"Atualizar",
 "Actualizando…":"Atualizando…",
 "Casa de Puntos":"Casa de Pontos",
+"Registro línea por línea":"Registro linha por linha",
+"Agregar una línea acá":"Adicionar uma linha aqui",
+"Sin líneas ese día.":"Sem linhas nesse dia.",
+"editar":"editar",
+"¿Qué actividad?":"Qual atividade?",
+"Otra (escribir el nombre)":"Outra (escrever o nome)",
+"🎮 Premio canjeado":"🎮 Prêmio trocado",
+"Agregar una línea":"Adicionar uma linha",
+"Editar la línea":"Editar a linha",
+"Se anota con la fecha y hora que elijas; la línea queda entre las que ya estaban.":"Fica anotada com a data e a hora que você escolher; a linha entra entre as que já existiam.",
+"No se borra nada: la línea vieja queda anulada y la nueva toma su lugar.":"Nada é apagado: a linha antiga fica anulada e a nova toma o lugar dela.",
+"Fecha y hora":"Data e hora",
+"Escribí un nombre.":"Escreva um nome.",
+"Los puntos tienen que ser un número entre −50 y 50.":"Os pontos têm que ser um número entre −50 e 50.",
+"Elegí la fecha y la hora.":"Escolha a data e a hora.",
 "Desde un momento puntual (p. ej. un canje que quedó mal anotado)":"Desde um momento específico (p. ex. uma troca anotada errado)",
 "Todo lo de hasta ese momento vuelve a cero":"Tudo até esse momento volta a zero",
 "Quitar ✕":"Tirar ✕",
@@ -817,6 +837,7 @@ function render() {
     auditoria = '<section class="log audit"><h2>' + T('Auditoría de {0}', esc(k.name)) + '</h2>' +
       '<label class="field">' + T('Día') + '<select id="auditDia">' + dias.map(function (d) { return '<option value="' + d + '"' + (d === auditDia ? ' selected' : '') + '>' + esc(etiquetaDia(d)) + '</option>' }).join('') + '</select></label>' +
       '<ul>' + filas + '</ul><div class="aud-total">' + T('Total del día: <b>{0}</b> puntos', sgn(totalDia)) + '</div>' +
+      '<div class="sublin">' + T('Registro línea por línea') + '</div><ul>' + lineasHtml(k, auditDia) + '</ul>' +
       '<div class="btns"><button class="btn" data-act="reinicio">' + T('↺ Empezar de cero') + '</button><button class="btn" data-act="cerrar-audit">' + T('🔓 Cerrar auditoría') + '</button></div></section>';
   }
   $('#app').innerHTML = '<div class="wrap">' +
@@ -1104,6 +1125,65 @@ function cabecera() {
     '<nav class="tabs"><button data-act="vista" data-v="puntos" aria-pressed="' + (vista !== 'cal') + '">' + T('⭐ Puntos') + '</button><button data-act="vista" data-v="cal" aria-pressed="' + (vista === 'cal') + '">' + T('📅 Calendario') + '</button></nav>';
 }
 
+/* ---------- el registro línea por línea (casapuntos-19, Mauro 7-dic: «ver y editar eso línea por línea y poder agregar una línea entre medio») ----------
+   Nada se edita ni se borra: editar una línea es anularla (`deshacer`) y anotar la nueva en su lugar; agregar «entre medio» es anotar una línea
+   nueva con la hora elegida. La hora efectiva va en `corte` (ms) y el servidor sigue poniendo `at`; el orden y los cortes de «Empezar de cero» usan `corte`. */
+function p2(n) { return String(n).padStart(2, '0') }
+function ymd(ms) { var d = new Date(ms); return d.getFullYear() + '-' + p2(d.getMonth() + 1) + '-' + p2(d.getDate()) }
+function aLocal(ms) { var d = new Date(ms); return ymd(ms) + 'T' + p2(d.getHours()) + ':' + p2(d.getMinutes()) }
+function lineasDelDia(kidId, dia) { return activos().filter(function (m) { return m.kid === kidId && N.cuenta(m) && m.dia === dia }).sort(function (a, b) { return a.ms - b.ms }) }
+function lineasHtml(k, dia) {
+  var L = lineasDelDia(k.id, dia), ini = new Date(dia + 'T00:00:00').getTime(), fin = ini + 864e5 - 60000;
+  function ins(t) { return '<li class="ins"><button class="mini" data-act="linea-nueva" data-t="' + t + '" aria-label="' + esc(T('Agregar una línea acá')) + '" title="' + esc(T('Agregar una línea acá')) + '">＋</button></li>' }
+  if (!L.length) return '<li class="empty">' + T('Sin líneas ese día.') + '</li>' + ins(ini + 12 * 36e5);
+  var h = ins(Math.max(ini, L[0].ms - 60000));
+  L.forEach(function (m, i) {
+    var cf = tasks().find(function (x) { return x.id === m.task }), sig = L[i + 1];
+    var ico = (cf && cf.icon) || (m.tipo === 'premio' ? '🎮' : m.tipo === 'ajuste' ? '↺' : '•');
+    h += '<li class="lin"><span><span class="hh">' + esc(new Date(m.ms).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' })) + '</span>' + esc(ico) + ' ' + esc(nombreMov(m.nombre || m.task || '')) + ' <b class="' + (m.pts < 0 ? 'neg' : 'pos') + '">' + sgn(m.pts) + '</b></span><span>' +
+      (m.tipo === 'ajuste' ? '' : '<button class="mini" data-act="linea-editar" data-id="' + esc(m.id) + '">' + T('editar') + '</button>') +
+      '<button class="mini" data-act="undo" data-id="' + esc(m.id) + '" aria-label="' + esc(T('Deshacer {0}', nombreMov(m.nombre || ''))) + '">✕</button></span></li>';
+    h += ins(sig ? m.ms + Math.max(1, Math.floor((sig.ms - m.ms) / 2)) : Math.min(fin, m.ms + 60000));
+  });
+  return h;
+}
+function abrirLinea(m, t) {
+  var k = kidActual(); if (!k) return;
+  var t0 = m ? m.ms : t, nueva = !m;
+  var sel = nueva ? '<label class="field">' + T('¿Qué actividad?') + '<select id="lnTask">' + tasks().filter(function (x) { return !x.para || x.para === k.id }).map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.icon + ' ' + TD(x.name)) + '</option>' }).join('') +
+    '<option value="_otra">' + T('Otra (escribir el nombre)') + '</option><option value="_premio">' + T('🎮 Premio canjeado') + '</option></select></label>' : '';
+  var mo = openModal('<h2>' + (nueva ? T('Agregar una línea') : T('Editar la línea')) + ' · ' + esc(k.name) + '</h2>' +
+    '<p class="muted small">' + (nueva ? T('Se anota con la fecha y hora que elijas; la línea queda entre las que ya estaban.') : T('No se borra nada: la línea vieja queda anulada y la nueva toma su lugar.')) + '</p>' + sel +
+    '<label class="field">' + T('Nombre') + '<input type="text" id="lnN" maxlength="150" value="' + esc(m ? (m.nombre || m.task || '') : '') + '"></label>' +
+    '<label class="field">' + T('Puntos') + '<input type="text" inputmode="decimal" id="lnP" value="' + esc(m ? String(m.pts).replace('.', ',') : '') + '"></label>' +
+    '<label class="field">' + T('Fecha y hora') + '<input type="datetime-local" id="lnF" value="' + aLocal(t0) + '"></label>' +
+    '<div class="err" id="lnErr"></div><div class="btns"><button class="btn" id="lnNo">' + T('Cancelar') + '</button><button class="btn primary" id="lnSi">' + T('Guardar') + '</button></div>');
+  function relleno() {
+    var v = $('#lnTask', mo).value, x = tasks().find(function (q) { return q.id === v });
+    if (x) { $('#lnN', mo).value = x.name; $('#lnP', mo).value = String(x.pts).replace('.', ',') }
+    else if (v === '_premio') { $('#lnN', mo).value = 'Premio: ' + premios()[0].texto; $('#lnP', mo).value = String(-premios()[0].pts) }
+    else { $('#lnN', mo).value = ''; $('#lnP', mo).value = '' }
+  }
+  if (nueva) { $('#lnTask', mo).addEventListener('change', relleno); relleno() }
+  $('#lnNo', mo).onclick = closeModal;
+  $('#lnSi', mo).onclick = function () {
+    var err = function (x) { $('#lnErr', mo).textContent = x };
+    var nombre = $('#lnN', mo).value.trim(), pts = parseFloat(String($('#lnP', mo).value).replace(',', '.'));
+    if (!nombre) return err(T('Escribí un nombre.'));
+    if (isNaN(pts) || Math.abs(pts) > 50) return err(T('Los puntos tienen que ser un número entre −50 y 50.'));
+    pts = Math.round(pts * 100) / 100;
+    var f = $('#lnF', mo).value, ms = f === aLocal(t0) ? t0 : new Date(f).getTime();
+    if (!f || isNaN(ms)) return err(T('Elegí la fecha y la hora.'));
+    var tipo = m ? m.tipo : 'tarea', task = m ? m.task : null;
+    if (nueva) { var v = $('#lnTask', mo).value; if (v === '_premio') { tipo = 'premio'; task = null } else task = v === '_otra' ? 'manual' : v }
+    var extra = { tipo: tipo, kid: k.id, pts: pts, nombre: nombre, dia: ymd(ms), corte: ms }; if (task) extra.task = task;
+    var ps = [];
+    if (m) { var d = { tipo: 'deshacer', kid: m.kid, pts: 0, deshace: m.id, nombre: 'Se deshizo: ' + (m.nombre || m.tipo) }; if (m.task) d.task = m.task; ps.push(nuevoMov(d)) }
+    ps.push(nuevoMov(extra));
+    Promise.all(ps).then(closeModal).catch(function (e) { err(T('No se pudo guardar ({0}).', e.code || e.message)) });
+  };
+}
+
 /* ---------- corregir marcas (adultos, con el código) ---------- */
 function corregir(taskId) {
   var k = kidActual(); if (!k) return;
@@ -1283,6 +1363,8 @@ $('#app').addEventListener('click', function (e) {
   if (a === 'cerrar-audit') { auditHasta = 0; return render() }
   if (a === 'reinicio') return empezarDeCero();
   if (a === 'undo') return deshacerMov(b.dataset.id);
+  if (a === 'linea-nueva') { var tn = Number(b.dataset.t); return conCodigo(T('Auditoría'), T('Papá o mamá: ingresá el código para ver y corregir las marcas.'), function () { abrirLinea(null, tn) }) }
+  if (a === 'linea-editar') { var ml = movs.find(function (x) { return x.id === b.dataset.id }); if (ml) conCodigo(T('Auditoría'), T('Papá o mamá: ingresá el código para ver y corregir las marcas.'), function () { abrirLinea(ml) }); return }
   if (a === 'corregir') return corregir(b.dataset.task);
   if (a === 'copyuid') { var t = $('#uidTxt'); try { navigator.clipboard.writeText(user.uid).catch(function () { }) } catch (er) { } if (t && window.getSelection) { var r = document.createRange(); r.selectNodeContents(t); var s = getSelection(); s.removeAllRanges(); s.addRange(r) } return }
   if (a === 'activar') {
@@ -1329,7 +1411,7 @@ function arrancarDatos() {
   subs.push(onSnapshot(collection(db, 'movimientos'), function (s) {
     movs = s.docs.map(function (d) {
       var x = d.data({ serverTimestamps: 'estimate' }); x.id = d.id;
-      x.ms = x.at && x.at.toMillis ? x.at.toMillis() : Date.now();
+      x.ms = typeof x.corte === 'number' ? x.corte : (x.at && x.at.toMillis ? x.at.toMillis() : Date.now());   // una línea corregida o agregada «entre medio» lleva su hora en `corte`
       return x;
     });
     var nueva = movs.length + ':' + movs.map(function (m) { return m.id + (m.pts || 0) }).join('|');
