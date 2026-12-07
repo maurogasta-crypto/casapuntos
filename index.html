@@ -198,6 +198,11 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .audit ul{margin-top:6px}
 .audit select{width:100%}
 .aud-total{margin-top:8px;font-weight:700;color:var(--muted)}
+.pt{display:block;font-size:.78em;font-weight:600;font-style:italic;opacity:.72;line-height:1.25;margin-top:1px}
+.chip .pt,.pend .pt,.mini .pt,.ver .pt{display:inline;margin-left:.35em}
+.foot .idioma{display:inline-flex;gap:3px;align-items:center}
+.foot .idioma button{padding:2px 7px;border:1px solid var(--line);border-radius:8px;background:none;text-decoration:none;font-weight:800;font-size:.75rem}
+.foot .idioma button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
 .log li.ins{justify-content:center;margin:-3px 0}
 .log li.ins button{border:0;background:none;color:var(--accent);font-weight:800;font-size:1rem;line-height:1;padding:0 12px;text-decoration:none;opacity:.55}
 .log li.lin{padding:4px 0;border-bottom:1px solid var(--line)}
@@ -280,7 +285,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-20';
+var VERSION = 'casapuntos-21';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -317,9 +322,9 @@ var PT = {
 "Esta cuenta no es la del dueño. Pasale el código a Mauro.":"Esta conta não é a do dono. Passe o código para o Mauro.",
 "Cargando las actividades…":"Carregando as atividades…",
 "Agregá un chico desde Configuración.":"Adicione uma criança em Configurações.",
-"🎉 ¡Todos llegaron! Hoy pueden canjear <b>{0}</b>":"🎉 Todos chegaram! Hoje vocês podem trocar por <b>{0}</b>",
+"🎉 ¡Todos llegaron! Hoy pueden canjear <b>{0}</b>":"🎉 Todos chegaram! Hoje vocês podem resgatar <b>{0}</b>",
 " (o seguir juntando: con {0} es {1})":" (ou continuar juntando: com {0} é {1})",
-"🎉 ¡Todos llegaron a {0}! Hoy no se juega: mañana canjean {1}":"🎉 Todos chegaram a {0}! Hoje não se joga: amanhã vocês trocam por {1}",
+"🎉 ¡Todos llegaron a {0}! Hoy no se juega: mañana canjean {1}":"🎉 Todos chegaram a {0}! Hoje não tem jogo: amanhã vocês resgatam {1}",
 ". Si llegan a {0}, {1}":". Se chegarem a {0}, {1}",
 "🤝 ¡Llegaste! Tu misión ahora: ayudar a <b>{0}</b> a juntar los puntos que faltan ({1}) para jugar juntos.":"🤝 Você chegou! Sua missão agora: ajudar <b>{0}</b> a juntar os pontos que faltam ({1}) para jogarem juntos.",
 "🤝 <b>{0}</b> ya llegó y te va a ayudar. A vos te faltan <b>{1}</b>.":"🤝 <b>{0}</b> já chegou e vai te ajudar. Para você faltam <b>{1}</b>.",
@@ -327,14 +332,14 @@ var PT = {
 "; con {0}, {1}":"; com {0}, {1}",
 "30 minutos de videojuegos":"30 minutos de videogame",
 "1 hora de videojuegos":"1 hora de videogame",
-"Sacudir y tender la cama":"Sacudir e arrumar a cama",
-"Lavarse muy bien los dientes después de comer":"Escovar muito bem os dentes depois de comer",
-"Lavar lo que usamos en la cocina":"Lavar o que usamos na cozinha",
+"Sacudir y tender la cama":"Arrumar a cama",
+"Lavarse muy bien los dientes después de comer":"Escovar bem os dentes depois de comer",
+"Lavar lo que usamos en la cocina":"Lavar a louça",
 "Lavar todo lo sucio y dejar la cocina impecable":"Lavar tudo o que está sujo e deixar a cozinha impecável",
 "Cocinar para todos":"Cozinhar para todos",
 "Comer toda la comida":"Comer toda a comida",
-"Tarea de la casa":"Tarefa da casa",
-"Comer algo nuevo":"Comer algo novo",
+"Tarea de la casa":"Tarefa doméstica",
+"Comer algo nuevo":"Experimentar uma comida nova",
 "Pasar todo el día sin quejarse, pelear ni decir «No puedo» antes de intentar":"Passar o dia todo sem reclamar, brigar nem dizer «Não consigo» antes de tentar",
 "Dejar ropa tirada o mojada sin colgar":"Deixar roupa jogada ou molhada sem pendurar",
 "Pelear contra la papaya y gritos":"Brigar e gritar",
@@ -352,14 +357,14 @@ var PT = {
 "Jugar juntos":"Jogar juntos",
 "🎮 hoy se juega":"🎮 hoje tem jogo",
 "📦 hoy se junta para mañana":"📦 hoje junta para amanhã",
-"🎮 Canjear {0} ({1} cada uno)":"🎮 Trocar por {0} ({1} cada um)",
+"🎮 Canjear {0} ({1} cada uno)":"🎮 Resgatar {0} ({1} para cada um)",
 "Marcada {0} veces hoy":"Marcada {0} vezes hoje",
 "Marcada {0} vez hoy":"Marcada {0} vez hoje",
 "Hecho hoy":"Feito hoje",
 " punto":" ponto",
 " puntos":" pontos",
 " · cada vez":" · cada vez",
-"Todavía no hay movimientos.":"Ainda não há movimentos.",
+"Todavía no hay movimientos.":"Ainda não há registros.",
 "Deshacer {0}":"Desfazer {0}",
 "Deshacer (con el código)":"Desfazer (com o código)",
 "Auditoría de {0}":"Auditoria de {0}",
@@ -380,16 +385,16 @@ var PT = {
 "La actividad de la escuela de {0} para hoy":"A atividade da escola de {0} para hoje",
 "Tareas de hoy":"Tarefas de hoje",
 "Tocá la que hiciste":"Toque na que você fez",
-"Últimos movimientos de {0}":"Últimos movimentos de {0}",
-"Permisos del teléfono":"Permissões do telefone",
-"Instalar en el teléfono":"Instalar no telefone",
+"Últimos movimientos de {0}":"Últimos registros de {0}",
+"Permisos del teléfono":"Permissões do celular",
+"Instalar en el teléfono":"Instalar no celular",
 "Sin sesión":"Sem sessão",
 "Salir":"Sair",
 "no se pudo guardar":"não foi possível salvar",
 "sin permiso (¿se publicaron las reglas?)":"sem permissão (as regras foram publicadas?)",
 "sin conexión":"sem conexão",
 "📘 Falta actualizar la app":"📘 Falta atualizar o app",
-"Esta app del teléfono es la de antes y todavía no sabe abrir la ficha de la escuela.":"Este app do telefone é o antigo e ainda não sabe abrir a ficha da escola.",
+"Esta app del teléfono es la de antes y todavía no sabe abrir la ficha de la escuela.":"Este app do celular é o antigo e ainda não sabe abrir a ficha da escola.",
 "Un adulto la actualiza una vez: abrí esta dirección en Chrome, bajá la app e instalala encima (no se pierde nada).":"Um adulto atualiza uma vez: abra este endereço no Chrome, baixe o app e instale por cima (nada se perde).",
 "Copiar la dirección":"Copiar o endereço",
 "Listo":"Pronto",
@@ -407,8 +412,8 @@ var PT = {
 "¿Lo hiciste solo o con alguien?":"Você fez sozinho ou com alguém?",
 "Solo {0} ({1})":"Só {0} ({1})",
 "Con {0} ({1} cada uno)":"Com {0} ({1} cada um)",
-"Canjear: {0}":"Trocar: {0}",
-"Papá o mamá: ingresá el código para entregar {0} a {1}. A cada uno se le descuentan {2} puntos; lo que les sobre se queda.":"Papai ou mamãe: digite o código para entregar {0} a {1}. De cada um são descontados {2} pontos; o que sobrar fica.",
+"Canjear: {0}":"Resgatar: {0}",
+"Papá o mamá: ingresá el código para entregar {0} a {1}. A cada uno se le descuentan {2} puntos; lo que les sobre se queda.":"Papai ou mamãe: digite o código para entregar {0} a {1}. De cada um serão descontados {2} pontos; o que sobrar fica guardado.",
 "¡Premio entregado!":"Prêmio entregue!",
 "{0} ganaron {1} para jugar juntos. ¡A disfrutarlo!":"{0} ganharam {1} para jogar juntos. Aproveitem!",
 "¿Deshacer este movimiento?":"Desfazer este movimento?",
@@ -551,7 +556,7 @@ var PT = {
 "editar":"editar",
 "¿Qué actividad?":"Qual atividade?",
 "Otra (escribir el nombre)":"Outra (escrever o nome)",
-"🎮 Premio canjeado":"🎮 Prêmio trocado",
+"🎮 Premio canjeado":"🎮 Prêmio resgatado",
 "Agregar una línea":"Adicionar uma linha",
 "Editar la línea":"Editar a linha",
 "Se anota con la fecha y hora que elijas; la línea queda entre las que ya estaban.":"Fica anotada com a data e a hora que você escolher; a linha entra entre as que já existiam.",
@@ -563,24 +568,49 @@ var PT = {
 "Desde un momento puntual (p. ej. un canje que quedó mal anotado)":"Desde um momento específico (p. ex. uma troca anotada errado)",
 "Todo lo de hasta ese momento vuelve a cero":"Tudo até esse momento volta a zero",
 "Quitar ✕":"Tirar ✕",
-"Quitar tarea":"Remover tarefa"
+"Quitar tarea":"Remover tarefa",
+"Bañarse y dejar baño limpio":"Tomar banho e deixar o banheiro limpo",
+"Ayudar a Kala en una tarea":"Ajudar a Kala em uma tarefa",
+"Ayudar a Yacko en una tarea":"Ajudar o Yacko em uma tarefa",
+"Pasar todo el día sin quejarse,  ni decir «No puedo» antes de intentar":"Passar o dia todo sem reclamar nem dizer «Não consigo» antes de tentar"
 };
 var PRAISE_PT = ["Genial!", "Muito bem!", "Que craque!", "Você é um campeão!", "É isso aí!", "Imparável!", "Muito bom!", "Super!", "Golaço!", "Uau!", "Que ajuda!", "Grande equipe!"];
-var LANG = lsGet('cp.lang') || (/^pt/i.test(navigator.language || '') ? 'pt' : 'es');
+var LANG = lsGet('cp.lang');
+if (LANG !== 'es' && LANG !== 'pt' && LANG !== 'bi') LANG = /^pt/i.test(navigator.language || '') ? 'pt' : 'es';
 var LOC = 'es-AR';
-function aplicarIdioma() { LOC = LANG === 'pt' ? 'pt-BR' : 'es-AR'; document.documentElement.lang = LANG === 'pt' ? 'pt-BR' : 'es'; document.title = LANG === 'pt' ? 'Casa de Pontos' : 'Casa de Puntos' }
+function aplicarIdioma() { LOC = LANG === 'pt' ? 'pt-BR' : 'es-AR'; document.documentElement.lang = LANG === 'pt' ? 'pt-BR' : 'es'; document.title = LANG === 'pt' ? 'Casa de Pontos' : LANG === 'bi' ? 'Casa de Puntos · Pontos' : 'Casa de Puntos' }
 aplicarIdioma();
-function T(s) { var a = arguments, r = (LANG === 'pt' && PT[s]) || s; return r.replace(/\{(\d)\}/g, function (_, i) { return a[+i + 1] }) }
-function TD(s) { return (LANG === 'pt' && PT[s]) || s }
-var MESES_PT = { ene: 'jan', feb: 'fev', may: 'mai', sep: 'set', oct: 'out', dic: 'dez' };
-function nombreMov(n) {
-  n = String(n || ''); if (LANG !== 'pt') return n;
-  var j = /^(.*) \(juntos\)$/.exec(n); if (j) return nombreMov(j[1]) + ' (juntos)';
-  var p = /^(Premio|Se deshizo|Corrección): (.*)$/.exec(n); if (p) return T(p[1] + ': {0}', nombreMov(p[2]));
-  var z = /^Empezamos de cero \((.*)\)$/.exec(n);
-  if (z) return TD('Empezamos de cero') + ' (' + z[1].replace(/^desde el (.*) a las (.*)$/, 'desde $1 às $2').replace(/\b(ene|feb|may|sep|oct|dic)\b/g, function (m) { return MESES_PT[m] }) + ')';
-  return TD(n);
+/* Modo «bi» (Mauro, 7-dic: «que puedan ver las palabras escritas en español y en portugués de Brasil, para que se acostumbren y lean las dos
+   cosas»): cada texto sale en castellano y, debajo, en portugués más chico. Un texto doble viaja como   es  pt   hasta
+   que llega a la pantalla: H() lo vuelve <span class="pt"> en HTML y X() lo vuelve «es / pt» donde no cabe HTML (atributos, opciones,
+   textContent). Adentro de un T() los datos se «aplanan» a cada idioma, así que no hay marcas anidadas. */
+var MRE = /([^]*)([^]*)/g;
+function par(e, pt) { return e === pt ? e : '' + e + '' + pt + '' }
+function pura(x, w) { return String(x).replace(MRE, function (_, a, b) { return w === 'es' ? a : b }) }
+function H(h) { return h.indexOf('') < 0 ? h : h.replace(MRE, function (_, a, b) { return a + '<span class="pt">' + b + '</span>' }) }
+function X(h) { return String(h).indexOf('') < 0 ? String(h) : String(h).replace(MRE, function (_, a, b) { return a + ' / ' + b }) }
+function llenar(r, a) { return r.replace(/\{(\d)\}/g, function (_, i) { return a[+i] }) }
+function T(s) {
+  var a = [].slice.call(arguments, 1);
+  if (LANG === 'es') return llenar(s, a);
+  var pt = PT[s] || s;
+  if (LANG === 'pt') return llenar(pt, a);
+  var e = llenar(s, a.map(function (x) { return pura(x, 'es') })), q = llenar(pt, a.map(function (x) { return pura(x, 'pt') }));
+  return /^[ .;·(]/.test(s) ? e : par(e, q);      // los pedazos sueltos (' y ', '; con…') van sólo en castellano
 }
+function TP() { return X(T.apply(null, arguments)) }
+function TD(s) { return LANG === 'es' ? s : LANG === 'pt' ? (PT[s] || s) : par(s, PT[s] || s) }
+function B(e, p) { return LANG === 'es' ? e : LANG === 'pt' ? p : par(e, p) }
+var MESES_PT = { ene: 'jan', feb: 'fev', may: 'mai', sep: 'set', oct: 'out', dic: 'dez' };
+function tpt(s) { return llenar(PT[s] || s, [].slice.call(arguments, 1)) }
+function nombrePt(n) {
+  var j = /^(.*) \(juntos\)$/.exec(n); if (j) return nombrePt(j[1]) + ' (juntos)';
+  var p = /^(Premio|Se deshizo|Corrección): (.*)$/.exec(n); if (p) return tpt(p[1] + ': {0}', nombrePt(p[2]));
+  var z = /^Empezamos de cero \((.*)\)$/.exec(n);
+  if (z) return PT['Empezamos de cero'] + ' (' + z[1].replace(/^desde el (.*) a las (.*)$/, 'desde $1 às $2').replace(/\b(ene|feb|may|sep|oct|dic)\b/g, function (m) { return MESES_PT[m] }) + ')';
+  return PT[n] || n;
+}
+function nombreMov(n) { n = String(n || ''); if (LANG === 'es') return n; var q = nombrePt(n); return LANG === 'pt' ? q : par(n, q) }
 
 /* ---------- las actividades de la casa (se cargan solas la primera vez que entra un adulto) ---------- */
 var DEFAULTS = {
@@ -645,7 +675,9 @@ function mensajeEquipo(k) {
   }
   if (saldo(k.id) >= g) return T('🤝 ¡Llegaste! Tu misión ahora: ayudar a <b>{0}</b> a juntar los puntos que faltan ({1}) para jugar juntos.', esc(nombres(faltan)), fmt(Math.max.apply(null, faltan.map(function (x) { return g - saldo(x.id) }))));
   if (listos.length) return T('🤝 <b>{0}</b> ya llegó y te va a ayudar. A vos te faltan <b>{1}</b>.', esc(nombres(listos)), fmt(g - saldo(k.id)));
-  return T('Cuando <b>todos</b> lleguen a {0} puntos juegan juntos {1}', fmt(g), esc(TD(p0.texto))) + premios().slice(1).map(function (x) { return T('; con {0}, {1}', fmt(x.pts), esc(TD(x.texto))) }).join('') + '.';
+  var ini = T('Cuando <b>todos</b> lleguen a {0} puntos juegan juntos {1}', fmt(g), esc(TD(p0.texto)));
+  var resto = function (w) { return premios().slice(1).map(function (x) { return (w === 'es' ? '; con ' : '; com ') + fmt(x.pts) + ', ' + esc(pura(TD(x.texto), w)) }).join('') + '.' };
+  return LANG === 'es' ? ini + resto('es') : LANG === 'pt' ? ini + resto('pt') : par(pura(ini, 'es') + resto('es'), pura(ini, 'pt') + resto('pt'));
 }
 function etiquetaDia(d) {
   if (d === today()) return T('Hoy');
@@ -653,7 +685,8 @@ function etiquetaDia(d) {
   if (d === man.getFullYear() + '-' + String(man.getMonth() + 1).padStart(2, '0') + '-' + String(man.getDate()).padStart(2, '0')) return T('Mañana');
   var ayer = new Date(); ayer.setDate(ayer.getDate() - 1);
   if (d === ayer.getFullYear() + '-' + String(ayer.getMonth() + 1).padStart(2, '0') + '-' + String(ayer.getDate()).padStart(2, '0')) return T('Ayer');
-  return new Date(d + 'T12:00:00').toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' });
+  var f = new Date(d + 'T12:00:00'), o = { weekday: 'short', day: 'numeric', month: 'short' };
+  return LANG === 'bi' ? par(f.toLocaleDateString('es-AR', o), f.toLocaleDateString('pt-BR', o)) : f.toLocaleDateString(LOC, o);
 }
 function diasRecientes() {
   var out = [], d = new Date();
@@ -711,7 +744,7 @@ function tick() {
   if (parts.length) requestAnimationFrame(tick); else { running = false; cx.clearRect(0, 0, innerWidth, innerHeight) }
 }
 function floatText(x, y, text, clase) {
-  var d = document.createElement('div'); d.className = 'float' + (clase ? ' ' + clase : ''); d.textContent = text; d.style.left = x + 'px'; d.style.top = y + 'px';
+  var d = document.createElement('div'); d.className = 'float' + (clase ? ' ' + clase : ''); d.textContent = X(text); d.style.left = x + 'px'; d.style.top = y + 'px';
   document.body.appendChild(d); setTimeout(function () { d.remove() }, 1000);
 }
 function bigShower() { for (var i = 0; i < 6; i++)(function (i) { setTimeout(function () { burst(innerWidth * (.15 + Math.random() * .7), innerHeight * .25, 60, 9) }, i * 220) })(i) }
@@ -734,7 +767,7 @@ var EFFECTS = {
 var lastFx = '';
 function celebrate(t) {
   var c = document.createElement('div'); c.className = 'cheer';
-  c.innerHTML = '<span class="ci">' + esc(t.icon) + '</span><span class="ct">' + esc(pick(LANG === 'pt' ? PRAISE_PT : PRAISE)) + '</span>';
+  c.innerHTML = '<span class="ci">' + esc(t.icon) + '</span><span class="ct">' + H(esc((function () { var i = Math.floor(Math.random() * PRAISE.length); return LANG === 'pt' ? PRAISE_PT[i] : LANG === 'bi' ? par(PRAISE[i], PRAISE_PT[i]) : PRAISE[i] })())) + '</span>';
   document.body.appendChild(c); setTimeout(function () { c.remove() }, 1700);
   if (reduce) return;
   var names = Object.keys(EFFECTS).filter(function (n) { return n !== lastFx });
@@ -742,7 +775,7 @@ function celebrate(t) {
 }
 function lament(t, x, y) {
   var c = document.createElement('div'); c.className = 'cheer sad';
-  c.innerHTML = '<span class="ci">' + esc(t.icon) + '</span><span class="ct">' + esc(T('Gracias por contarlo')) + '</span>';
+  c.innerHTML = '<span class="ci">' + esc(t.icon) + '</span><span class="ct">' + H(esc(T('Gracias por contarlo'))) + '</span>';
   document.body.appendChild(c); setTimeout(function () { c.remove() }, 1700);
   burst(x, y, 18, 4, ['#8d93b8', '#b9bdd6', '#6f7599']); floatText(x, y, sgn(t.pts), 'neg'); beep([330, 262], 'sawtooth');
 }
@@ -759,7 +792,7 @@ function kidActual() {
   return kidById(selKid) || ks[0];
 }
 
-function pantallaSimple(html) { $('#app').innerHTML = '<div class="wrap"><div class="board center">' + html + '</div></div>' }
+function pantallaSimple(html) { $('#app').innerHTML = H('<div class="wrap"><div class="board center">' + html + '</div></div>') }
 
 function render() {
   if (!user) {
@@ -807,7 +840,8 @@ function render() {
        en alerta. Una actividad «cada vez» lleva siempre el contador de cuántas veces se marcó hoy, y desde la tercera se pinta de aviso. */
     var multi = unaVez && n > 1, contar = (!unaVez && n > 0) || multi;
     var cls = 'task' + (t.especial ? ' especial' : '') + (pen ? ' pen' : '') + (unaVez && hecha ? ' done' : '') + (multi ? ' multi' : '') + (anim.flash === t.id ? ' flash' : '');
-    var sub = multi ? T('Marcada {0} veces hoy', n) : (unaVez && hecha) ? T('Hecho hoy') : sgn(t.pts) + (Math.abs(t.pts) === 1 ? T(' punto') : T(' puntos')) + (!unaVez ? T(' · cada vez') : '');
+    var un = Math.abs(t.pts) === 1, sub = multi ? T('Marcada {0} veces hoy', n) : (unaVez && hecha) ? T('Hecho hoy') :
+      B(sgn(t.pts) + (un ? ' punto' : ' puntos') + (!unaVez ? ' · cada vez' : ''), sgn(t.pts) + (un ? ' ponto' : ' pontos') + (!unaVez ? ' · cada vez' : ''));
     var cnt = contar ? '<span class="cnt' + (pen ? ' neg' : '') + (n >= 3 || multi ? ' mucho' : '') + '" role="img" aria-label="' + T(n === 1 ? 'Marcada {0} vez hoy' : 'Marcada {0} veces hoy', n) + '">×' + n + '</span>' : '';
     return '<button class="' + cls + '" data-act="task" data-id="' + esc(t.id) + '"><span class="ico">' + esc(t.icon) + '</span><span class="nm">' + esc(TD(t.name)) + '</span><span class="tp">' + sub + '</span>' +
       cnt + '</button>';
@@ -815,10 +849,10 @@ function render() {
 
   var log = activos().filter(function (m) { return m.kid === k.id && N.cuenta(m) }).sort(function (a, b) { return b.ms - a.ms }).slice(0, 8).map(function (m) {
     var texto = m.tipo === 'premio' ? '🎮 ' + esc(nombreMov(m.nombre || 'Premio')) : m.tipo === 'ajuste' ? '↺ ' + esc(nombreMov(m.nombre || 'Empezamos de cero')) : esc(nombreMov(m.nombre || m.task || ''));
-    var hora = new Date(m.ms).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
+    var hora = new Date(m.ms).toLocaleTimeString(LOC === 'pt-BR' ? 'pt-BR' : 'es-AR', { hour: '2-digit', minute: '2-digit' });
     return '<li class="mov"><span class="mov-h">' + esc(etiquetaDia(m.dia || today())) + ' · ' + esc(hora) + '</span>' +
       '<span class="mov-n' + (m.tipo === 'premio' ? ' prize' : '') + '">' + texto + ' <b class="' + (m.pts < 0 ? 'neg' : 'pos') + '">' + sgn(m.pts) + '</b></span>' +
-      '<button class="mov-x" data-act="undo" data-id="' + m.id + '" aria-label="' + esc(T('Deshacer {0}', nombreMov(m.nombre || ''))) + '" title="' + esc(T('Deshacer (con el código)')) + '">✕</button></li>';
+      '<button class="mov-x" data-act="undo" data-id="' + m.id + '" aria-label="' + esc(TP('Deshacer {0}', nombreMov(m.nombre || ''))) + '" title="' + esc(TP('Deshacer (con el código)')) + '">✕</button></li>';
   }).join('') || '<li class="empty">' + T('Todavía no hay movimientos.') + '</li>';
 
   var auditoria = '';
@@ -837,12 +871,12 @@ function render() {
       return '<li><span>' + esc((cf && cf.icon) || '•') + ' ' + esc(nombreMov(g2.nombre || t)) + ' <b>×' + g2.n + '</b></span><span>' + sgn(g2.total) + ' <button class="mini" data-act="corregir" data-task="' + esc(t) + '">' + T('corregir') + '</button></span></li>';
     }).join('') || '<li class="empty">' + T('Sin marcas ese día.') + '</li>';
     auditoria = '<section class="log audit"><h2>' + T('Auditoría de {0}', esc(k.name)) + '</h2>' +
-      '<label class="field">' + T('Día') + '<select id="auditDia">' + dias.map(function (d) { return '<option value="' + d + '"' + (d === auditDia ? ' selected' : '') + '>' + esc(etiquetaDia(d)) + '</option>' }).join('') + '</select></label>' +
+      '<label class="field">' + T('Día') + '<select id="auditDia">' + dias.map(function (d) { return '<option value="' + d + '"' + (d === auditDia ? ' selected' : '') + '>' + esc(X(etiquetaDia(d))) + '</option>' }).join('') + '</select></label>' +
       '<ul>' + filas + '</ul><div class="aud-total">' + T('Total del día: <b>{0}</b> puntos', sgn(totalDia)) + '</div>' +
       '<div class="sublin">' + T('Registro línea por línea') + '</div><ul>' + lineasHtml(k, auditDia) + '</ul>' +
       '<div class="btns"><button class="btn" data-act="reinicio">' + T('↺ Empezar de cero') + '</button><button class="btn" data-act="cerrar-audit">' + T('🔓 Cerrar auditoría') + '</button></div></section>';
   }
-  $('#app').innerHTML = '<div class="wrap">' +
+  $('#app').innerHTML = H('<div class="wrap">' +
     cabecera() +
     kidsH + equipo +
     '<section class="board">' +
@@ -859,13 +893,13 @@ function render() {
     '<div class="tasks-head"><h2>' + T('Tareas de hoy') + '</h2><span>' + T('Tocá la que hiciste') + '</span></div>' +
     '<div class="tasks">' + tareasH + '</div>' +
     '<section class="log"><h2>' + T('Últimos movimientos de {0}', esc(k.name)) + '</h2><ul>' + log + '</ul></section>' + auditoria +
-    pie() + '</div>';
+    pie() + '</div>');
   anim = { pip: -1, bump: false, flash: null };
 }
 function pie() {
   var perm = window.CasaNativa ? '<button data-act="permisos">' + T('Permisos del teléfono') + '</button>' : '';
   var inst = window.CasaNativa ? '' : installEvt ? '<button data-act="instalar">' + T('Instalar en el teléfono') + '</button>' : (esIOS() && !standalone() ? '<button data-act="instalar-ios">' + T('Instalar en el teléfono') + '</button>' : '');
-  var idioma = '<button data-act="lang" lang="' + (LANG === 'pt' ? 'es' : 'pt-BR') + '">🌐 ' + (LANG === 'pt' ? 'Español' : 'Português') + '</button>';
+  var idioma = '<span class="idioma" role="group" aria-label="Idioma">🌐 ' + [['es', 'ES'], ['bi', 'ES+PT'], ['pt', 'PT']].map(function (x) { return '<button data-act="lang" data-l="' + x[0] + '" aria-pressed="' + (LANG === x[0]) + '">' + x[1] + '</button>' }).join('') + '</span>';
   return '<div class="foot"><span>' + (user ? esc((ficha && ficha.nombre) || user.email) : T('Sin sesión')) + (errorDatos ? ' · ' + esc(T(errorDatos)) : '') + '</span>' +
     idioma + inst + perm + (user ? '<button data-act="logout">' + T('Salir') + '</button>' : '') + '<span class="ver">' + VERSION + '</span></div>';
 }
@@ -876,7 +910,7 @@ function standalone() { return window.matchMedia('(display-mode: standalone)').m
 function openModal(html) {
   closeModal();
   var bg = document.createElement('div'); bg.className = 'modal-bg';
-  bg.innerHTML = '<div class="modal" role="dialog" aria-modal="true">' + html + '</div>';
+  bg.innerHTML = H('<div class="modal" role="dialog" aria-modal="true">' + html + '</div>');
   bg.addEventListener('mousedown', function (e) { if (e.target === bg) closeModal() });
   $('#modalRoot').appendChild(bg);
   return bg.firstChild;
@@ -911,11 +945,11 @@ function verificarPin(t) {
 }
 function askPin(title, text, onOk) {
   var m = openModal('<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p>' +
-    '<input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="' + esc(T('Código de papá o mamá')) + '">' +
+    '<input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="' + esc(TP('Código de papá o mamá')) + '">' +
     '<div class="err" id="pinErr"></div>' +
     '<div class="btns"><button class="btn" id="pinNo">' + T('Cancelar') + '</button><button class="btn primary" id="pinYes">' + T('Confirmar') + '</button></div>');
   var inp = $('#pinIn', m); inp.focus();
-  function mal(msg) { $('#pinErr', m).textContent = msg; inp.value = ''; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.focus() }
+  function mal(msg) { $('#pinErr', m).textContent = X(msg); inp.value = ''; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.focus() }
   function go() {
     if (Date.now() < bloqueoHasta) return mal(T('Demasiados intentos. Esperá un momento.'));
     verificarPin(inp.value).then(function (r) {
@@ -1069,8 +1103,8 @@ function actividadesHtml() {
 }
 function formActividad(a, adulto) {
   a = a || {};
-  var para = '<option value="todos">' + T('Los dos') + '</option>' + kids().map(function (k) { return '<option value="' + esc(k.id) + '"' + (a.para === k.id ? ' selected' : '') + '>' + esc(k.name) + '</option>' }).join('');
-  return '<label class="field">' + T('¿Qué?') + '<input type="text" id="acT" maxlength="80" value="' + esc(a.titulo || '') + '" placeholder="' + esc(T('Ej: Ir a la plaza')) + '"></label>' +
+  var para = '<option value="todos">' + TP('Los dos') + '</option>' + kids().map(function (k) { return '<option value="' + esc(k.id) + '"' + (a.para === k.id ? ' selected' : '') + '>' + esc(k.name) + '</option>' }).join('');
+  return '<label class="field">' + T('¿Qué?') + '<input type="text" id="acT" maxlength="80" value="' + esc(a.titulo || '') + '" placeholder="' + esc(TP('Ej: Ir a la plaza')) + '"></label>' +
     '<label class="field">' + T('Día') + '<input type="date" id="acD" value="' + esc(a.dia || today()) + '" min="' + today() + '"></label>' +
     '<label class="field">' + T('Hora (si tiene)') + '<input type="time" id="acH" value="' + esc(a.hora || '') + '"></label>' +
     '<label class="field">' + T('¿Para quién?') + '<select id="acP">' + para + '</select></label>' +
@@ -1079,8 +1113,8 @@ function formActividad(a, adulto) {
 }
 function leerForm(m, adulto) {
   var t = $('#acT', m).value.trim(), d = $('#acD', m).value;
-  if (!t) { $('#acErr', m).textContent = T('Escribí qué actividad es.'); return null }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { $('#acErr', m).textContent = T('Elegí el día.'); return null }
+  if (!t) { $('#acErr', m).textContent = TP('Escribí qué actividad es.'); return null }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { $('#acErr', m).textContent = TP('Elegí el día.'); return null }
   var x = { titulo: t, dia: d, hora: $('#acH', m).value || '', para: $('#acP', m).value };
   if (adulto) { var n = parseFloat(String($('#acPts', m).value).replace(',', '.')); x.pts = isNaN(n) ? 0 : Math.max(-5, Math.min(10, Math.round(n * 10) / 10)) }
   return x;
@@ -1092,7 +1126,7 @@ function proponerActividad() {
   $('#acSi', m).onclick = function () {
     var x = leerForm(m, false); if (!x) return;
     addDoc(collection(db, 'actividades'), Object.assign(x, { estado: 'propuesta', pts: 0, origen: 'chicos', por: user.uid, porNombre: (ficha && ficha.nombre) || '', at: serverTimestamp() }))
-      .then(function () { closeModal(); if (!reduce) burst(innerWidth / 2, innerHeight / 3, 30, 6) }).catch(function (e) { $('#acErr', m).textContent = T('No se pudo guardar ({0}).', e.code || e.message) });
+      .then(function () { closeModal(); if (!reduce) burst(innerWidth / 2, innerHeight / 3, 30, 6) }).catch(function (e) { $('#acErr', m).textContent = TP('No se pudo guardar ({0}).', e.code || e.message) });
   };
 }
 function revisarActividad(id) {
@@ -1104,7 +1138,7 @@ function revisarActividad(id) {
     var guardar = function (estado) {
       var x = leerForm(m, true); if (!x) return;
       setDoc(doc(db, 'actividades', id), Object.assign(x, { estado: estado, revisadoPor: (ficha && ficha.nombre) || '', actualizadoEn: serverTimestamp() }), { merge: true })
-        .then(closeModal).catch(function (e) { $('#acErr', m).textContent = T('No se pudo guardar ({0}).', e.code || e.message) });
+        .then(closeModal).catch(function (e) { $('#acErr', m).textContent = TP('No se pudo guardar ({0}).', e.code || e.message) });
     };
     $('#acSi', m).onclick = function () { guardar('aprobada') };
     $('#acRech', m).onclick = function () { guardar('rechazada') };
@@ -1118,9 +1152,9 @@ function especialesDe(kid) {
 }
 function renderCal() {
   var pend = actividades.filter(function (a) { return a.estado === 'propuesta' }).length;
-  $('#app').innerHTML = '<div class="wrap">' + cabecera() +
+  $('#app').innerHTML = H('<div class="wrap">' + cabecera() +
     '<div class="subtabs"><button data-act="subcal" data-v="tele" aria-pressed="' + (subCal === 'tele') + '">' + T('📺 Tele y 🎮') + '</button><button data-act="subcal" data-v="act" aria-pressed="' + (subCal === 'act') + '">' + T('🗓 Actividades') + (pend ? ' <span class="pend">' + pend + '</span>' : '') + '</button></div>' +
-    (subCal === 'tele' ? teleHtml() : actividadesHtml()) + pie() + '</div>';
+    (subCal === 'tele' ? teleHtml() : actividadesHtml()) + pie() + '</div>');
 }
 function cabecera() {
   return '<header><h1>' + T('Casa de Puntos') + '</h1><button class="gear" data-act="settings">' + T('⚙ Editar') + '</button></header>' +
@@ -1136,7 +1170,7 @@ function aLocal(ms) { var d = new Date(ms); return ymd(ms) + 'T' + p2(d.getHours
 function lineasDelDia(kidId, dia) { return activos().filter(function (m) { return m.kid === kidId && N.cuenta(m) && m.dia === dia }).sort(function (a, b) { return a.ms - b.ms }) }
 function lineasHtml(k, dia) {
   var L = lineasDelDia(k.id, dia), ini = new Date(dia + 'T00:00:00').getTime(), fin = ini + 864e5 - 60000;
-  function ins(t) { return '<li class="ins"><button class="mini" data-act="linea-nueva" data-t="' + t + '" aria-label="' + esc(T('Agregar una línea acá')) + '" title="' + esc(T('Agregar una línea acá')) + '">＋</button></li>' }
+  function ins(t) { return '<li class="ins"><button class="mini" data-act="linea-nueva" data-t="' + t + '" aria-label="' + esc(TP('Agregar una línea acá')) + '" title="' + esc(TP('Agregar una línea acá')) + '">＋</button></li>' }
   if (!L.length) return '<li class="empty">' + T('Sin líneas ese día.') + '</li>' + ins(ini + 12 * 36e5);
   var h = ins(Math.max(ini, L[0].ms - 60000));
   L.forEach(function (m, i) {
@@ -1144,7 +1178,7 @@ function lineasHtml(k, dia) {
     var ico = (cf && cf.icon) || (m.tipo === 'premio' ? '🎮' : m.tipo === 'ajuste' ? '↺' : '•');
     h += '<li class="lin"><span><span class="hh">' + esc(new Date(m.ms).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' })) + '</span>' + esc(ico) + ' ' + esc(nombreMov(m.nombre || m.task || '')) + ' <b class="' + (m.pts < 0 ? 'neg' : 'pos') + '">' + sgn(m.pts) + '</b></span><span>' +
       (m.tipo === 'ajuste' ? '' : '<button class="mini" data-act="linea-editar" data-id="' + esc(m.id) + '">' + T('editar') + '</button>') +
-      '<button class="mini" data-act="undo" data-id="' + esc(m.id) + '" aria-label="' + esc(T('Deshacer {0}', nombreMov(m.nombre || ''))) + '">✕</button></span></li>';
+      '<button class="mini" data-act="undo" data-id="' + esc(m.id) + '" aria-label="' + esc(TP('Deshacer {0}', nombreMov(m.nombre || ''))) + '">✕</button></span></li>';
     h += ins(sig ? m.ms + Math.max(1, Math.floor((sig.ms - m.ms) / 2)) : Math.min(fin, m.ms + 60000));
   });
   return h;
@@ -1152,8 +1186,8 @@ function lineasHtml(k, dia) {
 function abrirLinea(m, t) {
   var k = kidActual(); if (!k) return;
   var t0 = m ? m.ms : t, nueva = !m;
-  var sel = nueva ? '<label class="field">' + T('¿Qué actividad?') + '<select id="lnTask">' + tasks().filter(function (x) { return !x.para || x.para === k.id }).map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.icon + ' ' + TD(x.name)) + '</option>' }).join('') +
-    '<option value="_otra">' + T('Otra (escribir el nombre)') + '</option><option value="_premio">' + T('🎮 Premio canjeado') + '</option><option value="_cero">' + T('↺ Empezar de cero (los puntos hasta esa hora vuelven a cero)') + '</option></select></label>' : '';
+  var sel = nueva ? '<label class="field">' + T('¿Qué actividad?') + '<select id="lnTask">' + tasks().filter(function (x) { return !x.para || x.para === k.id }).map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.icon + ' ' + X(TD(x.name))) + '</option>' }).join('') +
+    '<option value="_otra">' + TP('Otra (escribir el nombre)') + '</option><option value="_premio">' + TP('🎮 Premio canjeado') + '</option><option value="_cero">' + TP('↺ Empezar de cero (los puntos hasta esa hora vuelven a cero)') + '</option></select></label>' : '';
   var mo = openModal('<h2>' + (nueva ? T('Agregar una línea') : T('Editar la línea')) + ' · ' + esc(k.name) + '</h2>' +
     '<p class="muted small">' + (nueva ? T('Se anota con la fecha y hora que elijas; la línea queda entre las que ya estaban.') : T('No se borra nada: la línea vieja queda anulada y la nueva toma su lugar.')) + '</p>' + sel +
     '<label class="field">' + T('Nombre') + '<input type="text" id="lnN" maxlength="150" value="' + esc(m ? (m.nombre || m.task || '') : '') + '"></label>' +
@@ -1180,7 +1214,7 @@ function abrirLinea(m, t) {
   if (nueva) { $('#lnTask', mo).addEventListener('change', relleno); $('#lnF', mo).addEventListener('input', function () { if (esCero()) cero() }); relleno() }
   $('#lnNo', mo).onclick = closeModal;
   $('#lnSi', mo).onclick = function () {
-    var err = function (x) { $('#lnErr', mo).textContent = x };
+    var err = function (x) { $('#lnErr', mo).textContent = X(x) };
     var nombre = $('#lnN', mo).value.trim(), pts = parseFloat(String($('#lnP', mo).value).replace(',', '.'));
     if (!nombre) return err(T('Escribí un nombre.'));
     if (isNaN(pts) || (esCero() ? pts === 0 : Math.abs(pts) > 50)) return err(esCero() ? T('A esa hora ya estaba en cero: no hay nada que llevar a cero.') : T('Los puntos tienen que ser un número entre −50 y 50.'));
@@ -1207,12 +1241,12 @@ function corregir(taskId) {
     var n = lista.length, q = 1, base = saldo(k.id);
     var m = openModal('<h2>' + T('Corregir: {0}', esc(nombreMov(nombre))) + '</h2>' +
       '<p>' + T(n === 1 ? '{0} tiene <b>{1}</b> marca {2}. ¿Cuántas querés quitar?' : '{0} tiene <b>{1}</b> marcas {2}. ¿Cuántas querés quitar?', esc(k.name), n, dia === today() ? T('hoy') : T('el {0}', esc(etiquetaDia(dia)))) + '</p>' +
-      '<div class="stepper"><button class="btn" id="stMenos" aria-label="' + esc(T('Quitar una menos')) + '">−</button><span id="stN">1</span><button class="btn" id="stMas" aria-label="' + esc(T('Quitar una más')) + '">+</button></div>' +
+      '<div class="stepper"><button class="btn" id="stMenos" aria-label="' + esc(TP('Quitar una menos')) + '">−</button><span id="stN">1</span><button class="btn" id="stMas" aria-label="' + esc(TP('Quitar una más')) + '">+</button></div>' +
       '<p id="stRes" class="muted"></p><div class="btns"><button class="btn" id="stNo">' + T('Cancelar') + '</button><button class="btn primary" id="stSi">' + T('Quitar') + '</button></div>');
     function pinta() {
       var quitan = lista.slice(n - q).reduce(function (a, x) { return a + x.pts }, 0);
       $('#stN', m).textContent = q;
-      $('#stRes', m).textContent = T(n - q === 1 ? 'Queda {0} marca. El saldo de {1} pasa de {2} a {3}.' : 'Quedan {0} marcas. El saldo de {1} pasa de {2} a {3}.', n - q, k.name, fmt(base), fmt(base - quitan));
+      $('#stRes', m).textContent = TP(n - q === 1 ? 'Queda {0} marca. El saldo de {1} pasa de {2} a {3}.' : 'Quedan {0} marcas. El saldo de {1} pasa de {2} a {3}.', n - q, k.name, fmt(base), fmt(base - quitan));
     }
     $('#stMenos', m).onclick = function () { if (q > 1) { q--; pinta() } };
     $('#stMas', m).onclick = function () { if (q < n) { q++; pinta() } };
@@ -1232,7 +1266,7 @@ function empezarDeCero() {
   conCodigo(T('Empezar de cero'), T('Papá o mamá: ingresá el código.'), function () {
     var hoy0 = new Date(today() + 'T00:00:00').getTime();
     var m = openModal('<h2>' + T('↺ Empezar de cero') + '</h2><p>' + T('Los puntos vuelven a cero <b>sin borrar el historial</b>: queda anotado y se puede deshacer.') + '</p>' +
-      '<label class="field">' + T('¿Desde cuándo se cuenta?') + '<select id="rcDesde"><option value="hoy">' + T('Desde hoy a las 0:00 (lo marcado hoy sigue valiendo)') + '</option><option value="ahora">' + T('Desde ahora (todo lo de hasta este momento)') + '</option><option value="otro">' + T('Desde un momento puntual (p. ej. un canje que quedó mal anotado)') + '</option></select></label>' +
+      '<label class="field">' + T('¿Desde cuándo se cuenta?') + '<select id="rcDesde"><option value="hoy">' + TP('Desde hoy a las 0:00 (lo marcado hoy sigue valiendo)') + '</option><option value="ahora">' + TP('Desde ahora (todo lo de hasta este momento)') + '</option><option value="otro">' + TP('Desde un momento puntual (p. ej. un canje que quedó mal anotado)') + '</option></select></label>' +
       '<label class="field" id="rcOtroF" hidden>' + T('Todo lo de hasta ese momento vuelve a cero') + '<input type="datetime-local" id="rcOtro"></label>' +
       '<ul class="rc-lista" id="rcLista"></ul><div class="err" id="rcErr"></div>' +
       '<div class="btns"><button class="btn" id="rcNo">' + T('Cancelar') + '</button><button class="btn primary" id="rcSi">' + T('Empezar de cero') + '</button></div>');
@@ -1241,10 +1275,10 @@ function empezarDeCero() {
     function corte() { return $('#rcDesde', m).value === 'otro' ? (momento() || hoy0) : $('#rcDesde', m).value === 'ahora' ? Math.max(Date.now(), movs.reduce(function (a, x) { return Math.max(a, x.ms || 0) }, 0)) + 1 : hoy0 }
     function pinta() {
       var c = corte();
-      $('#rcLista', m).innerHTML = kids().map(function (k) {
+      $('#rcLista', m).innerHTML = H(kids().map(function (k) {
         var antes = N.saldoHasta(movs, k.id, c), queda = saldo(k.id) - antes;
         return '<li>' + T('{0}: {1} → <b>{2}</b> puntos', '<b>' + esc(k.name) + '</b>', fmt(saldo(k.id)), fmt(queda)) + '</li>';
-      }).join('');
+      }).join(''));
     }
     $('#rcDesde', m).addEventListener('change', function () { $('#rcOtroF', m).hidden = this.value !== 'otro'; pinta() });
     $('#rcOtro', m).addEventListener('input', pinta); pinta();
@@ -1257,11 +1291,11 @@ function empezarDeCero() {
         return nuevoMov({ tipo: 'ajuste', kid: k.id, pts: -antes, corte: c, nombre: 'Empezamos de cero (' + etiqueta + ')' });
       }).filter(Boolean);
       Promise.all(pend).then(function () { closeModal(); aviso_ok(T('Listo: empiezan de cero {0}.', nombreMov('Empezamos de cero (' + etiqueta + ')').replace(/^[^(]*\((.*)\)$/, '$1'))) })
-        .catch(function (e) { $('#rcErr', m).textContent = T('No se pudo ({0}). ¿Se publicaron las reglas v6?', e.code || e.message) });
+        .catch(function (e) { $('#rcErr', m).textContent = TP('No se pudo ({0}). ¿Se publicaron las reglas v6?', e.code || e.message) });
     };
   });
 }
-function aviso_ok(t) { floatText(innerWidth / 2, 120, '↺'); var d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(function () { d.remove() }, 3500) }
+function aviso_ok(t) { floatText(innerWidth / 2, 120, '↺'); var d = document.createElement('div'); d.className = 'toast'; d.textContent = X(t); document.body.appendChild(d); setTimeout(function () { d.remove() }, 3500) }
 
 /* ---------- configuración (adultos) ---------- */
 var draft = null;
@@ -1286,14 +1320,14 @@ function readDraft() {
   if (p) draft.pin = p.value.trim();
 }
 function openSettings() {
-  var kidsH = draft.kids.map(function (k, i) { return '<div class="row kidrow"><input type="text" id="kn' + i + '" value="' + esc(k.name) + '" aria-label="' + esc(T('Nombre')) + '"></div>' }).join('');
-  var paraOpts = function (sel) { return '<option value="">' + T('Los dos') + '</option>' + draft.kids.map(function (k) { return '<option value="' + esc(k.id) + '"' + (sel === k.id ? ' selected' : '') + '>' + T('Sólo {0}', esc(k.name)) + '</option>' }).join('') };
+  var kidsH = draft.kids.map(function (k, i) { return '<div class="row kidrow"><input type="text" id="kn' + i + '" value="' + esc(k.name) + '" aria-label="' + esc(TP('Nombre')) + '"></div>' }).join('');
+  var paraOpts = function (sel) { return '<option value="">' + TP('Los dos') + '</option>' + draft.kids.map(function (k) { return '<option value="' + esc(k.id) + '"' + (sel === k.id ? ' selected' : '') + '>' + TP('Sólo {0}', esc(k.name)) + '</option>' }).join('') };
   var tasksH = draft.tasks.map(function (t, i) {
-    return '<div class="trow"><div class="r1"><input type="text" id="ti' + i + '" value="' + esc(t.icon) + '" aria-label="' + esc(T('Ícono')) + '" class="ic"><input type="text" id="tn' + i + '" value="' + esc(t.name) + '" aria-label="' + esc(T('Tarea')) + '"></div>' +
-      '<div class="r2"><input type="text" inputmode="decimal" id="tp' + i + '" value="' + esc(String(t.pts).replace('.', ',')) + '" aria-label="' + esc(T('Puntos')) + '">' +
-      '<select id="tv' + i + '" aria-label="' + esc(T('Cuántas veces')) + '"><option value="1"' + (t.veces === 1 ? ' selected' : '') + '>' + T('1 vez por día') + '</option><option value="0"' + (t.veces === 1 ? '' : ' selected') + '>' + T('Cada vez') + '</option></select>' +
-      '<select id="tk' + i + '" aria-label="' + esc(T('Para quién')) + '">' + paraOpts(t.para || '') + '</select>' +
-      '<button class="x" data-s="rmtask" data-i="' + i + '" aria-label="' + esc(T('Quitar')) + '">✕</button></div>' +
+    return '<div class="trow"><div class="r1"><input type="text" id="ti' + i + '" value="' + esc(t.icon) + '" aria-label="' + esc(TP('Ícono')) + '" class="ic"><input type="text" id="tn' + i + '" value="' + esc(t.name) + '" aria-label="' + esc(TP('Tarea')) + '"></div>' +
+      '<div class="r2"><input type="text" inputmode="decimal" id="tp' + i + '" value="' + esc(String(t.pts).replace('.', ',')) + '" aria-label="' + esc(TP('Puntos')) + '">' +
+      '<select id="tv' + i + '" aria-label="' + esc(TP('Cuántas veces')) + '"><option value="1"' + (t.veces === 1 ? ' selected' : '') + '>' + TP('1 vez por día') + '</option><option value="0"' + (t.veces === 1 ? '' : ' selected') + '>' + TP('Cada vez') + '</option></select>' +
+      '<select id="tk' + i + '" aria-label="' + esc(TP('Para quién')) + '">' + paraOpts(t.para || '') + '</select>' +
+      '<button class="x" data-s="rmtask" data-i="' + i + '" aria-label="' + esc(TP('Quitar')) + '">✕</button></div>' +
       (t.pts > 0 ? '<label class="chk"><input type="checkbox" id="tpe' + i + '"' + (t.personal ? ' checked' : '') + '> ' + T('Personal (no se hace «juntos», como la higiene)') + '</label>' : '') + '</div>';
   }).join('');
   var cuentasH = '';
@@ -1311,7 +1345,7 @@ function openSettings() {
     '<div class="sub">' + T('Tareas (ícono, nombre, puntos; negativo descuenta)') + '</div>' + tasksH +
     '<button class="btn" data-s="addtask">' + T('+ Agregar tarea') + '</button>' +
     '<div class="sub">' + T('Premios (puntos de cada uno → premio)') + '</div>' +
-    draft.premios.map(function (x, i) { return '<div class="row prow"><input type="number" id="pp' + i + '" value="' + x.pts + '" min="1" max="60" aria-label="' + esc(T('Puntos')) + '"><input type="text" id="pt' + i + '" value="' + esc(x.texto) + '" aria-label="' + esc(T('Premio')) + '"><button class="x" data-s="rmpremio" data-i="' + i + '" aria-label="' + esc(T('Quitar')) + '">✕</button></div>' }).join('') +
+    draft.premios.map(function (x, i) { return '<div class="row prow"><input type="number" id="pp' + i + '" value="' + x.pts + '" min="1" max="60" aria-label="' + esc(TP('Puntos')) + '"><input type="text" id="pt' + i + '" value="' + esc(x.texto) + '" aria-label="' + esc(TP('Premio')) + '"><button class="x" data-s="rmpremio" data-i="' + i + '" aria-label="' + esc(TP('Quitar')) + '">✕</button></div>' }).join('') +
     '<button class="btn" data-s="addpremio">' + T('+ Agregar nivel') + '</button>' +
     '<div class="sub">' + T('Días de videojuegos') + '</div>' +
     '<div class="row prow"><label class="field">' + T('Desde') + '<input type="date" id="jI" value="' + esc(draft.juego.inicio) + '"></label><label class="field">' + T('Cada cuántos días') + '<input type="number" id="jC" value="' + draft.juego.cada + '" min="1" max="7"></label></div>' +
@@ -1323,12 +1357,12 @@ function openSettings() {
     var b = e.target.closest('[data-s]'); if (!b) return;
     var a = b.dataset.s, i = +b.dataset.i;
     if (a === 'toggle' || a === 'addcuenta') {
-      if (a === 'toggle') { var c = cuentas.find(function (x) { return x.id === b.dataset.uid }); if (c) setDoc(doc(db, 'usuarios', c.id), { activo: c.activo === false }, { merge: true }).catch(function (er) { $('#sErr', m).textContent = T('No se pudo cambiar: {0}', er.code || er.message) }) }
+      if (a === 'toggle') { var c = cuentas.find(function (x) { return x.id === b.dataset.uid }); if (c) setDoc(doc(db, 'usuarios', c.id), { activo: c.activo === false }, { merge: true }).catch(function (er) { $('#sErr', m).textContent = TP('No se pudo cambiar: {0}', er.code || er.message) }) }
       else {
         var uidv = $('#aUid', m).value.trim(), nom = $('#aNom', m).value.trim();
-        if (!uidv || !nom) { $('#aErr', m).textContent = T('Completá el UID y el nombre.'); return }
-        setDoc(doc(db, 'usuarios', uidv), { nombre: nom, rol: 'casa', activo: true }).then(function () { $('#aUid', m).value = ''; $('#aNom', m).value = ''; $('#aErr', m).textContent = T('Listo: {0} ya puede entrar.', nom) })
-          .catch(function (er) { $('#aErr', m).textContent = T('No se pudo: {0}', er.code || er.message) });
+        if (!uidv || !nom) { $('#aErr', m).textContent = TP('Completá el UID y el nombre.'); return }
+        setDoc(doc(db, 'usuarios', uidv), { nombre: nom, rol: 'casa', activo: true }).then(function () { $('#aUid', m).value = ''; $('#aNom', m).value = ''; $('#aErr', m).textContent = TP('Listo: {0} ya puede entrar.', nom) })
+          .catch(function (er) { $('#aErr', m).textContent = TP('No se pudo: {0}', er.code || er.message) });
       }
       return;
     }
@@ -1339,13 +1373,13 @@ function openSettings() {
     if (a === 'addpremio') { draft.premios.push({ pts: tope() + 10, texto: T('Premio') }); openSettings(); return }
     if (a === 'rmpremio') { if (draft.premios.length > 1) draft.premios.splice(i, 1); openSettings(); return }
     if (a === 'save') {
-      if (draft.pin && !/^\d{4}$/.test(draft.pin)) { $('#sErr', m).textContent = T('El código debe tener 4 números.'); return }
+      if (draft.pin && !/^\d{4}$/.test(draft.pin)) { $('#sErr', m).textContent = TP('El código debe tener 4 números.'); return }
       draft.kids.forEach(function (k) { k.name = (k.name || '').trim() || 'Sin nombre' });
       draft.tasks.forEach(function (t) { t.name = (t.name || '').trim() || 'Tarea'; t.icon = (t.icon || '').trim() || '⭐' });
       draft.premios.forEach(function (x) { x.texto = (x.texto || '').trim() || 'Premio' }); draft.premios.sort(function (a, b) { return a.pts - b.pts });
       var nuevo = { goal: draft.premios[0].pts, reward: draft.premios[0].texto, premios: draft.premios, juego: draft.juego, kids: draft.kids, tasks: draft.tasks };
       Promise.all([setDoc(doc(db, 'hogar', 'config'), nuevo, { merge: true }), draft.pin ? guardarPin(draft.pin) : Promise.resolve()])
-        .then(function () { draft = null; closeModal() }).catch(function (er) { $('#sErr', m).textContent = T('No se pudo guardar: {0}', er.code || er.message) });
+        .then(function () { draft = null; closeModal() }).catch(function (er) { $('#sErr', m).textContent = TP('No se pudo guardar: {0}', er.code || er.message) });
     }
   });
 }
@@ -1360,7 +1394,7 @@ $('#app').addEventListener('click', function (e) {
   var b = e.target.closest('[data-act]'); if (!b) return;
   var a = b.dataset.act;
   if (a === 'login') return entrar();
-  if (a === 'lang') { LANG = LANG === 'pt' ? 'es' : 'pt'; lsSet('cp.lang', LANG); aplicarIdioma(); sig = ''; return render() }
+  if (a === 'lang') { LANG = b.dataset.l; lsSet('cp.lang', LANG); aplicarIdioma(); sig = ''; return render() }
   if (a === 'logout') { try { if (nativa) nativa.borrarSesion(); } catch (e) { } return signOut(auth); }
   if (a === 'permisos') { try { window.CasaNativa.abrirPermisos() } catch (er) { } return }
   if (a === 'kid') { selKid = b.dataset.id; lsSet('cp.kid', selKid); sig = ''; return render() }
@@ -1382,7 +1416,7 @@ $('#app').addEventListener('click', function (e) {
   if (a === 'copyuid') { var t = $('#uidTxt'); try { navigator.clipboard.writeText(user.uid).catch(function () { }) } catch (er) { } if (t && window.getSelection) { var r = document.createRange(); r.selectNodeContents(t); var s = getSelection(); s.removeAllRanges(); s.addRange(r) } return }
   if (a === 'activar') {
     setDoc(doc(db, 'usuarios', user.uid), { nombre: (user.email || 'Mauro').split('@')[0], rol: 'casa', activo: true, admin: true })
-      .catch(function () { var el = $('#actErr'); if (el) el.textContent = T('Esta cuenta no es la del dueño. Pasale el código a Mauro.') });
+      .catch(function () { var el = $('#actErr'); if (el) el.textContent = TP('Esta cuenta no es la del dueño. Pasale el código a Mauro.') });
     return;
   }
   if (a === 'settings') {
@@ -1403,8 +1437,8 @@ addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); insta
 var AUTH_MSG = { 'auth/invalid-credential': 'Mail o contraseña incorrectos.', 'auth/wrong-password': 'Mail o contraseña incorrectos.', 'auth/user-not-found': 'Ese mail no tiene cuenta en esta app.', 'auth/invalid-email': 'Revisá el mail.', 'auth/too-many-requests': 'Demasiados intentos. Esperá unos minutos.', 'auth/network-request-failed': 'No hay conexión.' };
 function entrar() {
   var mail = ($('#lgMail') || {}).value, pass = ($('#lgPass') || {}).value;
-  if (!mail || !pass) { $('#lgErr').textContent = T('Completá el mail y la contraseña.'); return }
-  signInWithEmailAndPassword(auth, mail.trim(), pass).catch(function (e) { var el = $('#lgErr'); if (el) el.textContent = AUTH_MSG[e.code] ? T(AUTH_MSG[e.code]) : T('No se pudo entrar ({0}).', e.code || 'error') });
+  if (!mail || !pass) { $('#lgErr').textContent = TP('Completá el mail y la contraseña.'); return }
+  signInWithEmailAndPassword(auth, mail.trim(), pass).catch(function (e) { var el = $('#lgErr'); if (el) el.textContent = AUTH_MSG[e.code] ? TP(AUTH_MSG[e.code]) : TP('No se pudo entrar ({0}).', e.code || 'error') });
 }
 
 /* ---------- datos en vivo ---------- */
@@ -1477,10 +1511,10 @@ function buscarVersion() {
 function avisoVersion() {
   if (!nueva || document.getElementById('nueva')) return;
   var d = document.createElement('div'); d.id = 'nueva'; d.className = 'nueva';
-  d.innerHTML = '<span>' + T('✨ Hay una versión nueva de Casa de Puntos') + '</span><button class="btn primary" id="nuevaSi">' + T('Actualizar') + '</button>';
+  d.innerHTML = H('<span>' + T('✨ Hay una versión nueva de Casa de Puntos') + '</span><button class="btn primary" id="nuevaSi">' + T('Actualizar') + '</button>');
   document.body.appendChild(d);
   document.getElementById('nuevaSi').onclick = function () {
-    this.disabled = true; this.textContent = T('Actualizando…');
+    this.disabled = true; this.textContent = TP('Actualizando…');
     var ir = function () { if (location.host === 'maurogasta-crypto.github.io') location.reload(); else location.href = PUBLICADA.replace('index.html', '') };
     var r = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration() : Promise.resolve(null);
     r.then(function (g) { return g && g.update() }).catch(function () { }).then(ir, ir);
