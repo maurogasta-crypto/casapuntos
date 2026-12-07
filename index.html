@@ -200,6 +200,8 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .aud-total{margin-top:8px;font-weight:700;color:var(--muted)}
 .pt{display:block;font-size:.78em;font-weight:600;font-style:italic;opacity:.72;line-height:1.25;margin-top:1px}
 .chip .pt,.pend .pt,.mini .pt,.ver .pt{display:inline;margin-left:.35em}
+.oir{display:inline-block;min-width:2em;margin-left:.4em;padding:.1em .45em;border-radius:10px;background:var(--line);font-style:normal;font-size:1rem;line-height:1.3;text-align:center;cursor:pointer;vertical-align:middle;-webkit-tap-highlight-color:transparent}
+.oir.habla{background:var(--accent);box-shadow:0 0 0 3px var(--line)}
 .foot .idioma{display:inline-flex;gap:3px;align-items:center}
 .foot .idioma button{padding:2px 7px;border:1px solid var(--line);border-radius:8px;background:none;text-decoration:none;font-weight:800;font-size:.75rem}
 .foot .idioma button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
@@ -285,7 +287,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-21';
+var VERSION = 'casapuntos-22';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -572,7 +574,9 @@ var PT = {
 "Bañarse y dejar baño limpio":"Tomar banho e deixar o banheiro limpo",
 "Ayudar a Kala en una tarea":"Ajudar a Kala em uma tarefa",
 "Ayudar a Yacko en una tarea":"Ajudar o Yacko em uma tarefa",
-"Pasar todo el día sin quejarse,  ni decir «No puedo» antes de intentar":"Passar o dia todo sem reclamar nem dizer «Não consigo» antes de tentar"
+"Pasar todo el día sin quejarse,  ni decir «No puedo» antes de intentar":"Passar o dia todo sem reclamar nem dizer «Não consigo» antes de tentar",
+"Este celular no puede leer en voz alta.":"Este celular não consegue ler em voz alta.",
+"No hay voz en portugués en este celular.":"Não há voz em português neste celular."
 };
 var PRAISE_PT = ["Genial!", "Muito bem!", "Que craque!", "Você é um campeão!", "É isso aí!", "Imparável!", "Muito bom!", "Super!", "Golaço!", "Uau!", "Que ajuda!", "Grande equipe!"];
 var LANG = lsGet('cp.lang');
@@ -587,7 +591,28 @@ aplicarIdioma();
 var MRE = /([^]*)([^]*)/g;
 function par(e, pt) { return e === pt ? e : '' + e + '' + pt + '' }
 function pura(x, w) { return String(x).replace(MRE, function (_, a, b) { return w === 'es' ? a : b }) }
-function H(h) { return h.indexOf('') < 0 ? h : h.replace(MRE, function (_, a, b) { return a + '<span class="pt">' + b + '</span>' }) }
+function H(h) { return h.indexOf('') < 0 ? h : h.replace(MRE, function (_, a, b) { return a + '<span class="pt">' + b + OIR + '</span>' }) }
+/* 🔊 (Mauro, 7-dic: «escuchar la pronunciación de las frases escritas en portugués»): cada línea en portugués del modo ES+PT lleva un parlante que
+   la lee con la voz del teléfono (speechSynthesis, pt-BR, un poco más despacio). Es un <span>, no un <button>: va adentro de botones. */
+var OIR = '<span class="oir" role="button" tabindex="0" aria-label="Escuchar / Ouvir">🔊</span>';
+var hablando = null;
+function limpiaVoz(t) { return String(t).replace(/[\p{Extended_Pictographic}\uFE0F★→✓✕＋]/gu, ' ').replace(/−/g, ' menos ').replace(/[+×]/g, ' ').replace(/\s+/g, ' ').trim() }
+function hablar(icono) {
+  var ss = window.speechSynthesis;
+  if (!ss || typeof SpeechSynthesisUtterance === 'undefined') return aviso_ok(T('Este celular no puede leer en voz alta.'));
+  var cl = icono.parentNode.cloneNode(true), q = cl.querySelector('.oir'); if (q) q.remove();
+  var txt = limpiaVoz(cl.textContent); if (!txt) return;
+  try {
+    ss.cancel(); if (hablando) hablando.classList.remove('habla');
+    var u = new SpeechSynthesisUtterance(txt); u.lang = 'pt-BR'; u.rate = .85;
+    var v = (ss.getVoices() || []).filter(function (x) { return /^pt[-_]BR$/i.test(x.lang) })[0]; if (v) u.voice = v;
+    u.onend = function () { icono.classList.remove('habla') };
+    u.onerror = function (ev) { icono.classList.remove('habla'); if (ev && /unavailable|not-allowed/.test(ev.error || '')) aviso_ok(T('No hay voz en portugués en este celular.')) };
+    icono.classList.add('habla'); hablando = icono; ss.speak(u);
+  } catch (e) { }
+}
+document.addEventListener('click', function (e) { var o = e.target.closest && e.target.closest('.oir'); if (!o) return; e.preventDefault(); e.stopPropagation(); hablar(o) }, true);
+document.addEventListener('keydown', function (e) { var o = e.target.closest && e.target.closest('.oir'); if (o && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); e.stopPropagation(); hablar(o) } }, true);
 function X(h) { return String(h).indexOf('') < 0 ? String(h) : String(h).replace(MRE, function (_, a, b) { return a + ' / ' + b }) }
 function llenar(r, a) { return r.replace(/\{(\d)\}/g, function (_, i) { return a[+i] }) }
 function T(s) {
