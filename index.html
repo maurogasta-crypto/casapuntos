@@ -228,7 +228,7 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .dsc-sec{display:flex;flex-direction:column;gap:10px}
 .dsc-mira{display:flex;align-items:center;gap:10px;font-weight:800;min-height:44px}
 .dsc-pt{width:18px;height:18px;border-radius:50%;flex:none}
-.dsc{position:relative;width:100%;aspect-ratio:1/1.2;max-height:76vh;background:var(--surface);border:2px solid var(--line);border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
+.dsc{position:relative;width:100%;aspect-ratio:1/1.3;max-height:78vh;background:var(--surface);border:2px solid var(--line);border-radius:18px;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .dsc-g{position:absolute;left:0;top:0;transform-origin:50% 50%}
 .dsc-g>div,.dsc-c{position:absolute}
 .dsc-r{border-radius:50%}
@@ -238,27 +238,26 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .dsc-d.pas,.dsc-c.pas{opacity:.6}
 .dsc-d.act{background:#6b3fa0;z-index:2}
 .dsc-sel{border:2px solid var(--accent);border-radius:2px;z-index:4;pointer-events:none}
-.dsc-m{text-align:center;font-size:11px;font-weight:800;white-space:nowrap;pointer-events:none;color:var(--ink)}
-.dsc-c{overflow:hidden;display:flex;flex-direction:column;gap:2px;border-radius:8px;color:var(--ink)}
+.dsc-m{text-align:center;font-size:10px;font-weight:800;white-space:nowrap;pointer-events:none;color:var(--ink)}
+.dsc-c{overflow:hidden;display:flex;flex-direction:row;align-items:stretch;gap:2px;border-radius:8px;color:var(--ink)}
 .dsc-c.fin:not(.tele):not(.hoy){background-image:linear-gradient(rgba(255,196,46,.2),rgba(255,196,46,.2))}
 .dsc-c.sel{box-shadow:0 0 0 3px var(--accent);z-index:3}
-.dsc-e{height:7px;flex:none;display:block}.dsc-j{height:5px;flex:none;display:block}.dsc-j.si{background:var(--ok)}
-.dsc-hd{display:flex;flex-direction:column;align-items:center;gap:1px;flex:none;overflow:hidden}
-.dsc-n{font-family:var(--font-display);line-height:1.1;font-weight:700}
+.dsc-e{width:7px;flex:none;display:block}.dsc-j{width:5px;flex:none;display:block}.dsc-j.si{background:var(--ok)}
+.dsc-hd{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;flex:none;overflow:hidden;padding-left:3px}
+.dsc-n{font-family:var(--font-display);line-height:1;font-weight:700}
 .dsc-l{font-size:11px;font-weight:700;line-height:1.1;opacity:.9;white-space:nowrap}
-.dsc-v{font-size:10px;font-weight:800;line-height:1.1;white-space:nowrap;min-height:11px}
-.dsc-t{position:relative;flex:none;margin:0 1px}
-.dsc-h{position:absolute;left:0;right:0;height:0;border-top:1px dashed rgba(93,101,147,.35)}
-.dsc-h u{position:absolute;left:1px;top:0;font-size:9px;text-decoration:none;opacity:.7}
-.dsc-k{position:absolute;left:1px;right:1px;overflow:hidden;border-radius:6px;font-size:11px;font-weight:800;line-height:1.15;padding:3px 4px;color:#fff;white-space:pre-line;overflow-wrap:anywhere;font-style:normal;background:#6b3fa0}
+.dsc-v{font-size:10px;font-weight:800;line-height:1.1;white-space:nowrap}
+.dsc-t{position:relative;flex:1;min-width:0}
+.dsc-h{position:absolute;top:0;bottom:0;width:0;border-left:1px dashed rgba(93,101,147,.35)}
+.dsc-h u{position:absolute;left:2px;top:0;font-size:9px;text-decoration:none;opacity:.7}
+.dsc-k{position:absolute;overflow:hidden;border-radius:6px;font-weight:800;padding:0 6px;color:#fff;white-space:nowrap;text-overflow:ellipsis;font-style:normal;background:#6b3fa0;box-shadow:0 0 0 1px var(--surface)}
 .dsc-k.aprobada{background:#17706b}
-.dsc-k.propuesta{background:#efe6fa;color:#2b2a33;border:1.5px dashed #6b3fa0}
-.dsc-k.v{writing-mode:vertical-rl;white-space:nowrap;text-overflow:ellipsis;padding:4px 2px}
-.dsc-k.dot{left:50%;right:auto;width:9px;height:9px;margin-left:-4.5px;padding:0;border-radius:50%}
-.dsc-lb{position:absolute;left:0;right:0;top:34%;text-align:center;font-size:11px;font-style:normal;opacity:.7}
-.dsc-lb.v{writing-mode:vertical-rl;left:50%;right:auto;margin-left:-6px}
-.dsc-mk{position:absolute;left:50%;top:0;width:3px;height:12px;margin-left:-1px;background:var(--ink);border-radius:0 0 2px 2px;pointer-events:none;z-index:6}
-.dsc-ct{position:absolute;left:50%;top:50%;width:46%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;display:flex;flex-direction:column;gap:2px;font-weight:800}
+.dsc-k.propuesta{background:#efe6fa;color:#2b2a33;border:1.5px dashed #6b3fa0;box-shadow:none}
+.dsc-k.dot{width:7px;height:7px;padding:0;border-radius:50%}
+.dsc-k.brr{height:6px;padding:0;border-radius:3px}
+.dsc-lb{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);text-align:center;font-size:11px;font-style:normal;opacity:.6}
+.dsc-mk{position:absolute;right:0;top:50%;width:12px;height:3px;margin-top:-1px;background:var(--ink);border-radius:2px 0 0 2px;pointer-events:none;z-index:6}
+.dsc-ct{position:absolute;left:50%;top:50%;width:40%;transform:translate(-50%,-50%);text-align:center;pointer-events:none;display:flex;flex-direction:column;gap:2px;font-weight:800}
 .dsc-ctl{display:flex;flex-wrap:wrap;gap:8px}
 .dsc-ctl .btn{min-height:44px}
 .dsc-ctl .btn[aria-pressed="true"]{border-color:var(--coin);background:color-mix(in srgb,var(--coin) 35%,var(--surface))}
@@ -339,7 +338,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-27';
+var VERSION = 'casapuntos-28';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -1292,16 +1291,16 @@ function anioHtml() {
     '<button class="btn" data-act="disco-z" data-z="semana" id="dz-semana">' + T('Semana') + '</button><button class="btn" data-act="disco-z" data-z="mes" id="dz-mes">' + T('Mes') + '</button><button class="btn" data-act="disco-z" data-z="anio" id="dz-anio">' + T('Año') + '</button><button class="btn primary" data-act="disco-z" data-z="hoy">' + T('Hoy') + '</button></div>' +
     '<p class="muted small">' + T('Girá con un dedo; con dos dedos acercás o alejás. Tocá un día para ver su lista.') + '</p>' +
     '<div class="dsc-ley">' + ley + '</div></section>' +
-    '<section class="log" id="dscDet"></section>' + discoListasHtml();
+    '<section class="log" id="dscDet"></section>' + discoListasHtml() + teleHtml();
 }
 function discoListasHtml() {
   var hoy = today(), prox = [], i, l;
   for (i = 0; i < 14 && prox.length < 6; i++) { var d = sumarDia(hoy, i); actividadesDelDia(d).forEach(function (a) { if (prox.length < 6) prox.push({ d: d, a: a }) }) }
-  var fila = function (d, txt, der) { return '<li><button class="dsc-fila" data-act="disco-ir" data-dia="' + d + '"><b>' + esc(etiquetaDia(d)) + '</b><span style="flex:1">' + txt + '</span><span>' + der + '</span></button></li>' };
+  var fila = function (d, txt, der, extra) { return '<li style="display:flex;gap:6px;align-items:center"><button class="dsc-fila" data-act="disco-ir" data-dia="' + d + '"><b>' + esc(etiquetaDia(d)) + '</b><span style="flex:1">' + txt + '</span><span>' + der + '</span></button>' + (extra || '') + '</li>' };
   var h = '<section class="log"><h2>' + T('Lo que viene') + '</h2><ul>' + (prox.map(function (x) { return fila(x.d, (x.a.hora ? '<b>' + esc(x.a.hora) + '</b> ' : '') + esc(x.a.titulo) + ' <small class="muted">· ' + esc(nombreDe(x.a.para)) + '</small>', '') }).join('') || '<li class="empty">' + T('Nada por ahora.') + '</li>') + '</ul></section>';
   var ag = actividades.filter(function (a) { return a.estado !== 'rechazada' }).sort(function (a, b) { return b.dia < a.dia ? -1 : 1 }).slice(0, 8);
-  h += '<section class="log"><h2>' + T('Las que se agregaron') + '</h2><ul>' + (ag.map(function (a) {
-    return fila(a.dia, esc(a.titulo) + ' <small class="muted">· ' + esc(nombreDe(a.para)) + (a.hora ? ' · ' + esc(a.hora) : '') + '</small>', a.estado === 'propuesta' ? '<span class="chip prop">' + T('⏳ espera a papá o mamá') + '</span>' : '<span class="chip ok">' + T('✓ aprobada') + '</span>')
+  h += '<section class="log"><h2>' + T('Las que se agregaron') + (actividades.filter(function (a) { return a.estado === 'propuesta' }).length ? ' <span class="pend">' + actividades.filter(function (a) { return a.estado === 'propuesta' }).length + '</span>' : '') + '</h2><ul>' + (ag.map(function (a) {
+    return fila(a.dia, esc(a.titulo) + ' <small class="muted">· ' + esc(nombreDe(a.para)) + (a.hora ? ' · ' + esc(a.hora) : '') + '</small>', a.estado === 'propuesta' ? '<span class="chip prop">' + T('⏳ espera a papá o mamá') + '</span>' : '<span class="chip ok">' + T('✓ aprobada') + '</span>', '<button class="mini" data-act="act-revisar" data-id="' + esc(a.id) + '">' + (a.estado === 'propuesta' ? T('revisar') : T('cambiar')) + '</button>')
   }).join('') || '<li class="empty">' + T('Nada por ahora.') + '</li>') + '</ul></section>';
   return h;
 }
@@ -1350,7 +1349,7 @@ function discoZoom(z) {
   if (z === 'hoy') { disco.sel = today(); disco.est = DS.centrar(ent, today(), est.sc); var d = $('#dscDet'); if (d) d.innerHTML = H(discoDetalleHtml()); return discoPintar(true) }
   disco.est = { vd: est.vd, sc: z === 'anio' ? 1 : DS.escalaPara(z === 'mes' ? 20 : 7, g) }; discoPintar();
 }
-function discoPaso(p) { var g = discoGeo(), est = disco.est, dias = est.sc >= DS.ZOOM_DISCO ? Math.max(1, Math.round(g.W / (g.arc * est.sc) / 2)) : 30; disco.est = DS.limitar({ vd: est.vd + p * dias, sc: est.sc }, g); discoPintar() }
+function discoPaso(p) { var g = discoGeo(), est = disco.est, dias = est.sc >= DS.ZOOM_DISCO ? Math.max(1, Math.round(g.H / (g.arc * est.sc) / 2)) : 30; disco.est = DS.limitar({ vd: est.vd + p * dias, sc: est.sc }, g); discoPintar() }
 function discoIr(d) { var g = discoGeo(), est = disco.est; disco.est = DS.centrar(discoEnt(), d, est.sc >= DS.ZOOM_DISCO ? est.sc : DS.escalaPara(7, g)); discoElegir(d); var b = $('#disco'); if (b && b.scrollIntoView) b.scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' }) }
 function discoPunto(e) { var r = $('#disco').getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top } }
 document.addEventListener('pointerdown', function (e) {
@@ -1389,11 +1388,8 @@ document.addEventListener('wheel', function (e) {
 }, { passive: false });
 addEventListener('resize', function () { if ($('#disco')) discoPintar(true) });
 function renderCal() {
-  var pend = actividades.filter(function (a) { return a.estado === 'propuesta' }).length;
-  $('#app').innerHTML = H('<div class="wrap">' + cabecera() +
-    '<div class="subtabs"><button data-act="subcal" data-v="anio" aria-pressed="' + (subCal === 'anio') + '">' + T('🌀 Año') + '</button><button data-act="subcal" data-v="tele" aria-pressed="' + (subCal === 'tele') + '">' + T('📺 Tele y 🎮') + '</button><button data-act="subcal" data-v="act" aria-pressed="' + (subCal === 'act') + '">' + T('🗓 Actividades') + (pend ? ' <span class="pend">' + pend + '</span>' : '') + '</button></div>' +
-    (subCal === 'anio' ? anioHtml() : subCal === 'tele' ? teleHtml() : actividadesHtml()) + pie() + '</div>');
-  if (subCal === 'anio') discoMontar();
+  $('#app').innerHTML = H('<div class="wrap">' + cabecera() + anioHtml() + pie() + '</div>');
+  discoMontar();
 }
 function cabecera() {
   return '<header><h1>' + T('Casa de Puntos') + '</h1><button class="gear" data-act="settings">' + T('⚙ Editar') + '</button></header>' +
