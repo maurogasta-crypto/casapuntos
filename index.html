@@ -280,7 +280,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-19';
+var VERSION = 'casapuntos-20';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -543,6 +543,8 @@ var PT = {
 "Actualizar":"Atualizar",
 "Actualizando…":"Atualizando…",
 "Casa de Puntos":"Casa de Pontos",
+"↺ Empezar de cero (los puntos hasta esa hora vuelven a cero)":"↺ Começar do zero (os pontos até essa hora voltam a zero)",
+"A esa hora ya estaba en cero: no hay nada que llevar a cero.":"A essa hora já estava em zero: não há nada para zerar.",
 "Registro línea por línea":"Registro linha por linha",
 "Agregar una línea acá":"Adicionar uma linha aqui",
 "Sin líneas ese día.":"Sem linhas nesse dia.",
@@ -1151,31 +1153,42 @@ function abrirLinea(m, t) {
   var k = kidActual(); if (!k) return;
   var t0 = m ? m.ms : t, nueva = !m;
   var sel = nueva ? '<label class="field">' + T('¿Qué actividad?') + '<select id="lnTask">' + tasks().filter(function (x) { return !x.para || x.para === k.id }).map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.icon + ' ' + TD(x.name)) + '</option>' }).join('') +
-    '<option value="_otra">' + T('Otra (escribir el nombre)') + '</option><option value="_premio">' + T('🎮 Premio canjeado') + '</option></select></label>' : '';
+    '<option value="_otra">' + T('Otra (escribir el nombre)') + '</option><option value="_premio">' + T('🎮 Premio canjeado') + '</option><option value="_cero">' + T('↺ Empezar de cero (los puntos hasta esa hora vuelven a cero)') + '</option></select></label>' : '';
   var mo = openModal('<h2>' + (nueva ? T('Agregar una línea') : T('Editar la línea')) + ' · ' + esc(k.name) + '</h2>' +
     '<p class="muted small">' + (nueva ? T('Se anota con la fecha y hora que elijas; la línea queda entre las que ya estaban.') : T('No se borra nada: la línea vieja queda anulada y la nueva toma su lugar.')) + '</p>' + sel +
     '<label class="field">' + T('Nombre') + '<input type="text" id="lnN" maxlength="150" value="' + esc(m ? (m.nombre || m.task || '') : '') + '"></label>' +
     '<label class="field">' + T('Puntos') + '<input type="text" inputmode="decimal" id="lnP" value="' + esc(m ? String(m.pts).replace('.', ',') : '') + '"></label>' +
     '<label class="field">' + T('Fecha y hora') + '<input type="datetime-local" id="lnF" value="' + aLocal(t0) + '"></label>' +
     '<div class="err" id="lnErr"></div><div class="btns"><button class="btn" id="lnNo">' + T('Cancelar') + '</button><button class="btn primary" id="lnSi">' + T('Guardar') + '</button></div>');
+  function msCampo() { var f = $('#lnF', mo).value, ms = f === aLocal(t0) ? t0 : new Date(f).getTime(); return (!f || isNaN(ms)) ? null : ms }
+  function esCero() { return nueva && $('#lnTask', mo).value === '_cero' }
+  function cero() {   /* «Empezar de cero» en esta hora: el ajuste lleva a cero lo que había hasta ella */
+    var ms = msCampo(), n = $('#lnN', mo), q = $('#lnP', mo); n.readOnly = q.readOnly = true;
+    if (ms === null) { n.value = ''; q.value = ''; return }
+    var d = new Date(ms);
+    n.value = 'Empezamos de cero (desde el ' + d.toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }) + ' a las ' + d.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) + ')';
+    q.value = String(-Math.round(N.saldoHasta(movs, k.id, ms) * 100) / 100).replace('.', ',');
+  }
   function relleno() {
     var v = $('#lnTask', mo).value, x = tasks().find(function (q) { return q.id === v });
-    if (x) { $('#lnN', mo).value = x.name; $('#lnP', mo).value = String(x.pts).replace('.', ',') }
+    $('#lnN', mo).readOnly = $('#lnP', mo).readOnly = false;
+    if (v === '_cero') cero();
+    else if (x) { $('#lnN', mo).value = x.name; $('#lnP', mo).value = String(x.pts).replace('.', ',') }
     else if (v === '_premio') { $('#lnN', mo).value = 'Premio: ' + premios()[0].texto; $('#lnP', mo).value = String(-premios()[0].pts) }
     else { $('#lnN', mo).value = ''; $('#lnP', mo).value = '' }
   }
-  if (nueva) { $('#lnTask', mo).addEventListener('change', relleno); relleno() }
+  if (nueva) { $('#lnTask', mo).addEventListener('change', relleno); $('#lnF', mo).addEventListener('input', function () { if (esCero()) cero() }); relleno() }
   $('#lnNo', mo).onclick = closeModal;
   $('#lnSi', mo).onclick = function () {
     var err = function (x) { $('#lnErr', mo).textContent = x };
     var nombre = $('#lnN', mo).value.trim(), pts = parseFloat(String($('#lnP', mo).value).replace(',', '.'));
     if (!nombre) return err(T('Escribí un nombre.'));
-    if (isNaN(pts) || Math.abs(pts) > 50) return err(T('Los puntos tienen que ser un número entre −50 y 50.'));
+    if (isNaN(pts) || (esCero() ? pts === 0 : Math.abs(pts) > 50)) return err(esCero() ? T('A esa hora ya estaba en cero: no hay nada que llevar a cero.') : T('Los puntos tienen que ser un número entre −50 y 50.'));
     pts = Math.round(pts * 100) / 100;
     var f = $('#lnF', mo).value, ms = f === aLocal(t0) ? t0 : new Date(f).getTime();
     if (!f || isNaN(ms)) return err(T('Elegí la fecha y la hora.'));
     var tipo = m ? m.tipo : 'tarea', task = m ? m.task : null;
-    if (nueva) { var v = $('#lnTask', mo).value; if (v === '_premio') { tipo = 'premio'; task = null } else task = v === '_otra' ? 'manual' : v }
+    if (nueva) { var v = $('#lnTask', mo).value; if (v === '_premio') { tipo = 'premio'; task = null } else if (v === '_cero') { tipo = 'ajuste'; task = null } else task = v === '_otra' ? 'manual' : v }
     var extra = { tipo: tipo, kid: k.id, pts: pts, nombre: nombre, dia: ymd(ms), corte: ms }; if (task) extra.task = task;
     var ps = [];
     if (m) { var d = { tipo: 'deshacer', kid: m.kid, pts: 0, deshace: m.id, nombre: 'Se deshizo: ' + (m.nombre || m.tipo) }; if (m.task) d.task = m.task; ps.push(nuevoMov(d)) }
