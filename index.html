@@ -275,7 +275,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-15';
+var VERSION = 'casapuntos-17';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -289,6 +289,274 @@ function fmt(n) { return String(Math.round(n * 100) / 100).replace('.', ',') }
 function sgn(n) { return (n > 0 ? '+' : n < 0 ? '−' : '') + fmt(Math.abs(n)) }
 function lsGet(k) { try { return localStorage.getItem(k) } catch (e) { return null } }
 function lsSet(k, v) { try { localStorage.setItem(k, v) } catch (e) { } }
+
+/* ---------- idioma (casapuntos-17, Mauro 7-dic: «tendría que mostrar el contenido en portugués de Brasil») ----------
+   El castellano es la fuente: `T('texto en castellano', a, b)` devuelve el portugués si el idioma es «pt» (y reemplaza {0}, {1}…).
+   Lo que se GUARDA en la base queda siempre en castellano (nombres de movimientos, tareas de fábrica): sólo se traduce al MOSTRAR
+   (`TD`, `nombreMov`). Lo que escriben las personas (títulos de Timón, actividades propuestas, tareas nuevas) se muestra tal cual. */
+var PT = {
+" y ":" e ",
+"Hoy":"Hoje",
+"Mañana":"Amanhã",
+"Ayer":"Ontem",
+"Entrá con tu cuenta para ver y sumar puntos. La cuenta la da de alta Mauro.":"Entre com a sua conta para ver e somar pontos. A conta é criada pelo Mauro.",
+"Mail":"E-mail",
+"Contraseña":"Senha",
+"Entrar":"Entrar",
+"Conectando…":"Conectando…",
+"Esta cuenta todavía no tiene permiso":"Esta conta ainda não tem permissão",
+"Pedile a Mauro que la active y pasale este código:":"Peça ao Mauro para ativá-la e passe este código para ele:",
+"Copiar código":"Copiar código",
+"¿Sos el dueño de la app? Si es tu primera vez, activá tu cuenta:":"Você é o dono do app? Se é a sua primeira vez, ative a sua conta:",
+"Soy el dueño: activar mi cuenta":"Sou o dono: ativar minha conta",
+"Esta cuenta no es la del dueño. Pasale el código a Mauro.":"Esta conta não é a do dono. Passe o código para o Mauro.",
+"Cargando las actividades…":"Carregando as atividades…",
+"Agregá un chico desde Configuración.":"Adicione uma criança em Configurações.",
+"🎉 ¡Todos llegaron! Hoy pueden canjear <b>{0}</b>":"🎉 Todos chegaram! Hoje vocês podem trocar por <b>{0}</b>",
+" (o seguir juntando: con {0} es {1})":" (ou continuar juntando: com {0} é {1})",
+"🎉 ¡Todos llegaron a {0}! Hoy no se juega: mañana canjean {1}":"🎉 Todos chegaram a {0}! Hoje não se joga: amanhã vocês trocam por {1}",
+". Si llegan a {0}, {1}":". Se chegarem a {0}, {1}",
+"🤝 ¡Llegaste! Tu misión ahora: ayudar a <b>{0}</b> a juntar los puntos que faltan ({1}) para jugar juntos.":"🤝 Você chegou! Sua missão agora: ajudar <b>{0}</b> a juntar os pontos que faltam ({1}) para jogarem juntos.",
+"🤝 <b>{0}</b> ya llegó y te va a ayudar. A vos te faltan <b>{1}</b>.":"🤝 <b>{0}</b> já chegou e vai te ajudar. Para você faltam <b>{1}</b>.",
+"Cuando <b>todos</b> lleguen a {0} puntos juegan juntos {1}":"Quando <b>todos</b> chegarem a {0} pontos, jogam juntos {1}",
+"; con {0}, {1}":"; com {0}, {1}",
+"30 minutos de videojuegos":"30 minutos de videogame",
+"1 hora de videojuegos":"1 hora de videogame",
+"Sacudir y tender la cama":"Sacudir e arrumar a cama",
+"Lavarse muy bien los dientes después de comer":"Escovar muito bem os dentes depois de comer",
+"Lavar lo que usamos en la cocina":"Lavar o que usamos na cozinha",
+"Lavar todo lo sucio y dejar la cocina impecable":"Lavar tudo o que está sujo e deixar a cozinha impecável",
+"Cocinar para todos":"Cozinhar para todos",
+"Comer toda la comida":"Comer toda a comida",
+"Tarea de la casa":"Tarefa da casa",
+"Comer algo nuevo":"Comer algo novo",
+"Pasar todo el día sin quejarse, pelear ni decir «No puedo» antes de intentar":"Passar o dia todo sem reclamar, brigar nem dizer «Não consigo» antes de tentar",
+"Dejar ropa tirada o mojada sin colgar":"Deixar roupa jogada ou molhada sem pendurar",
+"Pelear contra la papaya y gritos":"Brigar e gritar",
+"Dejar juguetes o juegos tirados al terminar de jugar":"Deixar brinquedos ou jogos espalhados ao terminar de brincar",
+"Aguantarse las ganas de hacer pipí o caca":"Segurar a vontade de fazer xixi ou cocô",
+"Premio":"Prêmio",
+"Nueva tarea":"Nova tarefa",
+"Tarea":"Tarefa",
+"Sin nombre":"Sem nome",
+"Premio: {0}":"Prêmio: {0}",
+"Se deshizo: {0}":"Desfeito: {0}",
+"Corrección: {0}":"Correção: {0}",
+"Empezamos de cero":"Começamos do zero",
+"Gracias por contarlo":"Obrigado por contar",
+"Jugar juntos":"Jogar juntos",
+"🎮 hoy se juega":"🎮 hoje tem jogo",
+"📦 hoy se junta para mañana":"📦 hoje junta para amanhã",
+"🎮 Canjear {0} ({1} cada uno)":"🎮 Trocar por {0} ({1} cada um)",
+"Marcada {0} veces hoy":"Marcada {0} vezes hoje",
+"Marcada {0} vez hoy":"Marcada {0} vez hoje",
+"Hecho hoy":"Feito hoje",
+" punto":" ponto",
+" puntos":" pontos",
+" · cada vez":" · cada vez",
+"Todavía no hay movimientos.":"Ainda não há movimentos.",
+"Deshacer {0}":"Desfazer {0}",
+"Deshacer (con el código)":"Desfazer (com o código)",
+"Auditoría de {0}":"Auditoria de {0}",
+"Para ver las marcas de cada día y corregirlas hace falta el código de papá o mamá.":"Para ver as marcações de cada dia e corrigi-las é preciso o código do papai ou da mamãe.",
+"🔒 Abrir auditoría":"🔒 Abrir auditoria",
+"🔓 Cerrar auditoría":"🔓 Fechar auditoria",
+"Día":"Dia",
+"Sin marcas ese día.":"Sem marcações nesse dia.",
+"corregir":"corrigir",
+"Total del día: <b>{0}</b> puntos":"Total do dia: <b>{0}</b> pontos",
+"↺ Empezar de cero":"↺ Começar do zero",
+"puntos de {0}":"pontos de {0}",
+"Hoy: {0} de {1} tareas":"Hoje: {0} de {1} tarefas",
+"¡Ya tenés para <strong>{0}</strong>! Lo que sumes de más queda para la próxima.":"Você já tem para <strong>{0}</strong>! O que somar a mais fica para a próxima.",
+"¡Ya tenés para {0}! ":"Você já tem para {0}! ",
+"Faltan <strong>{0}</strong> para <strong>{1}</strong> ({2} puntos)":"Faltam <strong>{0}</strong> para <strong>{1}</strong> ({2} pontos)",
+"La ficha de hoy":"A ficha de hoje",
+"La actividad de la escuela de {0} para hoy":"A atividade da escola de {0} para hoje",
+"Tareas de hoy":"Tarefas de hoje",
+"Tocá la que hiciste":"Toque na que você fez",
+"Últimos movimientos de {0}":"Últimos movimentos de {0}",
+"Permisos del teléfono":"Permissões do telefone",
+"Instalar en el teléfono":"Instalar no telefone",
+"Sin sesión":"Sem sessão",
+"Salir":"Sair",
+"no se pudo guardar":"não foi possível salvar",
+"sin permiso (¿se publicaron las reglas?)":"sem permissão (as regras foram publicadas?)",
+"sin conexión":"sem conexão",
+"📘 Falta actualizar la app":"📘 Falta atualizar o app",
+"Esta app del teléfono es la de antes y todavía no sabe abrir la ficha de la escuela.":"Este app do telefone é o antigo e ainda não sabe abrir a ficha da escola.",
+"Un adulto la actualiza una vez: abrí esta dirección en Chrome, bajá la app e instalala encima (no se pierde nada).":"Um adulto atualiza uma vez: abra este endereço no Chrome, baixe o app e instale por cima (nada se perde).",
+"Copiar la dirección":"Copiar o endereço",
+"Listo":"Pronto",
+"Dirección copiada":"Endereço copiado",
+"Código de papá o mamá":"Código do papai ou da mamãe",
+"Cancelar":"Cancelar",
+"Confirmar":"Confirmar",
+"Demasiados intentos. Esperá un momento.":"Tentativas demais. Espere um momento.",
+"Todavía no se cargó el código. Probá de nuevo en unos segundos.":"O código ainda não foi carregado. Tente de novo em alguns segundos.",
+"Código incorrecto. Esperá 30 segundos.":"Código incorreto. Espere 30 segundos.",
+"Código incorrecto":"Código incorreto",
+"Auditoría":"Auditoria",
+"Papá o mamá: ingresá el código para ver y corregir las marcas.":"Papai ou mamãe: digite o código para ver e corrigir as marcações.",
+"Ya está hecha hoy":"Já foi feita hoje",
+"¿Lo hiciste solo o con alguien?":"Você fez sozinho ou com alguém?",
+"Solo {0} ({1})":"Só {0} ({1})",
+"Con {0} ({1} cada uno)":"Com {0} ({1} cada um)",
+"Canjear: {0}":"Trocar: {0}",
+"Papá o mamá: ingresá el código para entregar {0} a {1}. A cada uno se le descuentan {2} puntos; lo que les sobre se queda.":"Papai ou mamãe: digite o código para entregar {0} a {1}. De cada um são descontados {2} pontos; o que sobrar fica.",
+"¡Premio entregado!":"Prêmio entregue!",
+"{0} ganaron {1} para jugar juntos. ¡A disfrutarlo!":"{0} ganharam {1} para jogar juntos. Aproveitem!",
+"¿Deshacer este movimiento?":"Desfazer este movimento?",
+"Papá o mamá: ingresá el PIN para anular \"{0}\". Queda anotado en el registro.":"Papai ou mamãe: digite o código para anular \"{0}\". Fica anotado no registro.",
+"los dos":"os dois",
+"Los dos":"Os dois",
+"¿Qué?":"O quê?",
+"Ej: Ir a la plaza":"Ex.: ir à praça",
+"Hora (si tiene)":"Hora (se tiver)",
+"¿Para quién?":"Para quem?",
+"Puntos si la hacen (0 = sin puntos)":"Pontos se fizerem (0 = sem pontos)",
+"Escribí qué actividad es.":"Escreva qual é a atividade.",
+"Elegí el día.":"Escolha o dia.",
+"Proponer una actividad":"Propor uma atividade",
+"Queda esperando hasta que papá o mamá la aprueben.":"Fica esperando até o papai ou a mamãe aprovarem.",
+"Proponer":"Propor",
+"No se pudo guardar ({0}).":"Não foi possível salvar ({0}).",
+"Revisar actividad":"Revisar atividade",
+"Papá o mamá: ingresá el código para aprobar, cambiar o rechazar «{0}».":"Papai ou mamãe: digite o código para aprovar, alterar ou recusar «{0}».",
+"Propuesta de los chicos":"Proposta das crianças",
+"Cambiar actividad":"Alterar atividade",
+"Rechazar":"Recusar",
+"Aprobar":"Aprovar",
+"Guardar":"Salvar",
+"📺 Tele y 🎮":"📺 TV e 🎮",
+"🗓 Actividades":"🗓 Atividades",
+"⚙ Editar":"⚙ Editar",
+"⭐ Puntos":"⭐ Pontos",
+"📅 Calendario":"📅 Calendário",
+"＋ Proponer una actividad":"＋ Propor uma atividade",
+"Nada para hoy.":"Nada para hoje.",
+"Nada para este día.":"Nada para este dia.",
+"⏳ espera a papá o mamá":"⏳ espera o papai ou a mamãe",
+"✓ aprobada":"✓ aprovada",
+"revisar":"revisar",
+"cambiar":"alterar",
+"La tele de hoy":"A TV de hoje",
+"La tele del {0}":"A TV de {0}",
+"Tocaba tele y elegía <b>{0}</b>.":"Era dia de TV e quem escolhia era <b>{0}</b>.",
+"Era un día sin tele.":"Era um dia sem TV.",
+" ¿Quién eligió?":" Quem escolheu?",
+"No vimos tele":"Não vimos TV",
+"Hoy hay tele":"Hoje tem TV",
+"Elige <b>{0}</b>":"Escolhe <b>{0}</b>",
+"Hoy no hay tele":"Hoje não tem TV",
+"Día {0} de {1} sin tele":"Dia {0} de {1} sem TV",
+"🎮 <b>Hoy hay videojuegos</b>":"🎮 <b>Hoje tem videogame</b>",
+"📦 Hoy no hay videojuegos: los puntos quedan para mañana":"📦 Hoje não tem videogame: os pontos ficam para amanhã",
+"✓ Se vio tele · eligió {0}":"✓ Vimos TV · escolheu {0}",
+"✓ Anotado: no se vio tele":"✓ Anotado: não vimos TV",
+"Corregir (código)":"Corrigir (código)",
+"Anotar la tele de hoy":"Anotar a TV de hoje",
+"📺 elige <b>{0}</b>":"📺 escolhe <b>{0}</b>",
+"sin tele":"sem TV",
+"Los próximos días":"Os próximos dias",
+"Lo que pasó":"O que aconteceu",
+"Todavía no hay días anotados.":"Ainda não há dias anotados.",
+" · tocaba {0}":" · era a vez de {0}",
+"no se vio":"não vimos",
+"📺 eligió <b>{0}</b>":"📺 escolheu <b>{0}</b>",
+"sin anotar":"sem anotar",
+"anotar":"anotar",
+"🎮 juego":"🎮 jogo",
+"Corregir la tele":"Corrigir a TV",
+"Papá o mamá: ingresá el código para cambiar lo anotado del {0}.":"Papai ou mamãe: digite o código para mudar o que foi anotado de {0}.",
+"Corregir marcas":"Corrigir marcações",
+"Papá o mamá: ingresá el código para corregir \"{0}\" de {1}.":"Papai ou mamãe: digite o código para corrigir \"{0}\" de {1}.",
+"Corregir: {0}":"Corrigir: {0}",
+"{0} tiene <b>{1}</b> marca {2}. ¿Cuántas querés quitar?":"{0} tem <b>{1}</b> marcação {2}. Quantas você quer tirar?",
+"{0} tiene <b>{1}</b> marcas {2}. ¿Cuántas querés quitar?":"{0} tem <b>{1}</b> marcações {2}. Quantas você quer tirar?",
+"hoy":"hoje",
+"el {0}":"em {0}",
+"Quitar una menos":"Tirar uma a menos",
+"Quitar una más":"Tirar uma a mais",
+"Quitar":"Tirar",
+"Queda {0} marca. El saldo de {1} pasa de {2} a {3}.":"Fica {0} marcação. O saldo de {1} passa de {2} para {3}.",
+"Quedan {0} marcas. El saldo de {1} pasa de {2} a {3}.":"Ficam {0} marcações. O saldo de {1} passa de {2} para {3}.",
+"Empezar de cero":"Começar do zero",
+"Papá o mamá: ingresá el código.":"Papai ou mamãe: digite o código.",
+"Los puntos vuelven a cero <b>sin borrar el historial</b>: queda anotado y se puede deshacer.":"Os pontos voltam a zero <b>sem apagar o histórico</b>: fica anotado e dá para desfazer.",
+"¿Desde cuándo se cuenta?":"A partir de quando conta?",
+"Desde hoy a las 0:00 (lo marcado hoy sigue valiendo)":"Desde hoje às 0:00 (o que foi marcado hoje continua valendo)",
+"Desde ahora (todo lo de hasta este momento)":"Desde agora (tudo até este momento)",
+"{0}: {1} → <b>{2}</b> puntos":"{0}: {1} → <b>{2}</b> pontos",
+"Listo: empiezan de cero {0}.":"Pronto: começam do zero {0}.",
+"No se pudo ({0}). ¿Se publicaron las reglas v6?":"Não foi possível ({0}). As regras v6 foram publicadas?",
+"Nombre":"Nome",
+"Sólo {0}":"Só {0}",
+"Ícono":"Ícone",
+"Puntos":"Pontos",
+"Cuántas veces":"Quantas vezes",
+"Para quién":"Para quem",
+"1 vez por día":"1 vez por dia",
+"Cada vez":"Cada vez",
+"Personal (no se hace «juntos», como la higiene)":"Pessoal (não se faz «junto», como a higiene)",
+"Cuentas con acceso":"Contas com acesso",
+" · apagada":" · desligada",
+"Activar":"Ativar",
+"Apagar":"Desligar",
+"Todavía no hay otras cuentas.":"Ainda não há outras contas.",
+"Una sola cuenta alcanza para toda la casa. Sólo si querés otra: creala en Firebase → Authentication, copiá su UID y cargalo acá.":"Uma única conta basta para a casa toda. Só se quiser outra: crie no Firebase → Authentication, copie o UID e cadastre aqui.",
+"Dar acceso":"Dar acesso",
+"Completá el UID y el nombre.":"Preencha o UID e o nome.",
+"Listo: {0} ya puede entrar.":"Pronto: {0} já pode entrar.",
+"No se pudo: {0}":"Não foi possível: {0}",
+"No se pudo cambiar: {0}":"Não foi possível alterar: {0}",
+"Editar actividades y premios":"Editar atividades e prêmios",
+"Chicos":"Crianças",
+"Tareas (ícono, nombre, puntos; negativo descuenta)":"Tarefas (ícone, nome, pontos; negativo desconta)",
+"+ Agregar tarea":"+ Adicionar tarefa",
+"Premios (puntos de cada uno → premio)":"Prêmios (pontos de cada um → prêmio)",
+"+ Agregar nivel":"+ Adicionar nível",
+"Días de videojuegos":"Dias de videogame",
+"Desde":"Desde",
+"Cada cuántos días":"A cada quantos dias",
+"Código nuevo de papá o mamá (4 números; dejalo vacío para no cambiarlo)":"Novo código do papai ou da mamãe (4 números; deixe vazio para não mudar)",
+"El código debe tener 4 números.":"O código deve ter 4 números.",
+"No se pudo guardar: {0}":"Não foi possível salvar: {0}",
+"Editar actividades":"Editar atividades",
+"Papá o mamá: ingresá el código para cambiar actividades, premio y chicos.":"Papai ou mamãe: digite o código para mudar atividades, prêmio e crianças.",
+"Instalar en el iPhone":"Instalar no iPhone",
+"Tocá el botón Compartir de Safari y elegí «Agregar a inicio». Queda como una app más.":"Toque no botão Compartilhar do Safari e escolha «Adicionar à Tela de Início». Fica como um app a mais.",
+"Entendido":"Entendi",
+"Mail o contraseña incorrectos.":"E-mail ou senha incorretos.",
+"Ese mail no tiene cuenta en esta app.":"Esse e-mail não tem conta neste app.",
+"Revisá el mail.":"Confira o e-mail.",
+"Demasiados intentos. Esperá unos minutos.":"Tentativas demais. Espere alguns minutos.",
+"No hay conexión.":"Sem conexão.",
+"Completá el mail y la contraseña.":"Preencha o e-mail e a senha.",
+"No se pudo entrar ({0}).":"Não foi possível entrar ({0}).",
+"✨ Hay una versión nueva de Casa de Puntos":"✨ Há uma versão nova da Casa de Pontos",
+"Actualizar":"Atualizar",
+"Actualizando…":"Atualizando…",
+"Casa de Puntos":"Casa de Pontos",
+"Quitar ✕":"Tirar ✕",
+"Quitar tarea":"Remover tarefa"
+};
+var PRAISE_PT = ["Genial!", "Muito bem!", "Que craque!", "Você é um campeão!", "É isso aí!", "Imparável!", "Muito bom!", "Super!", "Golaço!", "Uau!", "Que ajuda!", "Grande equipe!"];
+var LANG = lsGet('cp.lang') || (/^pt/i.test(navigator.language || '') ? 'pt' : 'es');
+var LOC = 'es-AR';
+function aplicarIdioma() { LOC = LANG === 'pt' ? 'pt-BR' : 'es-AR'; document.documentElement.lang = LANG === 'pt' ? 'pt-BR' : 'es'; document.title = LANG === 'pt' ? 'Casa de Pontos' : 'Casa de Puntos' }
+aplicarIdioma();
+function T(s) { var a = arguments, r = (LANG === 'pt' && PT[s]) || s; return r.replace(/\{(\d)\}/g, function (_, i) { return a[+i + 1] }) }
+function TD(s) { return (LANG === 'pt' && PT[s]) || s }
+var MESES_PT = { ene: 'jan', feb: 'fev', may: 'mai', sep: 'set', oct: 'out', dic: 'dez' };
+function nombreMov(n) {
+  n = String(n || ''); if (LANG !== 'pt') return n;
+  var j = /^(.*) \(juntos\)$/.exec(n); if (j) return nombreMov(j[1]) + ' (juntos)';
+  var p = /^(Premio|Se deshizo|Corrección): (.*)$/.exec(n); if (p) return T(p[1] + ': {0}', nombreMov(p[2]));
+  var z = /^Empezamos de cero \((.*)\)$/.exec(n);
+  if (z) return TD('Empezamos de cero') + ' (' + z[1].replace(/^desde el (.*) a las (.*)$/, 'desde $1 às $2').replace(/\b(ene|feb|may|sep|oct|dic)\b/g, function (m) { return MESES_PT[m] }) + ')';
+  return TD(n);
+}
 
 /* ---------- las actividades de la casa (se cargan solas la primera vez que entra un adulto) ---------- */
 var DEFAULTS = {
@@ -344,24 +612,24 @@ function mensajeEquipo(k) {
   var g = goal(), ks = kids(), otros = ks.filter(function (x) { return x.id !== k.id }), p0 = premios()[0];
   var faltan = otros.filter(function (x) { return saldo(x.id) < g });
   var listos = ks.filter(function (x) { return saldo(x.id) >= g });
-  var nombres = function (l) { return l.map(function (x) { return x.name }).join(' y ') };
+  var nombres = function (l) { return l.map(function (x) { return x.name }).join(T(' y ')) };
   var juego = esDiaDeJuego(today());
   if (todosListos()) {
     var alc = premiosAlcanzados(), mejor = alc[alc.length - 1], prox = premios().find(function (x) { return x.pts > mejor.pts });
-    return juego ? '🎉 ¡Todos llegaron! Hoy pueden canjear <b>' + esc(mejor.texto) + '</b>' + (prox ? ' (o seguir juntando: con ' + fmt(prox.pts) + ' es ' + esc(prox.texto) + ')' : '') + '.'
-      : '🎉 ¡Todos llegaron a ' + fmt(mejor.pts) + '! Hoy no se juega: mañana canjean ' + esc(mejor.texto) + (prox ? '. Si llegan a ' + fmt(prox.pts) + ', ' + esc(prox.texto) : '') + '.';
+    return juego ? T('🎉 ¡Todos llegaron! Hoy pueden canjear <b>{0}</b>', esc(TD(mejor.texto))) + (prox ? T(' (o seguir juntando: con {0} es {1})', fmt(prox.pts), esc(TD(prox.texto))) : '') + '.'
+      : T('🎉 ¡Todos llegaron a {0}! Hoy no se juega: mañana canjean {1}', fmt(mejor.pts), esc(TD(mejor.texto))) + (prox ? T('. Si llegan a {0}, {1}', fmt(prox.pts), esc(TD(prox.texto))) : '') + '.';
   }
-  if (saldo(k.id) >= g) return '🤝 ¡Llegaste! Tu misión ahora: ayudar a <b>' + esc(nombres(faltan)) + '</b> a juntar los puntos que faltan (' + fmt(Math.max.apply(null, faltan.map(function (x) { return g - saldo(x.id) }))) + ') para jugar juntos.';
-  if (listos.length) return '🤝 <b>' + esc(nombres(listos)) + '</b> ya llegó y te va a ayudar. A vos te faltan <b>' + fmt(g - saldo(k.id)) + '</b>.';
-  return 'Cuando <b>todos</b> lleguen a ' + fmt(g) + ' puntos juegan juntos ' + esc(p0.texto) + premios().slice(1).map(function (x) { return '; con ' + fmt(x.pts) + ', ' + esc(x.texto) }).join('') + '.';
+  if (saldo(k.id) >= g) return T('🤝 ¡Llegaste! Tu misión ahora: ayudar a <b>{0}</b> a juntar los puntos que faltan ({1}) para jugar juntos.', esc(nombres(faltan)), fmt(Math.max.apply(null, faltan.map(function (x) { return g - saldo(x.id) }))));
+  if (listos.length) return T('🤝 <b>{0}</b> ya llegó y te va a ayudar. A vos te faltan <b>{1}</b>.', esc(nombres(listos)), fmt(g - saldo(k.id)));
+  return T('Cuando <b>todos</b> lleguen a {0} puntos juegan juntos {1}', fmt(g), esc(TD(p0.texto))) + premios().slice(1).map(function (x) { return T('; con {0}, {1}', fmt(x.pts), esc(TD(x.texto))) }).join('') + '.';
 }
 function etiquetaDia(d) {
-  if (d === today()) return 'Hoy';
+  if (d === today()) return T('Hoy');
   var man = new Date(); man.setDate(man.getDate() + 1);
-  if (d === man.getFullYear() + '-' + String(man.getMonth() + 1).padStart(2, '0') + '-' + String(man.getDate()).padStart(2, '0')) return 'Mañana';
+  if (d === man.getFullYear() + '-' + String(man.getMonth() + 1).padStart(2, '0') + '-' + String(man.getDate()).padStart(2, '0')) return T('Mañana');
   var ayer = new Date(); ayer.setDate(ayer.getDate() - 1);
-  if (d === ayer.getFullYear() + '-' + String(ayer.getMonth() + 1).padStart(2, '0') + '-' + String(ayer.getDate()).padStart(2, '0')) return 'Ayer';
-  return new Date(d + 'T12:00:00').toLocaleDateString('es-AR', { weekday: 'short', day: 'numeric', month: 'short' });
+  if (d === ayer.getFullYear() + '-' + String(ayer.getMonth() + 1).padStart(2, '0') + '-' + String(ayer.getDate()).padStart(2, '0')) return T('Ayer');
+  return new Date(d + 'T12:00:00').toLocaleDateString(LOC, { weekday: 'short', day: 'numeric', month: 'short' });
 }
 function diasRecientes() {
   var out = [], d = new Date();
@@ -442,7 +710,7 @@ var EFFECTS = {
 var lastFx = '';
 function celebrate(t) {
   var c = document.createElement('div'); c.className = 'cheer';
-  c.innerHTML = '<span class="ci">' + esc(t.icon) + '</span><span class="ct">' + esc(pick(PRAISE)) + '</span>';
+  c.innerHTML = '<span class="ci">' + esc(t.icon) + '</span><span class="ct">' + esc(pick(LANG === 'pt' ? PRAISE_PT : PRAISE)) + '</span>';
   document.body.appendChild(c); setTimeout(function () { c.remove() }, 1700);
   if (reduce) return;
   var names = Object.keys(EFFECTS).filter(function (n) { return n !== lastFx });
@@ -450,7 +718,7 @@ function celebrate(t) {
 }
 function lament(t, x, y) {
   var c = document.createElement('div'); c.className = 'cheer sad';
-  c.innerHTML = '<span class="ci">' + esc(t.icon) + '</span><span class="ct">' + 'Gracias por contarlo' + '</span>';
+  c.innerHTML = '<span class="ci">' + esc(t.icon) + '</span><span class="ct">' + esc(T('Gracias por contarlo')) + '</span>';
   document.body.appendChild(c); setTimeout(function () { c.remove() }, 1700);
   burst(x, y, 18, 4, ['#8d93b8', '#b9bdd6', '#6f7599']); floatText(x, y, sgn(t.pts), 'neg'); beep([330, 262], 'sawtooth');
 }
@@ -471,29 +739,29 @@ function pantallaSimple(html) { $('#app').innerHTML = '<div class="wrap"><div cl
 
 function render() {
   if (!user) {
-    pantallaSimple('<h1>Casa de Puntos</h1><p class="muted">Entrá con tu cuenta para ver y sumar puntos. La cuenta la da de alta Mauro.</p>' +
-      '<label class="field">Mail<input id="lgMail" type="text" inputmode="email" autocomplete="username" autocapitalize="off"></label>' +
-      '<label class="field">Contraseña<input id="lgPass" type="password" autocomplete="current-password"></label>' +
-      '<div class="err" id="lgErr"></div><button class="btn primary big" data-act="login">Entrar</button>' + pie());
+    pantallaSimple('<h1>' + T('Casa de Puntos') + '</h1><p class="muted">' + T('Entrá con tu cuenta para ver y sumar puntos. La cuenta la da de alta Mauro.') + '</p>' +
+      '<label class="field">' + T('Mail') + '<input id="lgMail" type="text" inputmode="email" autocomplete="username" autocapitalize="off"></label>' +
+      '<label class="field">' + T('Contraseña') + '<input id="lgPass" type="password" autocomplete="current-password"></label>' +
+      '<div class="err" id="lgErr"></div><button class="btn primary big" data-act="login">' + T('Entrar') + '</button>' + pie());
     return;
   }
-  if (!fichaLista) { pantallaSimple('<h1>Casa de Puntos</h1><p class="muted">Conectando…</p>' + pie()); return }
+  if (!fichaLista) { pantallaSimple('<h1>' + T('Casa de Puntos') + '</h1><p class="muted">' + T('Conectando…') + '</p>' + pie()); return }
   if (!ficha || ficha.activo === false) {
-    pantallaSimple('<h1>Esta cuenta todavía no tiene permiso</h1><p class="muted">Pedile a Mauro que la active y pasale este código:</p>' +
-      '<div class="code" id="uidTxt">' + esc(user.uid) + '</div><div class="btns"><button class="btn" data-act="copyuid">Copiar código</button></div>' +
-      '<p class="muted small">¿Sos el dueño de la app? Si es tu primera vez, activá tu cuenta:</p>' +
-      '<div class="err" id="actErr"></div><button class="btn primary" data-act="activar">Soy el dueño: activar mi cuenta</button>' + pie());
+    pantallaSimple('<h1>' + T('Esta cuenta todavía no tiene permiso') + '</h1><p class="muted">' + T('Pedile a Mauro que la active y pasale este código:') + '</p>' +
+      '<div class="code" id="uidTxt">' + esc(user.uid) + '</div><div class="btns"><button class="btn" data-act="copyuid">' + T('Copiar código') + '</button></div>' +
+      '<p class="muted small">' + T('¿Sos el dueño de la app? Si es tu primera vez, activá tu cuenta:') + '</p>' +
+      '<div class="err" id="actErr"></div><button class="btn primary" data-act="activar">' + T('Soy el dueño: activar mi cuenta') + '</button>' + pie());
     return;
   }
-  if (!cfg) { pantallaSimple('<h1>Casa de Puntos</h1><p class="muted">Cargando las actividades…</p>' + pie()); return }
+  if (!cfg) { pantallaSimple('<h1>' + T('Casa de Puntos') + '</h1><p class="muted">' + T('Cargando las actividades…') + '</p>' + pie()); return }
   if (vista === 'cal') return renderCal();
-  var k = kidActual(); if (!k) { pantallaSimple('<p>Agregá un chico desde Configuración.</p>' + pie()); return }
+  var k = kidActual(); if (!k) { pantallaSimple('<p>' + T('Agregá un chico desde Configuración.') + '</p>' + pie()); return }
   var td = today(), g = goal(), pts = saldo(k.id), listo = pts >= g;
   var lista = visibles(k);
   var hechasHoy = lista.filter(function (t) { return t.pts > 0 && vecesHoy(k.id, t.id) > 0 }).length;
   var totalHoy = lista.filter(function (t) { return t.pts > 0 }).length;
-  var pips = '', T = tope(), hitos = premios().map(function (x) { return x.pts - 1 });
-  for (var i = 0; i < T; i++) {
+  var pips = '', Tp = tope(), hitos = premios().map(function (x) { return x.pts - 1 });
+  for (var i = 0; i < Tp; i++) {
     var f = Math.max(0, Math.min(1, pts - i));
     pips += '<div class="pip' + (f >= 1 ? ' on' : '') + (hitos.indexOf(i) >= 0 ? ' hito' : '') + (anim.pip === i ? ' new' : '') + '" style="--f:' + f + '">' + (f >= 1 ? '★' : '') + '</div>';
   }
@@ -502,11 +770,11 @@ function render() {
   }).join('') + '</div>';
 
   var hoyJuego = esDiaDeJuego(today()), T2 = tope(), pg = goal() / T2 * 100;
-  var equipo = '<section class="equipo"><h2>Jugar juntos <span class="chip ' + (hoyJuego ? 'pts' : 'timon') + '">' + (hoyJuego ? '🎮 hoy se juega' : '📦 hoy se junta para mañana') + '</span></h2>' + kids().map(function (x) {
+  var equipo = '<section class="equipo"><h2>' + T('Jugar juntos') + ' <span class="chip ' + (hoyJuego ? 'pts' : 'timon') + '">' + (hoyJuego ? T('🎮 hoy se juega') : T('📦 hoy se junta para mañana')) + '</span></h2>' + kids().map(function (x) {
     var sx = saldo(x.id), pct = Math.max(0, Math.min(100, sx / T2 * 100));
     return '<div class="eq-row"><span class="eq-n">' + esc(x.name) + '</span><div class="bar" style="--hito:' + pg + '%"><i style="width:' + pct + '%;background:' + kcolor(x) + '"></i></div><span class="eq-v">' + fmt(sx) + '/' + fmt(T2) + (sx >= T2 ? ' ✓✓' : sx >= goal() ? ' ✓' : '') + '</span></div>';
   }).join('') + '<p class="eq-msg">' + mensajeEquipo(k) + '</p>' +
-    (hoyJuego ? premiosAlcanzados().map(function (x) { return '<button class="redeem ready" data-act="entregar" data-pts="' + x.pts + '">🎮 Canjear ' + esc(x.texto) + ' (' + fmt(x.pts) + ' cada uno)</button>' }).reverse().join('') : '') +
+    (hoyJuego ? premiosAlcanzados().map(function (x) { return '<button class="redeem ready" data-act="entregar" data-pts="' + x.pts + '">' + T('🎮 Canjear {0} ({1} cada uno)', esc(TD(x.texto)), fmt(x.pts)) + '</button>' }).reverse().join('') : '') +
     '</section>';
 
   var tareasH = lista.map(function (t) {
@@ -515,23 +783,23 @@ function render() {
        en alerta. Una actividad «cada vez» lleva siempre el contador de cuántas veces se marcó hoy, y desde la tercera se pinta de aviso. */
     var multi = unaVez && n > 1, contar = (!unaVez && n > 0) || multi;
     var cls = 'task' + (t.especial ? ' especial' : '') + (pen ? ' pen' : '') + (unaVez && hecha ? ' done' : '') + (multi ? ' multi' : '') + (anim.flash === t.id ? ' flash' : '');
-    var sub = multi ? 'Marcada ' + n + ' veces hoy' : (unaVez && hecha) ? 'Hecho hoy' : sgn(t.pts) + (Math.abs(t.pts) === 1 ? ' punto' : ' puntos') + (!unaVez ? ' · cada vez' : '');
-    var cnt = contar ? '<span class="cnt' + (pen ? ' neg' : '') + (n >= 3 || multi ? ' mucho' : '') + '" role="img" aria-label="Marcada ' + n + (n === 1 ? ' vez' : ' veces') + ' hoy">×' + n + '</span>' : '';
-    return '<button class="' + cls + '" data-act="task" data-id="' + esc(t.id) + '"><span class="ico">' + esc(t.icon) + '</span><span class="nm">' + esc(t.name) + '</span><span class="tp">' + sub + '</span>' +
+    var sub = multi ? T('Marcada {0} veces hoy', n) : (unaVez && hecha) ? T('Hecho hoy') : sgn(t.pts) + (Math.abs(t.pts) === 1 ? T(' punto') : T(' puntos')) + (!unaVez ? T(' · cada vez') : '');
+    var cnt = contar ? '<span class="cnt' + (pen ? ' neg' : '') + (n >= 3 || multi ? ' mucho' : '') + '" role="img" aria-label="' + T(n === 1 ? 'Marcada {0} vez hoy' : 'Marcada {0} veces hoy', n) + '">×' + n + '</span>' : '';
+    return '<button class="' + cls + '" data-act="task" data-id="' + esc(t.id) + '"><span class="ico">' + esc(t.icon) + '</span><span class="nm">' + esc(TD(t.name)) + '</span><span class="tp">' + sub + '</span>' +
       cnt + '</button>';
   }).join('');
 
   var log = activos().filter(function (m) { return m.kid === k.id && N.cuenta(m) }).sort(function (a, b) { return b.ms - a.ms }).slice(0, 8).map(function (m) {
-    var texto = m.tipo === 'premio' ? '🎮 ' + esc(m.nombre || 'Premio') : m.tipo === 'ajuste' ? '↺ ' + esc(m.nombre || 'Empezamos de cero') : esc(m.nombre || m.task || '');
-    var hora = new Date(m.ms).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' });
+    var texto = m.tipo === 'premio' ? '🎮 ' + esc(nombreMov(m.nombre || 'Premio')) : m.tipo === 'ajuste' ? '↺ ' + esc(nombreMov(m.nombre || 'Empezamos de cero')) : esc(nombreMov(m.nombre || m.task || ''));
+    var hora = new Date(m.ms).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' });
     return '<li class="mov"><span class="mov-h">' + esc(etiquetaDia(m.dia || today())) + ' · ' + esc(hora) + '</span>' +
       '<span class="mov-n' + (m.tipo === 'premio' ? ' prize' : '') + '">' + texto + ' <b class="' + (m.pts < 0 ? 'neg' : 'pos') + '">' + sgn(m.pts) + '</b></span>' +
-      '<button class="mov-x" data-act="undo" data-id="' + m.id + '" aria-label="Deshacer ' + esc(m.nombre || '') + '" title="Deshacer (con el código)">✕</button></li>';
-  }).join('') || '<li class="empty">Todavía no hay movimientos.</li>';
+      '<button class="mov-x" data-act="undo" data-id="' + m.id + '" aria-label="' + esc(T('Deshacer {0}', nombreMov(m.nombre || ''))) + '" title="' + esc(T('Deshacer (con el código)')) + '">✕</button></li>';
+  }).join('') || '<li class="empty">' + T('Todavía no hay movimientos.') + '</li>';
 
   var auditoria = '';
   if (!auditAbierta()) {
-    auditoria = '<section class="log audit"><h2>Auditoría de ' + esc(k.name) + '</h2><p class="muted small">Para ver las marcas de cada día y corregirlas hace falta el código de papá o mamá.</p><button class="btn" data-act="abrir-audit">🔒 Abrir auditoría</button></section>';
+    auditoria = '<section class="log audit"><h2>' + T('Auditoría de {0}', esc(k.name)) + '</h2><p class="muted small">' + T('Para ver las marcas de cada día y corregirlas hace falta el código de papá o mamá.') + '</p><button class="btn" data-act="abrir-audit">' + T('🔒 Abrir auditoría') + '</button></section>';
   } else {
     var dias = diasRecientes(); if (!auditDia || dias.indexOf(auditDia) < 0) auditDia = dias[0];
     var porTarea = {}, orden = [];
@@ -542,38 +810,39 @@ function render() {
     var totalDia = orden.reduce(function (a, t) { return a + porTarea[t].total }, 0);
     var filas = orden.map(function (t) {
       var g2 = porTarea[t], cf = tasks().find(function (x) { return x.id === t });
-      return '<li><span>' + esc((cf && cf.icon) || '•') + ' ' + esc(g2.nombre || t) + ' <b>×' + g2.n + '</b></span><span>' + sgn(g2.total) + ' <button class="mini" data-act="corregir" data-task="' + esc(t) + '">corregir</button></span></li>';
-    }).join('') || '<li class="empty">Sin marcas ese día.</li>';
-    auditoria = '<section class="log audit"><h2>Auditoría de ' + esc(k.name) + '</h2>' +
-      '<label class="field">Día<select id="auditDia">' + dias.map(function (d) { return '<option value="' + d + '"' + (d === auditDia ? ' selected' : '') + '>' + esc(etiquetaDia(d)) + '</option>' }).join('') + '</select></label>' +
-      '<ul>' + filas + '</ul><div class="aud-total">Total del día: <b>' + sgn(totalDia) + '</b> puntos</div>' +
-      '<div class="btns"><button class="btn" data-act="reinicio">↺ Empezar de cero</button><button class="btn" data-act="cerrar-audit">🔓 Cerrar auditoría</button></div></section>';
+      return '<li><span>' + esc((cf && cf.icon) || '•') + ' ' + esc(nombreMov(g2.nombre || t)) + ' <b>×' + g2.n + '</b></span><span>' + sgn(g2.total) + ' <button class="mini" data-act="corregir" data-task="' + esc(t) + '">' + T('corregir') + '</button></span></li>';
+    }).join('') || '<li class="empty">' + T('Sin marcas ese día.') + '</li>';
+    auditoria = '<section class="log audit"><h2>' + T('Auditoría de {0}', esc(k.name)) + '</h2>' +
+      '<label class="field">' + T('Día') + '<select id="auditDia">' + dias.map(function (d) { return '<option value="' + d + '"' + (d === auditDia ? ' selected' : '') + '>' + esc(etiquetaDia(d)) + '</option>' }).join('') + '</select></label>' +
+      '<ul>' + filas + '</ul><div class="aud-total">' + T('Total del día: <b>{0}</b> puntos', sgn(totalDia)) + '</div>' +
+      '<div class="btns"><button class="btn" data-act="reinicio">' + T('↺ Empezar de cero') + '</button><button class="btn" data-act="cerrar-audit">' + T('🔓 Cerrar auditoría') + '</button></div></section>';
   }
   $('#app').innerHTML = '<div class="wrap">' +
     cabecera() +
     kidsH + equipo +
     '<section class="board">' +
-      '<div class="board-top"><div class="score"><span class="n' + (pts < 0 ? ' neg' : '') + (anim.bump ? ' bump' : '') + '">' + fmt(pts) + '</span><span class="l">puntos de ' + esc(k.name) + '</span></div>' +
-      '<span class="today">Hoy: ' + hechasHoy + ' de ' + totalHoy + ' tareas</span></div>' +
-      '<div class="pips" style="--goal:' + Math.min(10, T) + '">' + pips + '</div>' +
+      '<div class="board-top"><div class="score"><span class="n' + (pts < 0 ? ' neg' : '') + (anim.bump ? ' bump' : '') + '">' + fmt(pts) + '</span><span class="l">' + T('puntos de {0}', esc(k.name)) + '</span></div>' +
+      '<span class="today">' + T('Hoy: {0} de {1} tareas', hechasHoy, totalHoy) + '</span></div>' +
+      '<div class="pips" style="--goal:' + Math.min(10, Tp) + '">' + pips + '</div>' +
       '<div class="goal-line">' + (function () {
         var sig = premios().find(function (x) { return pts < x.pts }), ya = premios().filter(function (x) { return pts >= x.pts }).pop();
-        if (!sig) return '¡Ya tenés para <strong>' + esc(ya.texto) + '</strong>! Lo que sumes de más queda para la próxima.';
-        return (ya ? '¡Ya tenés para ' + esc(ya.texto) + '! ' : '') + 'Faltan <strong>' + fmt(sig.pts - pts) + '</strong> para <strong>' + esc(sig.texto) + '</strong> (' + fmt(sig.pts) + ' puntos)';
+        if (!sig) return T('¡Ya tenés para <strong>{0}</strong>! Lo que sumes de más queda para la próxima.', esc(TD(ya.texto)));
+        return (ya ? T('¡Ya tenés para {0}! ', esc(TD(ya.texto))) : '') + T('Faltan <strong>{0}</strong> para <strong>{1}</strong> ({2} puntos)', fmt(sig.pts - pts), esc(TD(sig.texto)), fmt(sig.pts));
       })() + '</div>' +
     '</section>' +
-    '<a class="escuela" href="' + ESCUELA + '?chico=' + encodeURIComponent(k.name) + '&amp;desde=puntos"><span class="ico">📘</span><span class="tx"><b>La ficha de hoy</b><span>La actividad de la escuela de ' + esc(k.name) + ' para hoy</span></span><span class="ir">→</span></a>' +
-    '<div class="tasks-head"><h2>Tareas de hoy</h2><span>' + 'Tocá la que hiciste' + '</span></div>' +
+    '<a class="escuela" href="' + ESCUELA + '?chico=' + encodeURIComponent(k.name) + '&amp;desde=puntos"><span class="ico">📘</span><span class="tx"><b>' + T('La ficha de hoy') + '</b><span>' + T('La actividad de la escuela de {0} para hoy', esc(k.name)) + '</span></span><span class="ir">→</span></a>' +
+    '<div class="tasks-head"><h2>' + T('Tareas de hoy') + '</h2><span>' + T('Tocá la que hiciste') + '</span></div>' +
     '<div class="tasks">' + tareasH + '</div>' +
-    '<section class="log"><h2>Últimos movimientos de ' + esc(k.name) + '</h2><ul>' + log + '</ul></section>' + auditoria +
+    '<section class="log"><h2>' + T('Últimos movimientos de {0}', esc(k.name)) + '</h2><ul>' + log + '</ul></section>' + auditoria +
     pie() + '</div>';
   anim = { pip: -1, bump: false, flash: null };
 }
 function pie() {
-  var perm = window.CasaNativa ? '<button data-act="permisos">Permisos del teléfono</button>' : '';
-  var inst = window.CasaNativa ? '' : installEvt ? '<button data-act="instalar">Instalar en el teléfono</button>' : (esIOS() && !standalone() ? '<button data-act="instalar-ios">Instalar en el teléfono</button>' : '');
-  return '<div class="foot"><span>' + (user ? esc((ficha && ficha.nombre) || user.email) : 'Sin sesión') + (errorDatos ? ' · ' + esc(errorDatos) : '') + '</span>' +
-    inst + perm + (user ? '<button data-act="logout">Salir</button>' : '') + '<span class="ver">' + VERSION + '</span></div>';
+  var perm = window.CasaNativa ? '<button data-act="permisos">' + T('Permisos del teléfono') + '</button>' : '';
+  var inst = window.CasaNativa ? '' : installEvt ? '<button data-act="instalar">' + T('Instalar en el teléfono') + '</button>' : (esIOS() && !standalone() ? '<button data-act="instalar-ios">' + T('Instalar en el teléfono') + '</button>' : '');
+  var idioma = '<button data-act="lang" lang="' + (LANG === 'pt' ? 'es' : 'pt-BR') + '">🌐 ' + (LANG === 'pt' ? 'Español' : 'Português') + '</button>';
+  return '<div class="foot"><span>' + (user ? esc((ficha && ficha.nombre) || user.email) : T('Sin sesión')) + (errorDatos ? ' · ' + esc(T(errorDatos)) : '') + '</span>' +
+    idioma + inst + perm + (user ? '<button data-act="logout">' + T('Salir') + '</button>' : '') + '<span class="ver">' + VERSION + '</span></div>';
 }
 function esIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) }
 function standalone() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true }
@@ -591,13 +860,13 @@ function closeModal() { $('#modalRoot').innerHTML = '' }
 
 var APK = 'https://github.com/maurogasta-crypto/casapuntos/releases/download/ultimo/CasaDePuntos.apk';
 function apkVieja() {
-  var m = openModal('<h2>📘 Falta actualizar la app</h2><p>Esta app del teléfono es la de antes y todavía no sabe abrir la ficha de la escuela.</p>' +
-    '<p>Un adulto la actualiza una vez: abrí esta dirección en Chrome, bajá la app e instalala encima (no se pierde nada).</p>' +
+  var m = openModal('<h2>' + T('📘 Falta actualizar la app') + '</h2><p>' + T('Esta app del teléfono es la de antes y todavía no sabe abrir la ficha de la escuela.') + '</p>' +
+    '<p>' + T('Un adulto la actualiza una vez: abrí esta dirección en Chrome, bajá la app e instalala encima (no se pierde nada).') + '</p>' +
     '<p style="word-break:break-all;font-weight:800">' + esc(APK) + '</p>' +
-    '<div class="btns"><button class="btn primary" id="apkCopiar">Copiar la dirección</button><button class="btn" id="apkNo">Listo</button></div>');
+    '<div class="btns"><button class="btn primary" id="apkCopiar">' + T('Copiar la dirección') + '</button><button class="btn" id="apkNo">' + T('Listo') + '</button></div>');
   $('#apkNo', m).onclick = closeModal;
   $('#apkCopiar', m).onclick = function () {
-    try { navigator.clipboard.writeText(APK).then(function () { aviso_ok('Dirección copiada') }, function () { }) } catch (er) { }
+    try { navigator.clipboard.writeText(APK).then(function () { aviso_ok(T('Dirección copiada')) }, function () { }) } catch (er) { }
   };
 }
 
@@ -617,17 +886,17 @@ function verificarPin(t) {
 }
 function askPin(title, text, onOk) {
   var m = openModal('<h2>' + esc(title) + '</h2><p>' + esc(text) + '</p>' +
-    '<input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="Código de papá o mamá">' +
+    '<input id="pinIn" class="pin" type="password" inputmode="numeric" autocomplete="off" maxlength="4" aria-label="' + esc(T('Código de papá o mamá')) + '">' +
     '<div class="err" id="pinErr"></div>' +
-    '<div class="btns"><button class="btn" id="pinNo">Cancelar</button><button class="btn primary" id="pinYes">Confirmar</button></div>');
+    '<div class="btns"><button class="btn" id="pinNo">' + T('Cancelar') + '</button><button class="btn primary" id="pinYes">' + T('Confirmar') + '</button></div>');
   var inp = $('#pinIn', m); inp.focus();
   function mal(msg) { $('#pinErr', m).textContent = msg; inp.value = ''; inp.classList.remove('shake'); void inp.offsetWidth; inp.classList.add('shake'); inp.focus() }
   function go() {
-    if (Date.now() < bloqueoHasta) return mal('Demasiados intentos. Esperá un momento.');
+    if (Date.now() < bloqueoHasta) return mal(T('Demasiados intentos. Esperá un momento.'));
     verificarPin(inp.value).then(function (r) {
-      if (r === null) return mal('Todavía no se cargó el código. Probá de nuevo en unos segundos.');
+      if (r === null) return mal(T('Todavía no se cargó el código. Probá de nuevo en unos segundos.'));
       if (r) { intentos = 0; closeModal(); onOk() }
-      else { intentos++; if (intentos >= 5) { bloqueoHasta = Date.now() + 30000; intentos = 0; mal('Código incorrecto. Esperá 30 segundos.') } else mal('Código incorrecto') }
+      else { intentos++; if (intentos >= 5) { bloqueoHasta = Date.now() + 30000; intentos = 0; mal(T('Código incorrecto. Esperá 30 segundos.')) } else mal(T('Código incorrecto')) }
     });
   }
   $('#pinYes', m).onclick = go; $('#pinNo', m).onclick = closeModal;
@@ -636,7 +905,7 @@ function askPin(title, text, onOk) {
 /* Con la auditoría abierta (2 minutos) las correcciones no vuelven a pedir el código. */
 function conCodigo(titulo, texto, fn) { if (auditAbierta()) fn(); else askPin(titulo, texto, fn) }
 function abrirAuditoria() {
-  askPin('Auditoría', 'Papá o mamá: ingresá el código para ver y corregir las marcas.', function () {
+  askPin(T('Auditoría'), T('Papá o mamá: ingresá el código para ver y corregir las marcas.'), function () {
     auditHasta = Date.now() + 120000; setTimeout(function () { if (!auditAbierta()) render() }, 121000); render();
   });
 }
@@ -647,7 +916,7 @@ function hacerTarea(id, btn) {
   if (!k || !t) return;
   var n = vecesHoy(k.id, id);
   if (t.pts > 0 && t.veces === 1 && n > 0) {
-    var r0 = btn.getBoundingClientRect(); floatText(r0.left + r0.width / 2, r0.top, 'Ya está hecha hoy');
+    var r0 = btn.getBoundingClientRect(); floatText(r0.left + r0.width / 2, r0.top, T('Ya está hecha hoy'));
     return;
   }
   var r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
@@ -655,10 +924,10 @@ function hacerTarea(id, btn) {
      Si fue juntos los puntos se reparten. En las de UNA vez sólo se ofrece con quien todavía no la hizo hoy. */
   var otros = (t.pts > 0 && !t.para && !t.personal) ? kids().filter(function (o) { return o.id !== k.id && (t.veces !== 1 || vecesHoy(o.id, id) === 0) }) : [];
   if (!otros.length) return registrarTarea([k], t, x, y);
-  var m = openModal('<h2>' + esc(t.icon) + ' ' + esc(t.name) + '</h2><p>¿Lo hiciste solo o con alguien?</p>' +
-    '<div class="quien-tele"><button class="btn primary" data-con="">Solo ' + esc(k.name) + ' (' + sgn(t.pts) + ')</button>' +
-    otros.map(function (o) { return '<button class="btn" data-con="' + esc(o.id) + '">Con ' + esc(o.name) + ' (' + sgn(Math.round(t.pts / 2 * 100) / 100) + ' cada uno)</button>' }).join('') +
-    '</div><div class="btns"><button class="btn" id="cnNo">Cancelar</button></div>');
+  var m = openModal('<h2>' + esc(t.icon) + ' ' + esc(TD(t.name)) + '</h2><p>' + T('¿Lo hiciste solo o con alguien?') + '</p>' +
+    '<div class="quien-tele"><button class="btn primary" data-con="">' + T('Solo {0} ({1})', esc(k.name), sgn(t.pts)) + '</button>' +
+    otros.map(function (o) { return '<button class="btn" data-con="' + esc(o.id) + '">' + T('Con {0} ({1} cada uno)', esc(o.name), sgn(Math.round(t.pts / 2 * 100) / 100)) + '</button>' }).join('') +
+    '</div><div class="btns"><button class="btn" id="cnNo">' + T('Cancelar') + '</button></div>');
   $('#cnNo', m).onclick = closeModal;
   m.addEventListener('click', function (e) {
     var bb = e.target.closest('[data-con]'); if (!bb) return;
@@ -683,18 +952,18 @@ function registrarTarea(quienes, t, x, y) {
 function entregarPremio(ptsNivel) {
   var pr = premios().find(function (x) { return x.pts === ptsNivel }) || premios()[0];
   if (!esDiaDeJuego(today()) || !premiosAlcanzados().some(function (x) { return x.pts === pr.pts })) return;
-  var ks = kids(), nombres = ks.map(function (x) { return x.name }).join(' y ');
-  askPin('Canjear: ' + pr.texto, 'Papá o mamá: ingresá el código para entregar ' + pr.texto + ' a ' + nombres + '. A cada uno se le descuentan ' + fmt(pr.pts) + ' puntos; lo que les sobre se queda.', function () {
+  var ks = kids(), nombres = ks.map(function (x) { return x.name }).join(T(' y '));
+  askPin(T('Canjear: {0}', TD(pr.texto)), T('Papá o mamá: ingresá el código para entregar {0} a {1}. A cada uno se le descuentan {2} puntos; lo que les sobre se queda.', TD(pr.texto), nombres, fmt(pr.pts)), function () {
     if (!premiosAlcanzados().some(function (x) { return x.pts === pr.pts })) return;
     ks.forEach(function (x) { nuevoMov({ tipo: 'premio', kid: x.id, pts: -pr.pts, nombre: 'Premio: ' + pr.texto }) });
     bigShower(); beep([523, 659, 784, 1047, 1319]);
-    var m = openModal('<div class="big-prize"><div class="em">🏆</div><h2>¡Premio entregado!</h2><p>' + esc(nombres) + ' ganaron ' + esc(pr.texto) + ' para jugar juntos. ¡A disfrutarlo!</p></div><div class="btns"><button class="btn primary" id="okBtn">Listo</button></div>');
+    var m = openModal('<div class="big-prize"><div class="em">🏆</div><h2>' + T('¡Premio entregado!') + '</h2><p>' + T('{0} ganaron {1} para jugar juntos. ¡A disfrutarlo!', esc(nombres), esc(TD(pr.texto))) + '</p></div><div class="btns"><button class="btn primary" id="okBtn">' + T('Listo') + '</button></div>');
     $('#okBtn', m).onclick = closeModal;
   });
 }
 function deshacerMov(id) {
   var m = movs.find(function (x) { return x.id === id }); if (!m) return;
-  conCodigo('¿Deshacer este movimiento?', 'Papá o mamá: ingresá el PIN para anular "' + (m.nombre || m.tipo) + '". Queda anotado en el registro.', function () {
+  conCodigo(T('¿Deshacer este movimiento?'), T('Papá o mamá: ingresá el PIN para anular "{0}". Queda anotado en el registro.', nombreMov(m.nombre || m.tipo)), function () {
     nuevoMov({ tipo: 'deshacer', kid: m.kid, pts: 0, deshace: id, nombre: 'Se deshizo: ' + (m.nombre || m.tipo) });
   });
 }
@@ -707,7 +976,7 @@ var ADULTOS_DEF = [{ id: 'flor', name: 'Flor' }, { id: 'mauro', name: 'Mauro' }]
 var teleDocs = {}, actividades = [], agendaTimon = [], vista = lsGet('cp.vista') || 'puntos', subCal = lsGet('cp.subcal') || 'tele';
 function teleCfg() { return (cfg && cfg.tele) || TELE_DEF }
 function personas() { return kids().concat((cfg && cfg.adultos) || ADULTOS_DEF) }
-function nombreDe(id) { if (id === 'todos') return 'los dos'; var p = personas().find(function (x) { return x.id === id }); return p ? p.name : (id || '') }
+function nombreDe(id) { if (id === 'todos') return T('los dos'); var p = personas().find(function (x) { return x.id === id }); return p ? p.name : (id || '') }
 function sumarDia(d, n) { var x = new Date(d + 'T12:00:00'); x.setDate(x.getDate() + n); return x.getFullYear() + '-' + String(x.getMonth() + 1).padStart(2, '0') + '-' + String(x.getDate()).padStart(2, '0') }
 function diasEntre(a, b) { return N.diasEntre(a, b) }
 function planTele(dia) { return N.planTele(teleCfg(), dia) }
@@ -718,10 +987,10 @@ function guardarTele(dia, visto, eligio) {
 }
 function anotarTele(dia) {
   var p = planTele(dia);
-  var m = openModal('<h2>' + (dia === today() ? 'La tele de hoy' : 'La tele del ' + esc(etiquetaDia(dia))) + '</h2>' +
-    '<p>' + (p.tele ? 'Tocaba tele y elegía <b>' + esc(nombreDe(p.elige)) + '</b>.' : 'Era un día sin tele.') + ' ¿Quién eligió?</p>' +
+  var m = openModal('<h2>' + (dia === today() ? T('La tele de hoy') : T('La tele del {0}', esc(etiquetaDia(dia)))) + '</h2>' +
+    '<p>' + (p.tele ? T('Tocaba tele y elegía <b>{0}</b>.', esc(nombreDe(p.elige))) : T('Era un día sin tele.')) + T(' ¿Quién eligió?') + '</p>' +
     '<div class="quien-tele">' + personas().map(function (x) { return '<button class="btn' + (p.tele && x.id === p.elige ? ' primary' : '') + '" data-eligio="' + esc(x.id) + '">' + esc(x.name) + '</button>' }).join('') + '</div>' +
-    '<div class="btns"><button class="btn" id="tvNo">No vimos tele</button><button class="btn" id="tvCancel">Cancelar</button></div>');
+    '<div class="btns"><button class="btn" id="tvNo">' + T('No vimos tele') + '</button><button class="btn" id="tvCancel">' + T('Cancelar') + '</button></div>');
   m.addEventListener('click', function (e) { var b = e.target.closest('[data-eligio]'); if (b) { guardarTele(dia, true, b.dataset.eligio); closeModal(); if (!reduce) burst(innerWidth / 2, innerHeight / 3, 30, 6) } });
   $('#tvNo', m).onclick = function () { guardarTele(dia, false); closeModal() };
   $('#tvCancel', m).onclick = closeModal;
@@ -729,26 +998,26 @@ function anotarTele(dia) {
 function teleHtml() {
   var hoy = today(), p = planTele(hoy), r = teleDocs[hoy];
   var hoyH = '<section class="board tele-hoy' + (p.tele ? ' si' : '') + '"><div class="tele-ico">' + (p.tele ? '📺' : '🚫') + '</div><div class="tele-txt">' +
-    (p.tele ? '<h2>Hoy hay tele</h2><p>Elige <b>' + esc(nombreDe(p.elige)) + '</b></p>' : '<h2>Hoy no hay tele</h2><p>Día ' + p.n + ' de ' + p.de + ' sin tele</p>') +
-    '<p>' + (esDiaDeJuego(hoy) ? '🎮 <b>Hoy hay videojuegos</b>' : '📦 Hoy no hay videojuegos: los puntos quedan para mañana') + '</p>' +
-    (r ? '<p class="tele-ok">' + (r.visto ? '✓ Se vio tele · eligió ' + esc(nombreDe(r.eligio)) : '✓ Anotado: no se vio tele') + '</p>' : '') + '</div>' +
-    (r ? '<button class="btn" data-act="tele-corregir" data-dia="' + hoy + '">Corregir (código)</button>' : '<button class="btn primary" data-act="tele-anotar" data-dia="' + hoy + '">Anotar la tele de hoy</button>') + '</section>';
+    (p.tele ? '<h2>' + T('Hoy hay tele') + '</h2><p>' + T('Elige <b>{0}</b>', esc(nombreDe(p.elige))) + '</p>' : '<h2>' + T('Hoy no hay tele') + '</h2><p>' + T('Día {0} de {1} sin tele', p.n, p.de) + '</p>') +
+    '<p>' + (esDiaDeJuego(hoy) ? T('🎮 <b>Hoy hay videojuegos</b>') : T('📦 Hoy no hay videojuegos: los puntos quedan para mañana')) + '</p>' +
+    (r ? '<p class="tele-ok">' + (r.visto ? T('✓ Se vio tele · eligió {0}', esc(nombreDe(r.eligio))) : T('✓ Anotado: no se vio tele')) + '</p>' : '') + '</div>' +
+    (r ? '<button class="btn" data-act="tele-corregir" data-dia="' + hoy + '">' + T('Corregir (código)') + '</button>' : '<button class="btn primary" data-act="tele-anotar" data-dia="' + hoy + '">' + T('Anotar la tele de hoy') + '</button>') + '</section>';
   var prox = '';
   for (var i = 1; i <= 9; i++) {
     var d = sumarDia(hoy, i), q = planTele(d);
-    prox += '<li><span>' + esc(etiquetaDia(d)) + (esDiaDeJuego(d) ? ' <span class="chip pts">🎮 juego</span>' : '') + '</span><span>' + (q.tele ? '📺 elige <b>' + esc(nombreDe(q.elige)) + '</b>' : '<span class="muted">sin tele</span>') + '</span></li>';
+    prox += '<li><span>' + esc(etiquetaDia(d)) + (esDiaDeJuego(d) ? ' <span class="chip pts">' + T('🎮 juego') + '</span>' : '') + '</span><span>' + (q.tele ? T('📺 elige <b>{0}</b>', esc(nombreDe(q.elige))) : '<span class="muted">' + T('sin tele') + '</span>') + '</span></li>';
   }
   var hist = '';
   for (var j = 1; j <= 14; j++) {
     var dd = sumarDia(hoy, -j), qq = planTele(dd), rr = teleDocs[dd];
     if (dd < (teleCfg().registroDesde || TELE_DEF.registroDesde)) break;
     if (!qq.tele && !rr) continue;
-    hist += '<li><span>' + esc(etiquetaDia(dd)) + (qq.tele ? ' · tocaba ' + esc(nombreDe(qq.elige)) : '') + '</span><span>' +
-      (rr ? (rr.visto ? '📺 eligió <b>' + esc(nombreDe(rr.eligio)) + '</b>' : 'no se vio') : '<span class="muted">sin anotar</span>') +
-      ' <button class="mini" data-act="tele-corregir" data-dia="' + dd + '">' + (rr ? 'corregir' : 'anotar') + '</button></span></li>';
+    hist += '<li><span>' + esc(etiquetaDia(dd)) + (qq.tele ? T(' · tocaba {0}', esc(nombreDe(qq.elige))) : '') + '</span><span>' +
+      (rr ? (rr.visto ? T('📺 eligió <b>{0}</b>', esc(nombreDe(rr.eligio))) : T('no se vio')) : '<span class="muted">' + T('sin anotar') + '</span>') +
+      ' <button class="mini" data-act="tele-corregir" data-dia="' + dd + '">' + (rr ? T('corregir') : T('anotar')) + '</button></span></li>';
   }
-  return hoyH + '<section class="log"><h2>Los próximos días</h2><ul>' + prox + '</ul></section>' +
-    '<section class="log"><h2>Lo que pasó</h2><ul>' + (hist || '<li class="empty">Todavía no hay días anotados.</li>') + '</ul></section>';
+  return hoyH + '<section class="log"><h2>' + T('Los próximos días') + '</h2><ul>' + prox + '</ul></section>' +
+    '<section class="log"><h2>' + T('Lo que pasó') + '</h2><ul>' + (hist || '<li class="empty">' + T('Todavía no hay días anotados.') + '</li>') + '</ul></section>';
 }
 
 /* Las actividades de los chicos: las que vienen de la agenda de Timón (`agenda/timon`, la arma Timón), las aprobadas
@@ -763,53 +1032,54 @@ function actividadesHtml() {
   var hoy = today(), dias = '';
   for (var i = 0; i < 14; i++) {
     var d = sumarDia(hoy, i), l = actividadesDelDia(d);
-    if (!l.length && i > 0) continue;
-    dias += '<section class="log dia-act"><h2>' + esc(etiquetaDia(d)) + (esDiaDeJuego(d) ? ' <span class="chip pts">🎮 juego</span>' : '') + '</h2><ul>' + (l.map(function (a) {
-      var marca = a.fuente === 'timon' ? '<span class="chip timon">📅 Timón</span>' : a.fuente === 'propuesta' ? '<span class="chip prop">⏳ espera a papá o mamá</span>' : '<span class="chip ok">✓ aprobada</span>';
-      var btn = a.fuente === 'timon' ? '' : '<button class="mini" data-act="act-revisar" data-id="' + esc(a.id) + '">' + (a.fuente === 'propuesta' ? 'revisar' : 'cambiar') + '</button>';
+    /* casapuntos-17 (Mauro, 7-dic: «el calendario no muestra los fines de semana»): antes se saltaban los días sin nada y, como Timón
+       no suele cargar actividades el sábado y el domingo, desaparecían. Ahora están los 14 días, con su «nada» cada uno. */
+    dias += '<section class="log dia-act"><h2>' + esc(etiquetaDia(d)) + (esDiaDeJuego(d) ? ' <span class="chip pts">' + T('🎮 juego') + '</span>' : '') + '</h2><ul>' + (l.map(function (a) {
+      var marca = a.fuente === 'timon' ? '<span class="chip timon">📅 Timón</span>' : a.fuente === 'propuesta' ? '<span class="chip prop">' + T('⏳ espera a papá o mamá') + '</span>' : '<span class="chip ok">' + T('✓ aprobada') + '</span>';
+      var btn = a.fuente === 'timon' ? '' : '<button class="mini" data-act="act-revisar" data-id="' + esc(a.id) + '">' + (a.fuente === 'propuesta' ? T('revisar') : T('cambiar')) + '</button>';
       return '<li><span>' + (a.hora ? '<b>' + esc(a.hora) + '</b> ' : '') + esc(a.titulo) + ' <small class="muted">· ' + esc(nombreDe(a.para)) + '</small>' + (a.pts ? ' <span class="chip pts">⭐ ' + sgn(a.pts) + '</span>' : '') + '</span><span>' + marca + ' ' + btn + '</span></li>';
-    }).join('') || '<li class="empty">Nada para hoy.</li>') + '</ul></section>';
+    }).join('') || '<li class="empty">' + (i === 0 ? T('Nada para hoy.') : T('Nada para este día.')) + '</li>') + '</ul></section>';
   }
-  return '<div class="btns izq"><button class="btn primary" data-act="act-proponer">＋ Proponer una actividad</button></div>' + dias;
+  return '<div class="btns izq"><button class="btn primary" data-act="act-proponer">' + T('＋ Proponer una actividad') + '</button></div>' + dias;
 }
 function formActividad(a, adulto) {
   a = a || {};
-  var para = '<option value="todos">Los dos</option>' + kids().map(function (k) { return '<option value="' + esc(k.id) + '"' + (a.para === k.id ? ' selected' : '') + '>' + esc(k.name) + '</option>' }).join('');
-  return '<label class="field">¿Qué?<input type="text" id="acT" maxlength="80" value="' + esc(a.titulo || '') + '" placeholder="Ej: Ir a la plaza"></label>' +
-    '<label class="field">Día<input type="date" id="acD" value="' + esc(a.dia || today()) + '" min="' + today() + '"></label>' +
-    '<label class="field">Hora (si tiene)<input type="time" id="acH" value="' + esc(a.hora || '') + '"></label>' +
-    '<label class="field">¿Para quién?<select id="acP">' + para + '</select></label>' +
-    (adulto ? '<label class="field">Puntos si la hacen (0 = sin puntos)<input type="text" inputmode="decimal" id="acPts" value="' + esc(String(a.pts || 0).replace('.', ',')) + '"></label>' : '') +
+  var para = '<option value="todos">' + T('Los dos') + '</option>' + kids().map(function (k) { return '<option value="' + esc(k.id) + '"' + (a.para === k.id ? ' selected' : '') + '>' + esc(k.name) + '</option>' }).join('');
+  return '<label class="field">' + T('¿Qué?') + '<input type="text" id="acT" maxlength="80" value="' + esc(a.titulo || '') + '" placeholder="' + esc(T('Ej: Ir a la plaza')) + '"></label>' +
+    '<label class="field">' + T('Día') + '<input type="date" id="acD" value="' + esc(a.dia || today()) + '" min="' + today() + '"></label>' +
+    '<label class="field">' + T('Hora (si tiene)') + '<input type="time" id="acH" value="' + esc(a.hora || '') + '"></label>' +
+    '<label class="field">' + T('¿Para quién?') + '<select id="acP">' + para + '</select></label>' +
+    (adulto ? '<label class="field">' + T('Puntos si la hacen (0 = sin puntos)') + '<input type="text" inputmode="decimal" id="acPts" value="' + esc(String(a.pts || 0).replace('.', ',')) + '"></label>' : '') +
     '<div class="err" id="acErr"></div>';
 }
 function leerForm(m, adulto) {
   var t = $('#acT', m).value.trim(), d = $('#acD', m).value;
-  if (!t) { $('#acErr', m).textContent = 'Escribí qué actividad es.'; return null }
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { $('#acErr', m).textContent = 'Elegí el día.'; return null }
+  if (!t) { $('#acErr', m).textContent = T('Escribí qué actividad es.'); return null }
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(d)) { $('#acErr', m).textContent = T('Elegí el día.'); return null }
   var x = { titulo: t, dia: d, hora: $('#acH', m).value || '', para: $('#acP', m).value };
   if (adulto) { var n = parseFloat(String($('#acPts', m).value).replace(',', '.')); x.pts = isNaN(n) ? 0 : Math.max(-5, Math.min(10, Math.round(n * 10) / 10)) }
   return x;
 }
 function proponerActividad() {
-  var m = openModal('<h2>Proponer una actividad</h2><p class="muted">Queda esperando hasta que papá o mamá la aprueben.</p>' + formActividad({}, false) +
-    '<div class="btns"><button class="btn" id="acNo">Cancelar</button><button class="btn primary" id="acSi">Proponer</button></div>');
+  var m = openModal('<h2>' + T('Proponer una actividad') + '</h2><p class="muted">' + T('Queda esperando hasta que papá o mamá la aprueben.') + '</p>' + formActividad({}, false) +
+    '<div class="btns"><button class="btn" id="acNo">' + T('Cancelar') + '</button><button class="btn primary" id="acSi">' + T('Proponer') + '</button></div>');
   $('#acT', m).focus(); $('#acNo', m).onclick = closeModal;
   $('#acSi', m).onclick = function () {
     var x = leerForm(m, false); if (!x) return;
     addDoc(collection(db, 'actividades'), Object.assign(x, { estado: 'propuesta', pts: 0, origen: 'chicos', por: user.uid, porNombre: (ficha && ficha.nombre) || '', at: serverTimestamp() }))
-      .then(function () { closeModal(); if (!reduce) burst(innerWidth / 2, innerHeight / 3, 30, 6) }).catch(function (e) { $('#acErr', m).textContent = 'No se pudo guardar (' + (e.code || e.message) + ').' });
+      .then(function () { closeModal(); if (!reduce) burst(innerWidth / 2, innerHeight / 3, 30, 6) }).catch(function (e) { $('#acErr', m).textContent = T('No se pudo guardar ({0}).', e.code || e.message) });
   };
 }
 function revisarActividad(id) {
   var a = actividades.find(function (x) { return x.id === id }); if (!a) return;
-  askPin('Revisar actividad', 'Papá o mamá: ingresá el código para aprobar, cambiar o rechazar «' + a.titulo + '».', function () {
-    var m = openModal('<h2>' + (a.estado === 'propuesta' ? 'Propuesta de los chicos' : 'Cambiar actividad') + '</h2>' + formActividad(a, true) +
-      '<div class="btns"><button class="btn danger" id="acRech">Rechazar</button><button class="btn" id="acNo">Cancelar</button><button class="btn primary" id="acSi">' + (a.estado === 'propuesta' ? 'Aprobar' : 'Guardar') + '</button></div>');
+  askPin(T('Revisar actividad'), T('Papá o mamá: ingresá el código para aprobar, cambiar o rechazar «{0}».', a.titulo), function () {
+    var m = openModal('<h2>' + (a.estado === 'propuesta' ? T('Propuesta de los chicos') : T('Cambiar actividad')) + '</h2>' + formActividad(a, true) +
+      '<div class="btns"><button class="btn danger" id="acRech">' + T('Rechazar') + '</button><button class="btn" id="acNo">' + T('Cancelar') + '</button><button class="btn primary" id="acSi">' + (a.estado === 'propuesta' ? T('Aprobar') : T('Guardar')) + '</button></div>');
     $('#acNo', m).onclick = closeModal;
     var guardar = function (estado) {
       var x = leerForm(m, true); if (!x) return;
       setDoc(doc(db, 'actividades', id), Object.assign(x, { estado: estado, revisadoPor: (ficha && ficha.nombre) || '', actualizadoEn: serverTimestamp() }), { merge: true })
-        .then(closeModal).catch(function (e) { $('#acErr', m).textContent = 'No se pudo guardar (' + (e.code || e.message) + ').' });
+        .then(closeModal).catch(function (e) { $('#acErr', m).textContent = T('No se pudo guardar ({0}).', e.code || e.message) });
     };
     $('#acSi', m).onclick = function () { guardar('aprobada') };
     $('#acRech', m).onclick = function () { guardar('rechazada') };
@@ -824,12 +1094,12 @@ function especialesDe(kid) {
 function renderCal() {
   var pend = actividades.filter(function (a) { return a.estado === 'propuesta' }).length;
   $('#app').innerHTML = '<div class="wrap">' + cabecera() +
-    '<div class="subtabs"><button data-act="subcal" data-v="tele" aria-pressed="' + (subCal === 'tele') + '">📺 Tele y 🎮</button><button data-act="subcal" data-v="act" aria-pressed="' + (subCal === 'act') + '">🗓 Actividades' + (pend ? ' <span class="pend">' + pend + '</span>' : '') + '</button></div>' +
+    '<div class="subtabs"><button data-act="subcal" data-v="tele" aria-pressed="' + (subCal === 'tele') + '">' + T('📺 Tele y 🎮') + '</button><button data-act="subcal" data-v="act" aria-pressed="' + (subCal === 'act') + '">' + T('🗓 Actividades') + (pend ? ' <span class="pend">' + pend + '</span>' : '') + '</button></div>' +
     (subCal === 'tele' ? teleHtml() : actividadesHtml()) + pie() + '</div>';
 }
 function cabecera() {
-  return '<header><h1>Casa de Puntos</h1><button class="gear" data-act="settings">⚙ Editar</button></header>' +
-    '<nav class="tabs"><button data-act="vista" data-v="puntos" aria-pressed="' + (vista !== 'cal') + '">⭐ Puntos</button><button data-act="vista" data-v="cal" aria-pressed="' + (vista === 'cal') + '">📅 Calendario</button></nav>';
+  return '<header><h1>' + T('Casa de Puntos') + '</h1><button class="gear" data-act="settings">' + T('⚙ Editar') + '</button></header>' +
+    '<nav class="tabs"><button data-act="vista" data-v="puntos" aria-pressed="' + (vista !== 'cal') + '">' + T('⭐ Puntos') + '</button><button data-act="vista" data-v="cal" aria-pressed="' + (vista === 'cal') + '">' + T('📅 Calendario') + '</button></nav>';
 }
 
 /* ---------- corregir marcas (adultos, con el código) ---------- */
@@ -838,16 +1108,16 @@ function corregir(taskId) {
   var dia = auditDia || today(), lista = marcasDelDia(k.id, dia).filter(function (m) { return m.task === taskId });
   if (!lista.length) return;
   var nombre = lista[0].nombre || taskId;
-  conCodigo('Corregir marcas', 'Papá o mamá: ingresá el código para corregir "' + nombre + '" de ' + k.name + '.', function () {
+  conCodigo(T('Corregir marcas'), T('Papá o mamá: ingresá el código para corregir "{0}" de {1}.', nombreMov(nombre), k.name), function () {
     var n = lista.length, q = 1, base = saldo(k.id);
-    var m = openModal('<h2>Corregir: ' + esc(nombre) + '</h2>' +
-      '<p>' + esc(k.name) + ' tiene <b>' + n + '</b> marca' + (n === 1 ? '' : 's') + ' ' + (dia === today() ? 'hoy' : 'el ' + esc(etiquetaDia(dia))) + '. ¿Cuántas querés quitar?</p>' +
-      '<div class="stepper"><button class="btn" id="stMenos" aria-label="Quitar una menos">−</button><span id="stN">1</span><button class="btn" id="stMas" aria-label="Quitar una más">+</button></div>' +
-      '<p id="stRes" class="muted"></p><div class="btns"><button class="btn" id="stNo">Cancelar</button><button class="btn primary" id="stSi">Quitar</button></div>');
+    var m = openModal('<h2>' + T('Corregir: {0}', esc(nombreMov(nombre))) + '</h2>' +
+      '<p>' + T(n === 1 ? '{0} tiene <b>{1}</b> marca {2}. ¿Cuántas querés quitar?' : '{0} tiene <b>{1}</b> marcas {2}. ¿Cuántas querés quitar?', esc(k.name), n, dia === today() ? T('hoy') : T('el {0}', esc(etiquetaDia(dia)))) + '</p>' +
+      '<div class="stepper"><button class="btn" id="stMenos" aria-label="' + esc(T('Quitar una menos')) + '">−</button><span id="stN">1</span><button class="btn" id="stMas" aria-label="' + esc(T('Quitar una más')) + '">+</button></div>' +
+      '<p id="stRes" class="muted"></p><div class="btns"><button class="btn" id="stNo">' + T('Cancelar') + '</button><button class="btn primary" id="stSi">' + T('Quitar') + '</button></div>');
     function pinta() {
       var quitan = lista.slice(n - q).reduce(function (a, x) { return a + x.pts }, 0);
       $('#stN', m).textContent = q;
-      $('#stRes', m).textContent = 'Quedan ' + (n - q) + ' marca' + (n - q === 1 ? '' : 's') + '. El saldo de ' + k.name + ' pasa de ' + fmt(base) + ' a ' + fmt(base - quitan) + '.';
+      $('#stRes', m).textContent = T(n - q === 1 ? 'Queda {0} marca. El saldo de {1} pasa de {2} a {3}.' : 'Quedan {0} marcas. El saldo de {1} pasa de {2} a {3}.', n - q, k.name, fmt(base), fmt(base - quitan));
     }
     $('#stMenos', m).onclick = function () { if (q > 1) { q--; pinta() } };
     $('#stMas', m).onclick = function () { if (q < n) { q++; pinta() } };
@@ -864,32 +1134,32 @@ function corregir(taskId) {
    No borra nada: anota un movimiento `ajuste` por chico que lleva a cero lo que había hasta el corte (`N.saldoHasta`). Se ve en el
    registro como «↺ Empezamos de cero» y se deshace con la ✕, como cualquier otro. */
 function empezarDeCero() {
-  conCodigo('Empezar de cero', 'Papá o mamá: ingresá el código.', function () {
+  conCodigo(T('Empezar de cero'), T('Papá o mamá: ingresá el código.'), function () {
     var hoy0 = new Date(today() + 'T00:00:00').getTime();
-    var m = openModal('<h2>↺ Empezar de cero</h2><p>Los puntos vuelven a cero <b>sin borrar el historial</b>: queda anotado y se puede deshacer.</p>' +
-      '<label class="field">¿Desde cuándo se cuenta?<select id="rcDesde"><option value="hoy">Desde hoy a las 0:00 (lo marcado hoy sigue valiendo)</option><option value="ahora">Desde ahora (todo lo de hasta este momento)</option></select></label>' +
+    var m = openModal('<h2>' + T('↺ Empezar de cero') + '</h2><p>' + T('Los puntos vuelven a cero <b>sin borrar el historial</b>: queda anotado y se puede deshacer.') + '</p>' +
+      '<label class="field">' + T('¿Desde cuándo se cuenta?') + '<select id="rcDesde"><option value="hoy">' + T('Desde hoy a las 0:00 (lo marcado hoy sigue valiendo)') + '</option><option value="ahora">' + T('Desde ahora (todo lo de hasta este momento)') + '</option></select></label>' +
       '<ul class="rc-lista" id="rcLista"></ul><div class="err" id="rcErr"></div>' +
-      '<div class="btns"><button class="btn" id="rcNo">Cancelar</button><button class="btn primary" id="rcSi">Empezar de cero</button></div>');
+      '<div class="btns"><button class="btn" id="rcNo">' + T('Cancelar') + '</button><button class="btn primary" id="rcSi">' + T('Empezar de cero') + '</button></div>');
     /* «Desde ahora» incluye seguro lo último marcado aunque el reloj del teléfono atrase respecto del de la base. */
     function corte() { return $('#rcDesde', m).value === 'ahora' ? Math.max(Date.now(), movs.reduce(function (a, x) { return Math.max(a, x.ms || 0) }, 0)) + 1 : hoy0 }
     function pinta() {
       var c = corte();
       $('#rcLista', m).innerHTML = kids().map(function (k) {
         var antes = N.saldoHasta(movs, k.id, c), queda = saldo(k.id) - antes;
-        return '<li><b>' + esc(k.name) + '</b>: ' + fmt(saldo(k.id)) + ' → <b>' + fmt(queda) + '</b> puntos</li>';
+        return '<li>' + T('{0}: {1} → <b>{2}</b> puntos', '<b>' + esc(k.name) + '</b>', fmt(saldo(k.id)), fmt(queda)) + '</li>';
       }).join('');
     }
     $('#rcDesde', m).addEventListener('change', pinta); pinta();
     $('#rcNo', m).onclick = closeModal;
     $('#rcSi', m).onclick = function () {
-      var c = corte(), fechaHoy = new Date(today() + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }), etiqueta = $('#rcDesde', m).value === 'ahora' ? 'desde el ' + fechaHoy + ' a las ' + new Date(Math.min(c, Date.now() + 60000)).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : 'desde el ' + fechaHoy + ' a las 0:00';
+      var c = corte(), fechaHoy = new Date(today() + 'T12:00:00').toLocaleDateString('es-AR', { day: 'numeric', month: 'short' }), etiqueta = $('#rcDesde', m).value === 'ahora' ? 'desde el ' + fechaHoy + ' a las ' + new Date(Math.min(c, Date.now() + 60000)).toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' }) : 'desde el ' + fechaHoy + ' a las 0:00';   /* lo que se guarda va siempre en castellano; se traduce al mostrar (nombreMov) */
       var pend = kids().map(function (k) {
         var antes = Math.round(N.saldoHasta(movs, k.id, c) * 100) / 100;
         if (!antes) return null;
         return nuevoMov({ tipo: 'ajuste', kid: k.id, pts: -antes, corte: c, nombre: 'Empezamos de cero (' + etiqueta + ')' });
       }).filter(Boolean);
-      Promise.all(pend).then(function () { closeModal(); aviso_ok('Listo: empiezan de cero ' + etiqueta + '.') })
-        .catch(function (e) { $('#rcErr', m).textContent = 'No se pudo (' + (e.code || e.message) + '). ¿Se publicaron las reglas v6?' });
+      Promise.all(pend).then(function () { closeModal(); aviso_ok(T('Listo: empiezan de cero {0}.', nombreMov('Empezamos de cero (' + etiqueta + ')').replace(/^[^(]*\((.*)\)$/, '$1'))) })
+        .catch(function (e) { $('#rcErr', m).textContent = T('No se pudo ({0}). ¿Se publicaron las reglas v6?', e.code || e.message) });
     };
   });
 }
@@ -918,66 +1188,66 @@ function readDraft() {
   if (p) draft.pin = p.value.trim();
 }
 function openSettings() {
-  var kidsH = draft.kids.map(function (k, i) { return '<div class="row kidrow"><input type="text" id="kn' + i + '" value="' + esc(k.name) + '" aria-label="Nombre"></div>' }).join('');
-  var paraOpts = function (sel) { return '<option value="">Los dos</option>' + draft.kids.map(function (k) { return '<option value="' + esc(k.id) + '"' + (sel === k.id ? ' selected' : '') + '>Sólo ' + esc(k.name) + '</option>' }).join('') };
+  var kidsH = draft.kids.map(function (k, i) { return '<div class="row kidrow"><input type="text" id="kn' + i + '" value="' + esc(k.name) + '" aria-label="' + esc(T('Nombre')) + '"></div>' }).join('');
+  var paraOpts = function (sel) { return '<option value="">' + T('Los dos') + '</option>' + draft.kids.map(function (k) { return '<option value="' + esc(k.id) + '"' + (sel === k.id ? ' selected' : '') + '>' + T('Sólo {0}', esc(k.name)) + '</option>' }).join('') };
   var tasksH = draft.tasks.map(function (t, i) {
-    return '<div class="trow"><div class="r1"><input type="text" id="ti' + i + '" value="' + esc(t.icon) + '" aria-label="Ícono" class="ic"><input type="text" id="tn' + i + '" value="' + esc(t.name) + '" aria-label="Tarea"></div>' +
-      '<div class="r2"><input type="text" inputmode="decimal" id="tp' + i + '" value="' + esc(String(t.pts).replace('.', ',')) + '" aria-label="Puntos">' +
-      '<select id="tv' + i + '" aria-label="Cuántas veces"><option value="1"' + (t.veces === 1 ? ' selected' : '') + '>1 vez por día</option><option value="0"' + (t.veces === 1 ? '' : ' selected') + '>Cada vez</option></select>' +
-      '<select id="tk' + i + '" aria-label="Para quién">' + paraOpts(t.para || '') + '</select>' +
-      '<button class="x" data-s="rmtask" data-i="' + i + '" aria-label="Quitar">✕</button></div>' +
-      (t.pts > 0 ? '<label class="chk"><input type="checkbox" id="tpe' + i + '"' + (t.personal ? ' checked' : '') + '> Personal (no se hace «juntos», como la higiene)</label>' : '') + '</div>';
+    return '<div class="trow"><div class="r1"><input type="text" id="ti' + i + '" value="' + esc(t.icon) + '" aria-label="' + esc(T('Ícono')) + '" class="ic"><input type="text" id="tn' + i + '" value="' + esc(t.name) + '" aria-label="' + esc(T('Tarea')) + '"></div>' +
+      '<div class="r2"><input type="text" inputmode="decimal" id="tp' + i + '" value="' + esc(String(t.pts).replace('.', ',')) + '" aria-label="' + esc(T('Puntos')) + '">' +
+      '<select id="tv' + i + '" aria-label="' + esc(T('Cuántas veces')) + '"><option value="1"' + (t.veces === 1 ? ' selected' : '') + '>' + T('1 vez por día') + '</option><option value="0"' + (t.veces === 1 ? '' : ' selected') + '>' + T('Cada vez') + '</option></select>' +
+      '<select id="tk' + i + '" aria-label="' + esc(T('Para quién')) + '">' + paraOpts(t.para || '') + '</select>' +
+      '<button class="x" data-s="rmtask" data-i="' + i + '" aria-label="' + esc(T('Quitar')) + '">✕</button></div>' +
+      (t.pts > 0 ? '<label class="chk"><input type="checkbox" id="tpe' + i + '"' + (t.personal ? ' checked' : '') + '> ' + T('Personal (no se hace «juntos», como la higiene)') + '</label>' : '') + '</div>';
   }).join('');
   var cuentasH = '';
   if (ficha && ficha.admin) {
-    cuentasH = '<div class="sub">Cuentas con acceso</div>' + (cuentas.map(function (c) {
-      return '<div class="acc"><span><b>' + esc(c.nombre || '—') + '</b>' + (c.activo === false ? ' · apagada' : '') + '<br><small>' + esc(c.id) + '</small></span>' +
-        '<button class="btn" data-s="toggle" data-uid="' + esc(c.id) + '">' + (c.activo === false ? 'Activar' : 'Apagar') + '</button></div>';
-    }).join('') || '<p class="muted small">Todavía no hay otras cuentas.</p>') +
-      '<p class="muted small">Una sola cuenta alcanza para toda la casa. Sólo si querés otra: creala en Firebase → Authentication, copiá su UID y cargalo acá.</p>' +
-      '<label class="field">UID<input type="text" id="aUid" autocomplete="off"></label><label class="field">Nombre<input type="text" id="aNom"></label>' +
-      '<button class="btn" data-s="addcuenta">Dar acceso</button><div class="err" id="aErr"></div>';
+    cuentasH = '<div class="sub">' + T('Cuentas con acceso') + '</div>' + (cuentas.map(function (c) {
+      return '<div class="acc"><span><b>' + esc(c.nombre || '—') + '</b>' + (c.activo === false ? T(' · apagada') : '') + '<br><small>' + esc(c.id) + '</small></span>' +
+        '<button class="btn" data-s="toggle" data-uid="' + esc(c.id) + '">' + (c.activo === false ? T('Activar') : T('Apagar')) + '</button></div>';
+    }).join('') || '<p class="muted small">' + T('Todavía no hay otras cuentas.') + '</p>') +
+      '<p class="muted small">' + T('Una sola cuenta alcanza para toda la casa. Sólo si querés otra: creala en Firebase → Authentication, copiá su UID y cargalo acá.') + '</p>' +
+      '<label class="field">UID<input type="text" id="aUid" autocomplete="off"></label><label class="field">' + T('Nombre') + '<input type="text" id="aNom"></label>' +
+      '<button class="btn" data-s="addcuenta">' + T('Dar acceso') + '</button><div class="err" id="aErr"></div>';
   }
-  var m = openModal('<h2>Editar actividades y premios</h2>' +
-    '<div class="sub">Chicos</div>' + kidsH +
-    '<div class="sub">Tareas (ícono, nombre, puntos; negativo descuenta)</div>' + tasksH +
-    '<button class="btn" data-s="addtask">+ Agregar tarea</button>' +
-    '<div class="sub">Premios (puntos de cada uno → premio)</div>' +
-    draft.premios.map(function (x, i) { return '<div class="row prow"><input type="number" id="pp' + i + '" value="' + x.pts + '" min="1" max="60" aria-label="Puntos"><input type="text" id="pt' + i + '" value="' + esc(x.texto) + '" aria-label="Premio"><button class="x" data-s="rmpremio" data-i="' + i + '" aria-label="Quitar">✕</button></div>' }).join('') +
-    '<button class="btn" data-s="addpremio">+ Agregar nivel</button>' +
-    '<div class="sub">Días de videojuegos</div>' +
-    '<div class="row prow"><label class="field">Desde<input type="date" id="jI" value="' + esc(draft.juego.inicio) + '"></label><label class="field">Cada cuántos días<input type="number" id="jC" value="' + draft.juego.cada + '" min="1" max="7"></label></div>' +
-    '<label class="field">Código nuevo de papá o mamá (4 números; dejalo vacío para no cambiarlo)<input type="password" id="sPin" inputmode="numeric" autocomplete="off" value="" maxlength="4"></label>' +
+  var m = openModal('<h2>' + T('Editar actividades y premios') + '</h2>' +
+    '<div class="sub">' + T('Chicos') + '</div>' + kidsH +
+    '<div class="sub">' + T('Tareas (ícono, nombre, puntos; negativo descuenta)') + '</div>' + tasksH +
+    '<button class="btn" data-s="addtask">' + T('+ Agregar tarea') + '</button>' +
+    '<div class="sub">' + T('Premios (puntos de cada uno → premio)') + '</div>' +
+    draft.premios.map(function (x, i) { return '<div class="row prow"><input type="number" id="pp' + i + '" value="' + x.pts + '" min="1" max="60" aria-label="' + esc(T('Puntos')) + '"><input type="text" id="pt' + i + '" value="' + esc(x.texto) + '" aria-label="' + esc(T('Premio')) + '"><button class="x" data-s="rmpremio" data-i="' + i + '" aria-label="' + esc(T('Quitar')) + '">✕</button></div>' }).join('') +
+    '<button class="btn" data-s="addpremio">' + T('+ Agregar nivel') + '</button>' +
+    '<div class="sub">' + T('Días de videojuegos') + '</div>' +
+    '<div class="row prow"><label class="field">' + T('Desde') + '<input type="date" id="jI" value="' + esc(draft.juego.inicio) + '"></label><label class="field">' + T('Cada cuántos días') + '<input type="number" id="jC" value="' + draft.juego.cada + '" min="1" max="7"></label></div>' +
+    '<label class="field">' + T('Código nuevo de papá o mamá (4 números; dejalo vacío para no cambiarlo)') + '<input type="password" id="sPin" inputmode="numeric" autocomplete="off" value="" maxlength="4"></label>' +
     cuentasH +
     '<div class="err" id="sErr"></div>' +
-    '<div class="btns"><button class="btn" data-s="cancel">Cancelar</button><button class="btn primary" data-s="save">Guardar</button></div>');
+    '<div class="btns"><button class="btn" data-s="cancel">' + T('Cancelar') + '</button><button class="btn primary" data-s="save">' + T('Guardar') + '</button></div>');
   m.addEventListener('click', function (e) {
     var b = e.target.closest('[data-s]'); if (!b) return;
     var a = b.dataset.s, i = +b.dataset.i;
     if (a === 'toggle' || a === 'addcuenta') {
-      if (a === 'toggle') { var c = cuentas.find(function (x) { return x.id === b.dataset.uid }); if (c) setDoc(doc(db, 'usuarios', c.id), { activo: c.activo === false }, { merge: true }).catch(function (er) { $('#sErr', m).textContent = 'No se pudo cambiar: ' + (er.code || er.message) }) }
+      if (a === 'toggle') { var c = cuentas.find(function (x) { return x.id === b.dataset.uid }); if (c) setDoc(doc(db, 'usuarios', c.id), { activo: c.activo === false }, { merge: true }).catch(function (er) { $('#sErr', m).textContent = T('No se pudo cambiar: {0}', er.code || er.message) }) }
       else {
         var uidv = $('#aUid', m).value.trim(), nom = $('#aNom', m).value.trim();
-        if (!uidv || !nom) { $('#aErr', m).textContent = 'Completá el UID y el nombre.'; return }
-        setDoc(doc(db, 'usuarios', uidv), { nombre: nom, rol: 'casa', activo: true }).then(function () { $('#aUid', m).value = ''; $('#aNom', m).value = ''; $('#aErr', m).textContent = 'Listo: ' + nom + ' ya puede entrar.' })
-          .catch(function (er) { $('#aErr', m).textContent = 'No se pudo: ' + (er.code || er.message) });
+        if (!uidv || !nom) { $('#aErr', m).textContent = T('Completá el UID y el nombre.'); return }
+        setDoc(doc(db, 'usuarios', uidv), { nombre: nom, rol: 'casa', activo: true }).then(function () { $('#aUid', m).value = ''; $('#aNom', m).value = ''; $('#aErr', m).textContent = T('Listo: {0} ya puede entrar.', nom) })
+          .catch(function (er) { $('#aErr', m).textContent = T('No se pudo: {0}', er.code || er.message) });
       }
       return;
     }
     readDraft();
     if (a === 'cancel') { draft = null; closeModal(); return }
-    if (a === 'addtask') { draft.tasks.push({ id: uid6(), icon: '⭐', name: 'Nueva tarea', pts: 1, veces: 0 }); openSettings(); return }
+    if (a === 'addtask') { draft.tasks.push({ id: uid6(), icon: '⭐', name: T('Nueva tarea'), pts: 1, veces: 0 }); openSettings(); return }
     if (a === 'rmtask') { draft.tasks.splice(i, 1); openSettings(); return }
-    if (a === 'addpremio') { draft.premios.push({ pts: tope() + 10, texto: 'Premio' }); openSettings(); return }
+    if (a === 'addpremio') { draft.premios.push({ pts: tope() + 10, texto: T('Premio') }); openSettings(); return }
     if (a === 'rmpremio') { if (draft.premios.length > 1) draft.premios.splice(i, 1); openSettings(); return }
     if (a === 'save') {
-      if (draft.pin && !/^\d{4}$/.test(draft.pin)) { $('#sErr', m).textContent = 'El código debe tener 4 números.'; return }
+      if (draft.pin && !/^\d{4}$/.test(draft.pin)) { $('#sErr', m).textContent = T('El código debe tener 4 números.'); return }
       draft.kids.forEach(function (k) { k.name = (k.name || '').trim() || 'Sin nombre' });
       draft.tasks.forEach(function (t) { t.name = (t.name || '').trim() || 'Tarea'; t.icon = (t.icon || '').trim() || '⭐' });
       draft.premios.forEach(function (x) { x.texto = (x.texto || '').trim() || 'Premio' }); draft.premios.sort(function (a, b) { return a.pts - b.pts });
       var nuevo = { goal: draft.premios[0].pts, reward: draft.premios[0].texto, premios: draft.premios, juego: draft.juego, kids: draft.kids, tasks: draft.tasks };
       Promise.all([setDoc(doc(db, 'hogar', 'config'), nuevo, { merge: true }), draft.pin ? guardarPin(draft.pin) : Promise.resolve()])
-        .then(function () { draft = null; closeModal() }).catch(function (er) { $('#sErr', m).textContent = 'No se pudo guardar: ' + (er.code || er.message) });
+        .then(function () { draft = null; closeModal() }).catch(function (er) { $('#sErr', m).textContent = T('No se pudo guardar: {0}', er.code || er.message) });
     }
   });
 }
@@ -992,6 +1262,7 @@ $('#app').addEventListener('click', function (e) {
   var b = e.target.closest('[data-act]'); if (!b) return;
   var a = b.dataset.act;
   if (a === 'login') return entrar();
+  if (a === 'lang') { LANG = LANG === 'pt' ? 'es' : 'pt'; lsSet('cp.lang', LANG); aplicarIdioma(); sig = ''; return render() }
   if (a === 'logout') { try { if (nativa) nativa.borrarSesion(); } catch (e) { } return signOut(auth); }
   if (a === 'permisos') { try { window.CasaNativa.abrirPermisos() } catch (er) { } return }
   if (a === 'kid') { selKid = b.dataset.id; lsSet('cp.kid', selKid); sig = ''; return render() }
@@ -1000,7 +1271,7 @@ $('#app').addEventListener('click', function (e) {
   if (a === 'vista') { vista = b.dataset.v; lsSet('cp.vista', vista); return render() }
   if (a === 'subcal') { subCal = b.dataset.v; lsSet('cp.subcal', subCal); return render() }
   if (a === 'tele-anotar') return anotarTele(b.dataset.dia);
-  if (a === 'tele-corregir') { var dt = b.dataset.dia; return askPin('Corregir la tele', 'Papá o mamá: ingresá el código para cambiar lo anotado del ' + etiquetaDia(dt) + '.', function () { anotarTele(dt) }) }
+  if (a === 'tele-corregir') { var dt = b.dataset.dia; return askPin(T('Corregir la tele'), T('Papá o mamá: ingresá el código para cambiar lo anotado del {0}.', etiquetaDia(dt)), function () { anotarTele(dt) }) }
   if (a === 'act-proponer') return proponerActividad();
   if (a === 'act-revisar') return revisarActividad(b.dataset.id);
   if (a === 'abrir-audit') return abrirAuditoria();
@@ -1011,18 +1282,18 @@ $('#app').addEventListener('click', function (e) {
   if (a === 'copyuid') { var t = $('#uidTxt'); try { navigator.clipboard.writeText(user.uid).catch(function () { }) } catch (er) { } if (t && window.getSelection) { var r = document.createRange(); r.selectNodeContents(t); var s = getSelection(); s.removeAllRanges(); s.addRange(r) } return }
   if (a === 'activar') {
     setDoc(doc(db, 'usuarios', user.uid), { nombre: (user.email || 'Mauro').split('@')[0], rol: 'casa', activo: true, admin: true })
-      .catch(function () { var el = $('#actErr'); if (el) el.textContent = 'Esta cuenta no es la del dueño. Pasale el código a Mauro.' });
+      .catch(function () { var el = $('#actErr'); if (el) el.textContent = T('Esta cuenta no es la del dueño. Pasale el código a Mauro.') });
     return;
   }
   if (a === 'settings') {
-    askPin('Editar actividades', 'Papá o mamá: ingresá el código para cambiar actividades, premio y chicos.', function () {
+    askPin(T('Editar actividades'), T('Papá o mamá: ingresá el código para cambiar actividades, premio y chicos.'), function () {
       draft = JSON.parse(JSON.stringify({ kids: cfg.kids, tasks: cfg.tasks, premios: premios(), juego: juegoCfg(), pin: '' }));
       openSettings();
     });
     return;
   }
   if (a === 'instalar' && installEvt) { installEvt.prompt(); installEvt.userChoice.finally(function () { installEvt = null; render() }); return }
-  if (a === 'instalar-ios') { var m = openModal('<h2>Instalar en el iPhone</h2><p>Tocá el botón Compartir de Safari y elegí «Agregar a inicio». Queda como una app más.</p><div class="btns"><button class="btn primary" id="okBtn">Entendido</button></div>'); $('#okBtn', m).onclick = closeModal }
+  if (a === 'instalar-ios') { var m = openModal('<h2>' + T('Instalar en el iPhone') + '</h2><p>' + T('Tocá el botón Compartir de Safari y elegí «Agregar a inicio». Queda como una app más.') + '</p><div class="btns"><button class="btn primary" id="okBtn">' + T('Entendido') + '</button></div>'); $('#okBtn', m).onclick = closeModal }
 });
 $('#app').addEventListener('change', function (e) { if (e.target.id === 'auditDia') { auditDia = e.target.value; render() } });
 $('#app').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.target.id === 'lgPass' || e.target.id === 'lgMail')) entrar() });
@@ -1032,8 +1303,8 @@ addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); insta
 var AUTH_MSG = { 'auth/invalid-credential': 'Mail o contraseña incorrectos.', 'auth/wrong-password': 'Mail o contraseña incorrectos.', 'auth/user-not-found': 'Ese mail no tiene cuenta en esta app.', 'auth/invalid-email': 'Revisá el mail.', 'auth/too-many-requests': 'Demasiados intentos. Esperá unos minutos.', 'auth/network-request-failed': 'No hay conexión.' };
 function entrar() {
   var mail = ($('#lgMail') || {}).value, pass = ($('#lgPass') || {}).value;
-  if (!mail || !pass) { $('#lgErr').textContent = 'Completá el mail y la contraseña.'; return }
-  signInWithEmailAndPassword(auth, mail.trim(), pass).catch(function (e) { var el = $('#lgErr'); if (el) el.textContent = AUTH_MSG[e.code] || ('No se pudo entrar (' + (e.code || 'error') + ').') });
+  if (!mail || !pass) { $('#lgErr').textContent = T('Completá el mail y la contraseña.'); return }
+  signInWithEmailAndPassword(auth, mail.trim(), pass).catch(function (e) { var el = $('#lgErr'); if (el) el.textContent = AUTH_MSG[e.code] ? T(AUTH_MSG[e.code]) : T('No se pudo entrar ({0}).', e.code || 'error') });
 }
 
 /* ---------- datos en vivo ---------- */
@@ -1106,10 +1377,10 @@ function buscarVersion() {
 function avisoVersion() {
   if (!nueva || document.getElementById('nueva')) return;
   var d = document.createElement('div'); d.id = 'nueva'; d.className = 'nueva';
-  d.innerHTML = '<span>✨ Hay una versión nueva de Casa de Puntos</span><button class="btn primary" id="nuevaSi">Actualizar</button>';
+  d.innerHTML = '<span>' + T('✨ Hay una versión nueva de Casa de Puntos') + '</span><button class="btn primary" id="nuevaSi">' + T('Actualizar') + '</button>';
   document.body.appendChild(d);
   document.getElementById('nuevaSi').onclick = function () {
-    this.disabled = true; this.textContent = 'Actualizando…';
+    this.disabled = true; this.textContent = T('Actualizando…');
     var ir = function () { if (location.host === 'maurogasta-crypto.github.io') location.reload(); else location.href = PUBLICADA.replace('index.html', '') };
     var r = navigator.serviceWorker && navigator.serviceWorker.getRegistration ? navigator.serviceWorker.getRegistration() : Promise.resolve(null);
     r.then(function (g) { return g && g.update() }).catch(function () { }).then(ir, ir);

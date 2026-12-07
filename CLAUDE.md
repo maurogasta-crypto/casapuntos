@@ -61,6 +61,8 @@ la sesión (`CasaNativa.guardarSesion`, privada, fuera de las copias de segurida
 encima conserva todo porque la llave de firma es siempre la misma; desinstalar sí la borra. Es **un empaquetado aparte**: el sitio sigue sin build ni `npm`; Gradle vive sólo en `android/`. La compila
 `.github/workflows/apk.yml` y la deja en el release `ultimo`. Si cambia algo de `index.html` hay que bajar la APK nueva (lleva la página adentro).
 
+**Idioma** (casapuntos-17, Mauro 7-dic: «tendría que mostrar el contenido en portugués de Brasil»): castellano rioplatense o portugués de Brasil, con el botón «🌐» del pie (se recuerda en `cp.lang`; al empezar sigue el idioma del teléfono). El castellano es la fuente: `T('texto', a, b)` traduce con el diccionario `PT` de `index.html`, y **todo texto nuevo pasa por `T`** (con su par en `PT`). Lo que se GUARDA en la base va siempre en castellano (nombres de movimientos, tareas y premios de fábrica): se traduce sólo al mostrar (`TD`, `nombreMov`). Lo que escriben las personas (títulos de Timón, actividades propuestas) se muestra tal cual. **Calendario → Actividades muestra los 14 días**, también sábado y domingo, cada uno con su «nada».
+
 **La ficha de la escuela** (casapuntos-14, Mauro 5-dic: «tienen que tener un link a la actividad propuesta para ese día»): la tarjeta
 «📘 La ficha de hoy» abre `maurogasta-crypto.github.io/roli/fichas.html?chico=<nombre>&desde=puntos` (repo `roli`, base `roli-467a4`, otra
 cuenta: la de rol **casa**). Allá la ficha tiene ESTA misma cara (`chicos.css` copia las variables de `:root`: si cambian acá, cambian allá;
