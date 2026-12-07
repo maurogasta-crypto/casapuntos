@@ -198,6 +198,13 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .audit ul{margin-top:6px}
 .audit select{width:100%}
 .aud-total{margin-top:8px;font-weight:700;color:var(--muted)}
+.log.dias ul{gap:8px}
+.log.dias li{align-items:center;padding:9px 12px;border-radius:14px;background:var(--bg);border:1px solid var(--line);border-left:6px solid var(--line)}
+.log.dias li:nth-child(even){background:var(--surface);box-shadow:inset 0 0 0 100px rgba(93,101,147,.07)}
+.log.dias li.si{border-left-color:var(--accent)}
+.log.dias li.fin{background:rgba(255,196,46,.16)}
+.log.dias li.fin:nth-child(even){background:rgba(255,196,46,.24);box-shadow:none}
+.log.dias li:last-child{border-bottom:1px solid var(--line)}
 .pt{display:block;font-size:.78em;font-weight:600;font-style:italic;opacity:.72;line-height:1.25;margin-top:1px}
 .chip .pt,.pend .pt,.mini .pt,.ver .pt{display:inline;margin-left:.35em}
 .oir{display:inline-block;min-width:2em;margin-left:.4em;padding:.1em .45em;border-radius:10px;background:var(--line);font-style:normal;font-size:1rem;line-height:1.3;text-align:center;cursor:pointer;vertical-align:middle;-webkit-tap-highlight-color:transparent}
@@ -287,7 +294,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-24';
+var VERSION = 'casapuntos-25';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -1088,6 +1095,8 @@ function anotarTele(dia) {
   $('#tvNo', m).onclick = function () { guardarTele(dia, false); closeModal() };
   $('#tvCancel', m).onclick = closeModal;
 }
+/* Cada día es su propio recuadro (Mauro, 7-dic): con tele lleva una franja de color, el fin de semana otro tono, y se alternan para que no se peguen. */
+function claseDia(d, tele) { var w = new Date(d + 'T12:00:00').getDay(); return (tele ? 'si' : 'no') + (w === 0 || w === 6 ? ' fin' : '') }
 function teleHtml() {
   var hoy = today(), p = planTele(hoy), r = teleDocs[hoy];
   var hoyH = '<section class="board tele-hoy' + (p.tele ? ' si' : '') + '"><div class="tele-ico">' + (p.tele ? '📺' : '🚫') + '</div><div class="tele-txt">' +
@@ -1098,19 +1107,19 @@ function teleHtml() {
   var prox = '';
   for (var i = 1; i <= 9; i++) {
     var d = sumarDia(hoy, i), q = planTele(d);
-    prox += '<li><span>' + esc(etiquetaDia(d)) + (esDiaDeJuego(d) ? ' <span class="chip pts">' + T('🎮 juego') + '</span>' : '') + '</span><span>' + (q.tele ? T('📺 elige <b>{0}</b>', esc(nombreDe(q.elige))) : '<span class="muted">' + T('sin tele') + '</span>') + '</span></li>';
+    prox += '<li class="' + claseDia(d, q.tele) + '"><span>' + esc(etiquetaDia(d)) + (esDiaDeJuego(d) ? ' <span class="chip pts">' + T('🎮 juego') + '</span>' : '') + '</span><span>' + (q.tele ? T('📺 elige <b>{0}</b>', esc(nombreDe(q.elige))) : '<span class="muted">' + T('sin tele') + '</span>') + '</span></li>';
   }
   var hist = '';
   for (var j = 1; j <= 14; j++) {
     var dd = sumarDia(hoy, -j), qq = planTele(dd), rr = teleDocs[dd];
     if (dd < (teleCfg().registroDesde || TELE_DEF.registroDesde)) break;
     if (!qq.tele && !rr) continue;
-    hist += '<li><span>' + esc(etiquetaDia(dd)) + (qq.tele ? T(' · tocaba {0}', esc(nombreDe(qq.elige))) : '') + '</span><span>' +
+    hist += '<li class="' + claseDia(dd, qq.tele) + '"><span>' + esc(etiquetaDia(dd)) + (qq.tele ? T(' · tocaba {0}', esc(nombreDe(qq.elige))) : '') + '</span><span>' +
       (rr ? (rr.visto ? T('📺 eligió <b>{0}</b>', esc(nombreDe(rr.eligio))) : T('no se vio')) : '<span class="muted">' + T('sin anotar') + '</span>') +
       ' <button class="mini" data-act="tele-corregir" data-dia="' + dd + '">' + (rr ? T('corregir') : T('anotar')) + '</button></span></li>';
   }
-  return hoyH + '<section class="log"><h2>' + T('Los próximos días') + '</h2><ul>' + prox + '</ul></section>' +
-    '<section class="log"><h2>' + T('Lo que pasó') + '</h2><ul>' + (hist || '<li class="empty">' + T('Todavía no hay días anotados.') + '</li>') + '</ul></section>';
+  return hoyH + '<section class="log dias"><h2>' + T('Los próximos días') + '</h2><ul>' + prox + '</ul></section>' +
+    '<section class="log dias"><h2>' + T('Lo que pasó') + '</h2><ul>' + (hist || '<li class="empty">' + T('Todavía no hay días anotados.') + '</li>') + '</ul></section>';
 }
 
 /* Las actividades de los chicos: las que vienen de la agenda de Timón (`agenda/timon`, la arma Timón), las aprobadas
