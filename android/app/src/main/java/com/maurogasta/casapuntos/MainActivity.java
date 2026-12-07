@@ -205,7 +205,7 @@ public class MainActivity extends Activity {
         if (u == null) return false;
         String h = u.getHost(), p = u.getPath() == null ? "" : u.getPath();
         return "appassets.androidplatform.net".equals(h) || ("maurogasta-crypto.github.io".equals(h)
-            && (p.startsWith("/casapuntos") || p.equals("/roli/fichas.html")));   // y la ficha del día de la escuela (5-dic-2026)
+            && (p.startsWith("/casapuntos") || p.equals("/roli/fichas.html") || p.equals("/roli/guia.html")));   // la ficha del día de la escuela (5-dic-2026) y su guía completa (7-dic-2026)
     }
 
     /** Lo que la página puede pedirle al teléfono (sólo existe dentro de la APK). */
@@ -214,6 +214,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean abreEscuela() { return true; }
         // casapuntos-16: y esto, que la ficha puede sacar la foto con la cámara adentro de la página.
         @JavascriptInterface public boolean camaraAdentro() { return true; }
+        // casapuntos-30: la guía completa de la ficha (guia.html de la escuela) se abre adentro.
+        @JavascriptInterface public boolean abreGuia() { return true; }
         // casapuntos-23: la página lee en voz alta lo que está escrito en portugués (el botón 🔊).
         @JavascriptInterface public boolean hablarPt() { return true; }
         @JavascriptInterface public void hablar(final String texto) {
