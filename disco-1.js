@@ -7,7 +7,7 @@
      ini,                       // 'AAAA-MM-DD' del primer día del disco (ventanaAnio)
      n,                         // cantidad de días del disco (365 o 366)
      hoy, sel,                  // 'AAAA-MM-DD'
-     info(iso)  → { tele: bool, elige: 'Yacko', juego: bool, acts: [{ hora: 'HH:MM'|'', titulo, fuente: 'timon'|'aprobada'|'propuesta' }] },
+     info(iso)  → { tele: bool, elige: 'Yacko', peli: 'qué ven' | '', juego: bool, acts: [{ hora: 'HH:MM'|'', titulo, fuente: 'timon'|'aprobada'|'propuesta' }] },
      corto(iso) → 'lun'  (día de la semana abreviado, en el idioma del anfitrión),
      mesCorto(iso) → 'dic',  mesLargo(i0a11) → 'diciembre',
      libre: 'libre'            // texto de un día sin actividades
@@ -107,7 +107,8 @@ export function htmlZoom(g, est, ent) {
   const cxz = g.W - 8 - Reff;
   let out = '';
   for (let k = k0 - m; k <= k0 + m + 1; k++) {
-    const iso = sumar(ent.ini, k), inf = ent.info(iso), ds = diaSemana(iso), th = (k + 0.5 - est.vd) * g.K, dd = +iso.slice(8, 10);
+    const iso = sumar(ent.ini, k), inf0 = ent.info(iso), ds = diaSemana(iso), th = (k + 0.5 - est.vd) * g.K, dd = +iso.slice(8, 10);
+    const inf = inf0.peli ? Object.assign({}, inf0, { acts: [{ hora: '', titulo: '🎬 ' + inf0.peli, fuente: 'tele' }].concat(inf0.acts) }) : inf0;   // la película que eligen va como un cartelito más
     const cls = 'dsc-c m' + (+iso.slice(5, 7) % 2) + (inf.tele ? ' tele' : '') + (iso === ent.hoy ? ' hoy' : '') + (iso === ent.sel ? ' sel' : '') + (iso < ent.hoy ? ' pas' : '') + (ds === 0 || ds === 6 ? ' fin' : '');
     const st = 'left:' + (g.W - 8 - depth).toFixed(2) + 'px;top:' + (g.cy - rh / 2).toFixed(2) + 'px;width:' + depth.toFixed(2) + 'px;height:' + rh.toFixed(2) + 'px;transform-origin:' + (depth - Reff).toFixed(2) + 'px ' + (rh / 2).toFixed(2) + 'px;transform:rotate(' + th.toFixed(3) + 'deg)';
     let cab = '';

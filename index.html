@@ -263,6 +263,8 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .dsc-ctl .btn[aria-pressed="true"]{border-color:var(--coin);background:color-mix(in srgb,var(--coin) 35%,var(--surface))}
 .dsc-ley{display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.85rem}
 .dsc-ley i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-1px;margin-right:4px}
+.dsc-peli{display:flex;gap:6px;margin:6px 0}.dsc-peli input{flex:1;min-width:0;border:2px solid var(--line);border-radius:10px;padding:8px 10px;font:inherit;background:var(--surface);color:var(--ink)}
+.dsc-k.tele{background:#9a5b00}
 .dsc-fila{display:flex;gap:10px;align-items:baseline;text-align:left;width:100%;min-height:44px;padding:8px 12px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
 .dsc-fila{flex-wrap:wrap}.dsc-fila b{flex:0 0 100%}.dsc-fila span:first-of-type{flex:1 1 60%}
 @media (prefers-reduced-motion: reduce){.dsc-g{transition:none}}
@@ -338,7 +340,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-28';
+var VERSION = 'casapuntos-29';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -653,7 +655,9 @@ var PT = {
 "actividad":"atividade",
 "estaciones de Brasil":"estações do Brasil",
 "Día de {0}":"Dia de {0}",
-"Hoy es {0}":"Hoje é {0}"
+"Hoy es {0}":"Hoje é {0}",
+"¿Qué película o programa?":"Qual filme ou programa?",
+"Anotar si se vio":"Anotar se assistiram"
 };
 var PRAISE_PT = ["Genial!", "Muito bem!", "Que craque!", "Você é um campeão!", "É isso aí!", "Imparável!", "Muito bom!", "Super!", "Golaço!", "Uau!", "Que ajuda!", "Grande equipe!"];
 var LANG = lsGet('cp.lang');
@@ -1152,6 +1156,8 @@ function planTele(dia) { return N.planTele(teleCfg(), dia) }
 function guardarTele(dia, visto, eligio) {
   var d = { dia: dia, visto: !!visto, por: user.uid, porNombre: (ficha && ficha.nombre) || '', at: serverTimestamp() };
   if (visto && eligio) d.eligio = eligio;
+  if (!visto) d.eligio = '';                                  // marca «no se vio» (casapuntos-29: un documento sólo con nota no es un registro)
+  var nt = (teleDocs[dia] || {}).nota; if (nt) d.nota = nt;
   return setDoc(doc(db, 'tele', dia), d).catch(function (e) { console.error(e); errorDatos = 'no se pudo guardar'; render() });
 }
 function anotarTele(dia) {
@@ -1166,29 +1172,25 @@ function anotarTele(dia) {
 }
 /* Cada día es su propio recuadro (Mauro, 7-dic): con tele lleva una franja de color, el fin de semana otro tono, y se alternan para que no se peguen. */
 function claseDia(d, tele) { var w = new Date(d + 'T12:00:00').getDay(); return (tele ? 'si' : 'no') + (w === 0 || w === 6 ? ' fin' : '') }
-function teleHtml() {
-  var hoy = today(), p = planTele(hoy), r = teleDocs[hoy];
-  var hoyH = '<section class="board tele-hoy' + (p.tele ? ' si' : '') + '"><div class="tele-ico">' + (p.tele ? '📺' : '🚫') + '</div><div class="tele-txt">' +
-    (p.tele ? '<h2>' + T('Hoy hay tele') + '</h2><p>' + T('Elige <b>{0}</b>', esc(nombreDe(p.elige))) + '</p>' : '<h2>' + T('Hoy no hay tele') + '</h2><p>' + T('Día {0} de {1} sin tele', p.n, p.de) + '</p>') +
-    '<p>' + (esDiaDeJuego(hoy) ? T('🎮 <b>Hoy hay videojuegos</b>') : T('📦 Hoy no hay videojuegos: los puntos quedan para mañana')) + '</p>' +
-    (r ? '<p class="tele-ok">' + (r.visto ? T('✓ Se vio tele · eligió {0}', esc(nombreDe(r.eligio))) : T('✓ Anotado: no se vio tele')) + '</p>' : '') + '</div>' +
-    (r ? '<button class="btn" data-act="tele-corregir" data-dia="' + hoy + '">' + T('Corregir (código)') + '</button>' : '<button class="btn primary" data-act="tele-anotar" data-dia="' + hoy + '">' + T('Anotar la tele de hoy') + '</button>') + '</section>';
-  var prox = '';
-  for (var i = 1; i <= 9; i++) {
-    var d = sumarDia(hoy, i), q = planTele(d);
-    prox += '<li class="' + claseDia(d, q.tele) + '"><span>' + esc(etiquetaDia(d)) + (esDiaDeJuego(d) ? ' <span class="chip pts">' + T('🎮 juego') + '</span>' : '') + '</span><span>' + (q.tele ? T('📺 elige <b>{0}</b>', esc(nombreDe(q.elige))) : '<span class="muted">' + T('sin tele') + '</span>') + '</span></li>';
-  }
-  var hist = '';
+/* casapuntos-29 (Mauro, 7-dic): la tarjeta de la tele y «los próximos días» se repetían en demasiados lados: ahora «Lo que viene» es UNA lista (tele, juego y actividades
+   juntos) y acá sólo queda el historial «Lo que pasó». Un documento `tele/{día}` con sólo `nota` (la película que eligen) NO es un registro de que se vio o no. */
+function teleRegistro(r) { return !!r && (r.visto === true || r.eligio === '' || (r.visto === false && !r.nota && r.eligio === undefined)) }
+function guardarNotaTele(dia, texto) {
+  var r = teleDocs[dia], d = { dia: dia, visto: r ? !!r.visto : false, por: user.uid, porNombre: (ficha && ficha.nombre) || '', at: serverTimestamp(), nota: String(texto || '').trim().slice(0, 60) };
+  if (r && r.eligio !== undefined) d.eligio = r.eligio;
+  return setDoc(doc(db, 'tele', dia), d).catch(function (e) { console.error(e); errorDatos = 'no se pudo guardar'; render() });
+}
+function teleHistorialHtml() {
+  var hoy = today(), hist = '';
   for (var j = 1; j <= 14; j++) {
-    var dd = sumarDia(hoy, -j), qq = planTele(dd), rr = teleDocs[dd];
+    var dd = sumarDia(hoy, -j), qq = planTele(dd), rr = teleDocs[dd], reg = teleRegistro(rr);
     if (dd < (teleCfg().registroDesde || TELE_DEF.registroDesde)) break;
-    if (!qq.tele && !rr) continue;
+    if (!qq.tele && !reg) continue;
     hist += '<li class="' + claseDia(dd, qq.tele) + '"><span>' + esc(etiquetaDia(dd)) + (qq.tele ? T(' · tocaba {0}', esc(nombreDe(qq.elige))) : '') + '</span><span>' +
-      (rr ? (rr.visto ? T('📺 eligió <b>{0}</b>', esc(nombreDe(rr.eligio))) : T('no se vio')) : '<span class="muted">' + T('sin anotar') + '</span>') +
-      ' <button class="mini" data-act="tele-corregir" data-dia="' + dd + '">' + (rr ? T('corregir') : T('anotar')) + '</button></span></li>';
+      (reg ? (rr.visto ? T('📺 eligió <b>{0}</b>', esc(nombreDe(rr.eligio))) : T('no se vio')) : '<span class="muted">' + T('sin anotar') + '</span>') + (rr && rr.nota ? ' · 🎬 ' + esc(rr.nota) : '') +
+      ' <button class="mini" data-act="tele-corregir" data-dia="' + dd + '">' + (reg ? T('corregir') : T('anotar')) + '</button></span></li>';
   }
-  return hoyH + '<section class="log dias"><h2>' + T('Los próximos días') + '</h2><ul>' + prox + '</ul></section>' +
-    '<section class="log dias"><h2>' + T('Lo que pasó') + '</h2><ul>' + (hist || '<li class="empty">' + T('Todavía no hay días anotados.') + '</li>') + '</ul></section>';
+  return '<section class="log dias"><h2>' + T('Lo que pasó') + '</h2><ul>' + (hist || '<li class="empty">' + T('Todavía no hay días anotados.') + '</li>') + '</ul></section>';
 }
 
 /* Las actividades de los chicos: las que vienen de la agenda de Timón (`agenda/timon`, la arma Timón), las aprobadas
@@ -1273,7 +1275,7 @@ function discoEnt() {
   var v = DS.ventanaAnio(today());
   return {
     ini: v.ini, n: v.n, hoy: today(), sel: disco.sel || today(),
-    info: function (d) { var p = planTele(d); return { tele: p.tele, elige: p.tele ? nombreDe(p.elige) : '', juego: esDiaDeJuego(d), acts: actividadesDelDia(d).map(function (a) { return { hora: a.hora, titulo: a.titulo, fuente: a.fuente } }) } },
+    info: function (d) { var p = planTele(d); return { tele: p.tele, elige: p.tele ? nombreDe(p.elige) : '', peli: p.tele ? ((teleDocs[d] || {}).nota || '') : '', juego: esDiaDeJuego(d), acts: actividadesDelDia(d).map(function (a) { return { hora: a.hora, titulo: a.titulo, fuente: a.fuente } }) } },
     corto: function (d) { return new Date(d + 'T12:00:00').toLocaleDateString(LOC, { weekday: 'short' }).replace('.', '') },
     mesCorto: function (d) { return new Date(d + 'T12:00:00').toLocaleDateString(LOC, { month: 'short' }).replace('.', '') },
     mesLargo: function (i) { return new Date(2027, i, 1).toLocaleDateString(LOC, { month: 'long' }) },
@@ -1291,22 +1293,31 @@ function anioHtml() {
     '<button class="btn" data-act="disco-z" data-z="semana" id="dz-semana">' + T('Semana') + '</button><button class="btn" data-act="disco-z" data-z="mes" id="dz-mes">' + T('Mes') + '</button><button class="btn" data-act="disco-z" data-z="anio" id="dz-anio">' + T('Año') + '</button><button class="btn primary" data-act="disco-z" data-z="hoy">' + T('Hoy') + '</button></div>' +
     '<p class="muted small">' + T('Girá con un dedo; con dos dedos acercás o alejás. Tocá un día para ver su lista.') + '</p>' +
     '<div class="dsc-ley">' + ley + '</div></section>' +
-    '<section class="log" id="dscDet"></section>' + discoListasHtml() + teleHtml();
+    '<section class="log" id="dscDet"></section>' + discoListasHtml() + teleHistorialHtml();
 }
 function discoListasHtml() {
-  var hoy = today(), prox = [], i, l;
-  for (i = 0; i < 14 && prox.length < 6; i++) { var d = sumarDia(hoy, i); actividadesDelDia(d).forEach(function (a) { if (prox.length < 6) prox.push({ d: d, a: a }) }) }
+  var hoy = today(), prox = '', i;
+  for (i = 0; i < 10; i++) {
+    var d = sumarDia(hoy, i), p = planTele(d), r = teleDocs[d], l = actividadesDelDia(d), partes = '';
+    if (esDiaDeJuego(d)) partes += '<span class="chip pts">' + T('🎮 juego') + '</span> ';
+    partes += p.tele ? T('📺 elige <b>{0}</b>', esc(nombreDe(p.elige))) + (r && r.nota ? ' · 🎬 ' + esc(r.nota) : '') : '<span class="muted">' + T('sin tele') + '</span>';
+    l.forEach(function (a) { partes += '<br>' + (a.hora ? '<b>' + esc(a.hora) + '</b> ' : '') + esc(a.titulo) + ' <small class="muted">· ' + esc(nombreDe(a.para)) + '</small>' + (a.fuente === 'propuesta' ? ' <span class="chip prop">' + T('⏳ espera a papá o mamá') + '</span>' : '') });
+    prox += '<li class="' + claseDia(d, p.tele) + '" style="display:block"><button class="dsc-fila" data-act="disco-ir" data-dia="' + d + '"><b>' + esc(etiquetaDia(d)) + '</b><span style="flex:1">' + partes + '</span></button></li>';
+  }
+  var h = '<section class="log dias"><h2>' + T('Lo que viene') + '</h2><ul>' + prox + '</ul></section>';
   var fila = function (d, txt, der, extra) { return '<li style="display:flex;gap:6px;align-items:center"><button class="dsc-fila" data-act="disco-ir" data-dia="' + d + '"><b>' + esc(etiquetaDia(d)) + '</b><span style="flex:1">' + txt + '</span><span>' + der + '</span></button>' + (extra || '') + '</li>' };
-  var h = '<section class="log"><h2>' + T('Lo que viene') + '</h2><ul>' + (prox.map(function (x) { return fila(x.d, (x.a.hora ? '<b>' + esc(x.a.hora) + '</b> ' : '') + esc(x.a.titulo) + ' <small class="muted">· ' + esc(nombreDe(x.a.para)) + '</small>', '') }).join('') || '<li class="empty">' + T('Nada por ahora.') + '</li>') + '</ul></section>';
   var ag = actividades.filter(function (a) { return a.estado !== 'rechazada' }).sort(function (a, b) { return b.dia < a.dia ? -1 : 1 }).slice(0, 8);
-  h += '<section class="log"><h2>' + T('Las que se agregaron') + (actividades.filter(function (a) { return a.estado === 'propuesta' }).length ? ' <span class="pend">' + actividades.filter(function (a) { return a.estado === 'propuesta' }).length + '</span>' : '') + '</h2><ul>' + (ag.map(function (a) {
+  var pend = actividades.filter(function (a) { return a.estado === 'propuesta' }).length;
+  h += '<section class="log"><h2>' + T('Las que se agregaron') + (pend ? ' <span class="pend">' + pend + '</span>' : '') + '</h2><ul>' + (ag.map(function (a) {
     return fila(a.dia, esc(a.titulo) + ' <small class="muted">· ' + esc(nombreDe(a.para)) + (a.hora ? ' · ' + esc(a.hora) : '') + '</small>', a.estado === 'propuesta' ? '<span class="chip prop">' + T('⏳ espera a papá o mamá') + '</span>' : '<span class="chip ok">' + T('✓ aprobada') + '</span>', '<button class="mini" data-act="act-revisar" data-id="' + esc(a.id) + '">' + (a.estado === 'propuesta' ? T('revisar') : T('cambiar')) + '</button>')
   }).join('') || '<li class="empty">' + T('Nada por ahora.') + '</li>') + '</ul></section>';
   return h;
 }
 function discoDetalleHtml() {
   var d = disco.sel || today(), l = actividadesDelDia(d), p = planTele(d), r = teleDocs[d], e = DS.estacionDe(d), filas = '';
-  if (p.tele) filas += '<li><span>' + T('📺 elige <b>{0}</b>', esc(nombreDe(p.elige))) + (r && r.visto ? ' · ' + T('✓ Se vio tele · eligió {0}', esc(nombreDe(r.eligio))) : '') + '</span><span></span></li>';
+  if (p.tele) filas += '<li style="display:block"><span>' + T('📺 elige <b>{0}</b>', esc(nombreDe(p.elige))) + (teleRegistro(r) && r.visto ? ' · ' + T('✓ Se vio tele · eligió {0}', esc(nombreDe(r.eligio))) : '') + '</span>' +
+    '<div class="dsc-peli"><input type="text" id="peliIn" maxlength="60" value="' + esc((r && r.nota) || '') + '" placeholder="' + esc(TP('¿Qué película o programa?')) + '" aria-label="' + esc(TP('¿Qué película o programa?')) + '"><button class="mini" data-act="peli-guardar" data-dia="' + d + '">' + T('Guardar') + '</button></div>' +
+    (d < today() && !teleRegistro(r) ? '<button class="mini" data-act="tele-corregir" data-dia="' + d + '">' + T('Anotar si se vio') + '</button>' : d === today() && !teleRegistro(r) ? '<button class="mini" data-act="tele-anotar" data-dia="' + d + '">' + T('Anotar si se vio') + '</button>' : '') + '</li>';
   l.forEach(function (a) {
     var marca = a.fuente === 'timon' ? '<span class="chip timon">📅 Timón</span>' : a.fuente === 'propuesta' ? '<span class="chip prop">' + T('⏳ espera a papá o mamá') + '</span>' : '<span class="chip ok">' + T('✓ aprobada') + '</span>';
     var btn = a.fuente === 'timon' ? '' : '<button class="mini" data-act="act-revisar" data-id="' + esc(a.id) + '">' + (a.fuente === 'propuesta' ? T('revisar') : T('cambiar')) + '</button>';
@@ -1315,7 +1326,7 @@ function discoDetalleHtml() {
   if (!l.length && !p.tele) filas = '<li class="empty">' + T('Nada para este día.') + '</li>';
   return '<h2>' + esc(etiquetaDia(d)) + ' <span class="chip" style="background:' + DS.ESTACIONES[e].col + ';color:#fff">' + T(EST_NOM[e]) + '</span>' + (esDiaDeJuego(d) ? ' <span class="chip pts">' + T('🎮 juego') + '</span>' : '') + '</h2><ul>' + filas + '</ul>' +
     '<div class="btns izq"><button class="btn primary" data-act="act-proponer" data-dia="' + d + '">' + T('＋ Proponer para este día') + '</button>' +
-    (d === today() && p.tele && !r ? '<button class="btn" data-act="tele-anotar" data-dia="' + d + '">' + T('Anotar la tele de hoy') + '</button>' : '') + '</div>';
+    '</div>';
 }
 function discoMontar() {
   var box = $('#disco'); if (!box) return;
@@ -1640,6 +1651,7 @@ $('#app').addEventListener('click', function (e) {
   if (a === 'tele-anotar') return anotarTele(b.dataset.dia);
   if (a === 'tele-corregir') { var dt = b.dataset.dia; return askPin(T('Corregir la tele'), T('Papá o mamá: ingresá el código para cambiar lo anotado del {0}.', etiquetaDia(dt)), function () { anotarTele(dt) }) }
   if (a === 'act-proponer') return proponerActividad(b.dataset.dia);
+  if (a === 'peli-guardar') { var pi = $('#peliIn'); return guardarNotaTele(b.dataset.dia, pi ? pi.value : '') }
   if (a === 'disco-z') return discoZoom(b.dataset.z);
   if (a === 'disco-paso') return discoPaso(Number(b.dataset.p));
   if (a === 'disco-ir') return discoIr(b.dataset.dia);

@@ -73,3 +73,7 @@ Los textos van por `T()` (con su par en `PT`); los nombres de día y mes salen d
 ## 8. Pruebas hechas (Chromium, Firebase simulado)
 Semana (abre ahí, con renglones horizontales y el día de hoy centrado), pellizco/rueda hasta el disco entero, giro con un dedo, toque en el disco y en una barra (abre su lista), botones Semana/Mes/Año/Hoy, modos ES, PT y ES+PT, sin errores en consola. **No probado:** el pellizco con dos dedos reales en un celular (los punteros múltiples están implementados pero se probaron sólo con rueda y ratón) — mirar eso primero en el celular.
 El prototipo exploratorio (artifact privado de Claude, «El año de Casa de Puntos») quedó como referencia visual de las versiones previas (grilla, línea, disco).
+
+
+## casapuntos-29: `peli`
+`info(iso)` puede traer `peli: 'texto'` (lo que eligen ver ese día de tele). `htmlZoom` lo dibuja como un cartelito más («🎬 texto», clase `tele`, fuente `'tele'`, sin hora) al principio de `acts`. En Timón: pasar la nota del día de tele en `peli`.
