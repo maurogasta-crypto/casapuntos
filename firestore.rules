@@ -2,6 +2,7 @@ rules_version = '2';
 
 // ═══════════════════════════════════════════════════════════════
 //  CASA DE PUNTOS — reglas de Firestore del proyecto casapuntos-743e8
+//  v7 · 2026-12-08 · la SONDA `_reglas/{v}` (datos: reglas-sonda.js): el panel pregunta a la base qué versión está publicada y si el agente entra; no hay documentos ni datos.
 //  v6 · 2026-12-02 · «Empezar de cero»: el movimiento `ajuste` (con `corte`, el momento desde el que se cuenta),
 //                    que lleva el saldo a cero sin borrar el historial. Sólo lo crea una cuenta de la casa, nunca el agente.
 //  v5 · 2026-12-01 · el CALENDARIO de los chicos: `tele/` (qué día se vio y quién eligió), `actividades/`
@@ -42,6 +43,9 @@ rules_version = '2';
 // ═══════════════════════════════════════════════════════════════
 service cloud.firestore {
   match /databases/{database}/documents {
+    // ── SONDA (datos: reglas-sonda.js): dice desde afuera qué versión está publicada y si el agente entra. No hay documentos ni datos.
+    match /_reglas/{v} { allow get: if v == "v7-48dbbc18" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
+
 
     function conSesion() { return request.auth != null; }
     function soyYo()     { return conSesion() && request.auth.uid == 'TU-UID-ACA'; }

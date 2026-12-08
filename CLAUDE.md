@@ -113,7 +113,7 @@ esta regla. Ante la duda: parar y preguntarle a Mauro directamente, acá, antes 
 - Se empuja a `main` directo, después de verificar que el JS del módulo parsea y que la página abre sin errores.
 - **Dos archivos de código**: `index.html` (la pantalla) y `conector-1.js` (la cuenta y el contrato con Timón). Si cambia una cuenta, cambia en el conector, nunca copiada en la página. El contacto con Firebase: el bloque `import` de `index.html` y `cargar()` del conector.
 - `conector-1.js` está en el `SHELL` de `sw.js`, en la copia de `apk.yml` y en lo que publica `pages.yml`: si se agrega otro archivo de código, va en los tres.
-- **Las reglas se editan completas** y se prueban antes de publicarlas. `firestore.rules` es la plantilla: los UID son
+- **Las reglas se editan completas** y se prueban antes de publicarlas. **Cada cambio de reglas se vuelve a sellar** (la sonda de `datos`, 8-dic-2026: el panel le pregunta a la base qué versión está publicada): `node herramientas/sonda-reglas.mjs sellar ../casapuntos/firestore.rules vN`, desde `datos`. `firestore.rules` es la plantilla: los UID son
   marcadores (`TU-UID-ACA`, `UID-DEL-AGENTE`) y **no se reemplazan en el archivo**.
 - Una colección nueva entra con su regla en la misma tanda (rige el cierre `match /{document=**} … if false`).
 - El agente **lee** todo, cambia `hogar/config` cuando Mauro lo pide, y **sincroniza o corrige** el calendario (`tele/`, `actividades/`, `agenda/timon`). En los puntos **sólo anula** (un `deshacer`), nunca suma (Mauro, 1-dic: «igual que cargue Claude cuando tenga que hacer una sincronización o una corrección»). `usuarios/` lo escribe sólo Mauro.
