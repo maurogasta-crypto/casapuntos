@@ -78,7 +78,7 @@ cámara DENTRO de la página (`onPermissionRequest`: sólo video, sólo nuestra 
 **La guía completa de la ficha en la APK** (casapuntos-30, Mauro 7-dic: «una guía que se abre en HTML con una estructura estandarizada, a la que accede el padre desde Timón y el niño desde la APK»): `esNuestra` deja abrir también `/roli/guia.html` (además de `fichas.html`) y el puente suma `CasaNativa.abreGuia`; con una APK de antes la ficha avisa que hay que actualizarla (`fichas.js` de `roli`). La guía se lee de la base de la escuela en tiempo real; es **un cambio de `android/`: hay que bajar la APK nueva** (el release `ultimo`).
 
 ## Documentación técnica
-`README.md` (puesta en marcha), `firestore.rules` (plantilla v6 de las reglas, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
+`README.md` (puesta en marcha), `firestore.rules` (plantilla v7 de las reglas —con la sonda, publicada y comprobada el 8-dic-2026—, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
 del proyecto en el panel está en `proyectos/casapuntos` (https://maurogasta-crypto.github.io/datos/).
 
 ## Secretos
