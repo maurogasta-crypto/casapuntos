@@ -43,6 +43,7 @@ public class MainActivity extends Activity {
     private static final int FOTOS = 7;
     private ValueCallback<Uri[]> alElegir;
     private Uri fotoCamara;
+    private Roli roli;   // casapuntos-31: el puente Bluetooth con el robot (Roli.java)
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
@@ -65,6 +66,9 @@ public class MainActivity extends Activity {
         s.setDatabaseEnabled(true);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
+        roli = new Roli(this, new Roli.Cuenta() { @Override public void decir(String tipo, String texto) {
+            if (web != null) web.evaluateJavascript("window.__roli&&window.__roli(" + org.json.JSONObject.quote(tipo) + "," + org.json.JSONObject.quote(texto) + ")", null);
+        } });
         web.addJavascriptInterface(new Puente(), "CasaNativa");
         web.setWebViewClient(new WebViewClient() {
             @Override public WebResourceResponse shouldInterceptRequest(WebView v, WebResourceRequest r) {
@@ -128,6 +132,7 @@ public class MainActivity extends Activity {
     }
 
     @Override protected void onActivityResult(int pedido, int resultado, Intent datos) {
+        if (pedido == Roli.PRENDER) { if (resultado == RESULT_OK) roli.conectar(); return; }
         if (pedido != FOTOS || alElegir == null) { super.onActivityResult(pedido, resultado, datos); return; }
         Uri[] elegidas = null;
         if (resultado == RESULT_OK) {
@@ -148,6 +153,7 @@ public class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         super.onRequestPermissionsResult(code, p, r);
+        if (code == Roli.PERMISOS) { roli.respondieronPermiso(); return; }
         Avisos.fijo(this);   // ahora que se pudo, aparece el botón fijo
     }
 
@@ -195,7 +201,13 @@ public class MainActivity extends Activity {
         tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "cp");
     }
 
+    @Override protected void onStop() {
+        if (roli != null) roli.frenar();   // si la app deja de verse, Roli no sigue andando solo
+        super.onStop();
+    }
+
     @Override protected void onDestroy() {
+        if (roli != null) roli.cerrar();
         if (tts != null) { tts.shutdown(); tts = null; ttsListo = false; }
         if (web != null) { web.destroy(); web = null; }
         super.onDestroy();
@@ -205,7 +217,7 @@ public class MainActivity extends Activity {
         if (u == null) return false;
         String h = u.getHost(), p = u.getPath() == null ? "" : u.getPath();
         return "appassets.androidplatform.net".equals(h) || ("maurogasta-crypto.github.io".equals(h)
-            && (p.startsWith("/casapuntos") || p.equals("/roli/fichas.html") || p.equals("/roli/guia.html")));   // la ficha del día de la escuela (5-dic-2026) y su guía completa (7-dic-2026)
+            && (p.startsWith("/casapuntos") || p.equals("/roli/fichas.html") || p.equals("/roli/guia.html") || p.equals("/roli/mando.html")));   // la ficha del día de la escuela (5-dic-2026), su guía completa (7-dic-2026) y el mando de Roli (22-dic-2026)
     }
 
     /** Lo que la página puede pedirle al teléfono (sólo existe dentro de la APK). */
@@ -216,6 +228,11 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean camaraAdentro() { return true; }
         // casapuntos-30: la guía completa de la ficha (guia.html de la escuela) se abre adentro.
         @JavascriptInterface public boolean abreGuia() { return true; }
+        // casapuntos-31: manejar a Roli por Bluetooth (mando.html del repo roli).
+        @JavascriptInterface public boolean mandoRoli() { return true; }
+        @JavascriptInterface public void roliConectar() { runOnUiThread(new Runnable() { @Override public void run() { roli.conectar(); } }); }
+        @JavascriptInterface public void roliCortar() { runOnUiThread(new Runnable() { @Override public void run() { roli.cerrar(); if (web != null) web.evaluateJavascript("window.__roli&&window.__roli('cortado','Desconectado.')", null); } }); }
+        @JavascriptInterface public void roliEnviar(final String t) { runOnUiThread(new Runnable() { @Override public void run() { roli.enviar(t); } }); }
         // casapuntos-23: la página lee en voz alta lo que está escrito en portugués (el botón 🔊).
         @JavascriptInterface public boolean hablarPt() { return true; }
         @JavascriptInterface public void hablar(final String texto) {
