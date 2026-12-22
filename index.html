@@ -129,6 +129,12 @@ header h1{font-size:1.7rem;font-weight:700}
 .field{display:flex;flex-direction:column;gap:4px;font-weight:800;font-size:.85rem;color:var(--muted)}
 input[type=text],input[type=password],input[type=number]{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;width:100%;min-width:0}
 .pin{text-align:center;letter-spacing:.5em;font-size:1.6rem!important}
+.frase-pt{margin:.7rem 0 .2rem;padding:.7rem .8rem;border-radius:14px;background:var(--line);font-size:1.35rem;font-weight:800;line-height:1.35}
+.frase-es{margin:0 0 .6rem;font-size:.95rem;color:var(--muted)}
+.frase-in{width:100%;box-sizing:border-box;font-size:1.2rem!important;padding:.6rem .7rem;border-radius:12px}
+.frase-ok{color:#1e8f4e;font-weight:800;min-height:1.4em}
+.frase-ok.mal{color:#b0452f}
+.link-adulto{display:block;margin:.6rem auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;font-size:.85rem;cursor:pointer}
 .shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
 .err{color:var(--danger);font-weight:800;min-height:1.2em}
@@ -340,7 +346,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-29';
+var VERSION = 'casapuntos-30';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -456,6 +462,20 @@ var PT = {
 "Dirección copiada":"Endereço copiado",
 "Código de papá o mamá":"Código do papai ou da mamãe",
 "Cancelar":"Cancelar",
+"Para marcarla, copiá esta frase en portugués:":"Para marcá-la, copie esta frase em português:",
+"Escribila acá":"Escreva aqui",
+"Otra frase":"Outra frase",
+"Marcar":"Marcar",
+"¡Muy bien escrita!":"Muito bem escrita!",
+"Casi. Revisá {0} palabra(s).":"Quase. Revise {0} palavra(s).",
+"Sigue la frase…":"Continue a frase…",
+"Un adulto la marca sin frase":"Um adulto marca sem a frase",
+"Papá o mamá: ingresá el código para marcarla sin escribir la frase.":"Papai ou mamãe: digite o código para marcar sem escrever a frase.",
+"Significa: {0}":"Significa: {0}",
+"✍️ Frase en portugués: {0}":"✍️ Frase em português: {0}",
+"sí":"sim",
+"no":"não",
+"Papá o mamá: ingresá el código para apagar la frase en portugués.":"Papai ou mamãe: digite o código para desligar a frase em português.",
 "Confirmar":"Confirmar",
 "Demasiados intentos. Esperá un momento.":"Tentativas demais. Espere um momento.",
 "Todavía no se cargó el código. Probá de nuevo en unos segundos.":"O código ainda não foi carregado. Tente de novo em alguns segundos.",
@@ -1015,7 +1035,7 @@ function pie() {
   var inst = window.CasaNativa ? '' : installEvt ? '<button data-act="instalar">' + T('Instalar en el teléfono') + '</button>' : (esIOS() && !standalone() ? '<button data-act="instalar-ios">' + T('Instalar en el teléfono') + '</button>' : '');
   var idioma = '<span class="idioma" role="group" aria-label="Idioma">🌐 ' + [['es', 'ES'], ['bi', 'ES+PT'], ['pt', 'PT']].map(function (x) { return '<button data-act="lang" data-l="' + x[0] + '" aria-pressed="' + (LANG === x[0]) + '">' + x[1] + '</button>' }).join('') + '</span>';
   return '<div class="foot"><span>' + (user ? esc((ficha && ficha.nombre) || user.email) : T('Sin sesión')) + (errorDatos ? ' · ' + esc(T(errorDatos)) : '') + '</span>' +
-    idioma + inst + perm + (user ? '<button data-act="logout">' + T('Salir') + '</button>' : '') + '<span class="ver">' + VERSION + '</span></div>';
+    idioma + '<button data-act="frases">' + T('✍️ Frase en portugués: {0}', T(FRASES_ON ? 'sí' : 'no')) + '</button>' + inst + perm + (user ? '<button data-act="logout">' + T('Salir') + '</button>' : '') + '<span class="ver">' + VERSION + '</span></div>';
 }
 function esIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) }
 function standalone() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true }
@@ -1083,6 +1103,76 @@ function abrirAuditoria() {
   });
 }
 
+/* ---------- la frase en portugués (casapuntos-30, Mauro 22-dic: «cuando vayan a marcar que realizaron una tarea, tengan que escribir en portugués la frase
+   de la tarea… que sea dinámico, que vaya renovando esas frases para que vayan aprendiendo expresiones escritas en portugués de Brasil») ----------
+   Al tocar una tarea que SUMA aparece una frase en portugués de Brasil (con su significado y 🔊); el chico la copia y recién ahí se marca. Cada tarea tiene varias
+   frases y van rotando (la de comer cambia con la hora: café da manhã, almoço, lanche, jantar). Una tarea sin lista propia usa las frases generales.
+   Se compara sin mayúsculas, tildes ni signos. No se guarda nada nuevo en la base (los movimientos no cambian): sólo el turno de rotación, en el teléfono. */
+/*FRASES-INI*/
+var COMIDAS = [[10, 'café da manhã', 'desayuno'], [15, 'almoço', 'almuerzo'], [18, 'lanche', 'merienda'], [25, 'jantar', 'cena']];
+var FRASES = {
+  comer: [['Eu comi toda a comida.', 'Me comí toda la comida.'], ['Hoje eu comi todo o meu {pt}.', 'Hoy me comí todo mi {es}.'], ['Eu comi tudo e o meu prato ficou vazio.', 'Me comí todo y mi plato quedó vacío.'],
+    ['O meu {pt} estava gostoso e eu comi tudo.', 'Mi {es} estaba rico y me lo comí todo.'], ['Eu não deixei nada no prato.', 'No dejé nada en el plato.'], ['Hoje eu comi a minha comida sem reclamar.', 'Hoy comí mi comida sin quejarme.']],
+  cama: [['Eu arrumei a minha cama.', 'Hice mi cama.'], ['Eu sacudi o lençol e arrumei a cama.', 'Sacudí la sábana e hice la cama.'], ['A minha cama está arrumada.', 'Mi cama está hecha.'],
+    ['Eu coloquei o travesseiro no lugar.', 'Puse la almohada en su lugar.'], ['Hoje eu arrumei a cama logo cedo.', 'Hoy hice la cama bien temprano.']],
+  dientes: [['Eu escovei bem os dentes.', 'Me cepillé bien los dientes.'], ['Hoje eu escovei os dentes depois de comer.', 'Hoy me cepillé los dientes después de comer.'], ['Eu escovo os dentes para ter um sorriso saudável.', 'Me cepillo los dientes para tener una sonrisa sana.'],
+    ['Os meus dentes estão limpos.', 'Mis dientes están limpios.'], ['Eu escovei os dentes de cima e de baixo.', 'Me cepillé los dientes de arriba y de abajo.']],
+  'cocina-lavar': [['Eu lavei a louça que usamos.', 'Lavé la vajilla que usamos.'], ['Eu lavei os pratos e os copos.', 'Lavé los platos y los vasos.'], ['A louça está limpa.', 'La vajilla está limpia.'],
+    ['Eu ajudei a lavar a louça na cozinha.', 'Ayudé a lavar la vajilla en la cocina.'], ['Eu lavei os talheres e as panelas.', 'Lavé los cubiertos y las ollas.']],
+  'cocina-impecable': [['Eu deixei a cozinha impecável.', 'Dejé la cocina impecable.'], ['Eu lavei tudo o que estava sujo.', 'Lavé todo lo que estaba sucio.'], ['A cozinha está limpa e organizada.', 'La cocina está limpia y ordenada.'],
+    ['Hoje eu limpei a bancada e a pia.', 'Hoy limpié la mesada y la pileta.'], ['Eu lavei a louça e limpei a mesa.', 'Lavé la vajilla y limpié la mesa.']],
+  cocinar: [['Hoje eu cozinhei para todos.', 'Hoy cociné para todos.'], ['Eu ajudei a preparar o almoço.', 'Ayudé a preparar el almuerzo.'], ['Eu cozinhei uma comida gostosa.', 'Cociné una comida rica.'],
+    ['Eu cortei os legumes e mexi a panela.', 'Corté las verduras y revolví la olla.'], ['Todos gostaram da comida que eu fiz.', 'A todos les gustó la comida que hice.']],
+  casa: [['Eu ajudei com uma tarefa da casa.', 'Ayudé con una tarea de la casa.'], ['Hoje eu ajudei a cuidar da nossa casa.', 'Hoy ayudé a cuidar nuestra casa.'], ['Eu arrumei as minhas coisas.', 'Ordené mis cosas.'],
+    ['A casa fica melhor quando todos ajudam.', 'La casa queda mejor cuando todos ayudan.'], ['Eu fiz a minha parte na casa.', 'Hice mi parte en la casa.']],
+  'yacko-nuevo': [['Hoje eu provei uma comida nova.', 'Hoy probé una comida nueva.'], ['Eu provei algo que nunca tinha comido.', 'Probé algo que nunca había comido.'], ['A comida nova era diferente.', 'La comida nueva era diferente.'],
+    ['Eu tive coragem de provar.', 'Tuve valor para probar.'], ['Eu experimentei um sabor novo.', 'Probé un sabor nuevo.']],
+  'kala-dia': [['Hoje eu não reclamei nem briguei.', 'Hoy no me quejé ni peleé.'], ['Eu tentei antes de dizer que não consigo.', 'Intenté antes de decir que no puedo.'], ['Eu passei o dia todo de bom humor.', 'Pasé todo el día de buen humor.'],
+    ['Eu falei com calma e tentei de novo.', 'Hablé con calma e intenté de nuevo.'], ['Hoje eu fui paciente com todos.', 'Hoy fui paciente con todos.']]
+};
+var FRASES_GEN = [['Eu terminei a minha tarefa.', 'Terminé mi tarea.'], ['Eu fiz a minha parte e me sinto bem.', 'Hice mi parte y me siento bien.'], ['Hoje eu ajudei em casa.', 'Hoy ayudé en casa.'],
+  ['Eu cumpri o que combinamos.', 'Cumplí lo que acordamos.'], ['Tarefa concluída!', '¡Tarea terminada!'], ['Eu fiz tudo com atenção.', 'Lo hice todo con atención.']];
+function normFrase(t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() }
+/* Cuántas palabras no coinciden (por posición); 0 = igual. */
+function difFrase(frase, dado) {
+  var a = normFrase(frase).split(' '), b = normFrase(dado).split(' '), n = 0, m = Math.max(a.length, b.length);
+  if (!normFrase(dado)) return m;
+  for (var i = 0; i < m; i++) if (a[i] !== b[i]) n++;
+  return n;
+}
+function frasesDe(t, hora) {
+  var c = COMIDAS.filter(function (x) { return hora < x[0] })[0] || COMIDAS[3];
+  return (FRASES[t.id] || FRASES_GEN).map(function (f) { return [f[0].replace('{pt}', c[1]), f[1].replace('{es}', c[2])] });
+}
+/* El turno: cada vez que se completa (o se pide otra) pasa a la siguiente; cada chico arranca en un lugar distinto. */
+function frasePara(t, turno, kidIdx, hora) { var l = frasesDe(t, hora); return l[(turno + kidIdx) % l.length] }
+/*FRASES-FIN*/
+var FRASES_ON = lsGet('cp.frases') !== '0';
+function turnoFrase(k, t) { var n = parseInt(lsGet('cp.fr.' + k.id + '.' + t.id), 10); return isNaN(n) ? 0 : n }
+function subirTurno(k, t) { lsSet('cp.fr.' + k.id + '.' + t.id, String(turnoFrase(k, t) + 1)) }
+function fraseModal(k, t, listo) {
+  var kidIdx = Math.max(0, kids().findIndex(function (o) { return o.id === k.id }));
+  var fr = frasePara(t, turnoFrase(k, t), kidIdx, new Date().getHours());
+  var m = openModal('<h2>' + esc(t.icon) + ' ' + esc(TD(t.name)) + '</h2><p>' + T('Para marcarla, copiá esta frase en portugués:') + '</p>' +
+    '<div class="frase-pt"><span>' + esc(fr[0]) + '</span>' + OIR + '</div><p class="frase-es">' + T('Significa: {0}', esc(fr[1])) + '</p>' +
+    '<input id="frIn" class="frase-in" type="text" lang="pt-BR" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(TP('Escribila acá')) + '" aria-label="' + esc(TP('Escribila acá')) + '">' +
+    '<div class="frase-ok" id="frMsj" aria-live="polite"></div>' +
+    '<div class="btns"><button class="btn" id="frNo">' + T('Cancelar') + '</button><button class="btn" id="frOtra">' + T('Otra frase') + '</button><button class="btn primary" id="frYes" disabled>' + T('Marcar') + '</button></div>' +
+    '<button class="link-adulto" id="frAd">' + T('Un adulto la marca sin frase') + '</button>');
+  var inp = $('#frIn', m), si = $('#frYes', m), msj = $('#frMsj', m); inp.focus();
+  function revisar() {
+    var d = difFrase(fr[0], inp.value), ok = d === 0, v = normFrase(inp.value);
+    si.disabled = !ok; msj.className = 'frase-ok' + (ok || !v ? '' : ' mal');
+    msj.textContent = ok ? '✅ ' + X(T('¡Muy bien escrita!')) : (!v ? '' : (normFrase(fr[0]).indexOf(v) === 0 ? X(T('Sigue la frase…')) : X(T('Casi. Revisá {0} palabra(s).', d))));
+  }
+  function ir() { if (si.disabled) return; subirTurno(k, t); closeModal(); listo() }
+  inp.addEventListener('input', revisar);
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') ir(); if (e.key === 'Escape') closeModal() });
+  si.onclick = ir; $('#frNo', m).onclick = closeModal;
+  $('#frOtra', m).onclick = function () { subirTurno(k, t); closeModal(); fraseModal(k, t, listo) };
+  $('#frAd', m).onclick = function () { closeModal(); askPin(T('Marcar'), T('Papá o mamá: ingresá el código para marcarla sin escribir la frase.'), listo) };
+}
+
 /* ---------- acciones ---------- */
 function hacerTarea(id, btn) {
   var k = kidActual(), t = k && visibles(k).find(function (x) { return x.id === id });
@@ -1093,6 +1183,10 @@ function hacerTarea(id, btn) {
     return;
   }
   var r = btn.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+  if (FRASES_ON && t.pts > 0) return fraseModal(k, t, function () { seguirTarea(k, t, id, x, y) });
+  seguirTarea(k, t, id, x, y);
+}
+function seguirTarea(k, t, id, x, y) {
   /* «¿Solo o juntos?» (Mauro, 1-dic): toda actividad que suma, que no es de un solo chico y que no es PERSONAL (la higiene, comer: `personal`).
      Si fue juntos los puntos se reparten. En las de UNA vez sólo se ofrece con quien todavía no la hizo hoy. */
   var otros = (t.pts > 0 && !t.para && !t.personal) ? kids().filter(function (o) { return o.id !== k.id && (t.veces !== 1 || vecesHoy(o.id, id) === 0) }) : [];
@@ -1642,6 +1736,10 @@ $('#app').addEventListener('click', function (e) {
   if (a === 'login') return entrar();
   if (a === 'lang') { LANG = b.dataset.l; lsSet('cp.lang', LANG); aplicarIdioma(); sig = ''; return render() }
   if (a === 'logout') { try { if (nativa) nativa.borrarSesion(); } catch (e) { } return signOut(auth); }
+  if (a === 'frases') {
+    var cambiar = function () { FRASES_ON = !FRASES_ON; lsSet('cp.frases', FRASES_ON ? '1' : '0'); sig = ''; render() };
+    return FRASES_ON ? askPin(T('✍️ Frase en portugués: {0}', T('no')), T('Papá o mamá: ingresá el código para apagar la frase en portugués.'), cambiar) : cambiar();
+  }
   if (a === 'permisos') { try { window.CasaNativa.abrirPermisos() } catch (er) { } return }
   if (a === 'kid') { selKid = b.dataset.id; lsSet('cp.kid', selKid); sig = ''; return render() }
   if (a === 'task') return hacerTarea(b.dataset.id, b);
