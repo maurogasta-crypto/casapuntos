@@ -213,7 +213,7 @@ public class MainActivity extends Activity {
         if (u == null) return false;
         String h = u.getHost(), p = u.getPath() == null ? "" : u.getPath();
         return "appassets.androidplatform.net".equals(h) || ("maurogasta-crypto.github.io".equals(h)
-            && (p.startsWith("/casapuntos") || p.equals("/roli/fichas.html") || p.equals("/roli/guia.html") || p.equals("/roli/mando.html")));   // la ficha del día de la escuela (5-dic-2026), su guía completa (7-dic-2026) y el mando de Roli (22-dic-2026)
+            && (p.startsWith("/casapuntos") || p.equals("/roli/fichas.html") || p.equals("/roli/guia.html") || p.equals("/roli/mando.html") || p.equals("/roli/cubo.html")));   // la ficha del día de la escuela (5-dic-2026), su guía completa (7-dic-2026) y el mando de Roli (22-dic-2026)
     }
 
     /** Lo que la página puede pedirle al teléfono (sólo existe dentro de la APK). */
@@ -224,6 +224,8 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean camaraAdentro() { return true; }
         // casapuntos-30: la guía completa de la ficha (guia.html de la escuela) se abre adentro.
         @JavascriptInterface public boolean abreGuia() { return true; }
+        // casapuntos-32: el tutorial del cubo mágico (cubo.html del repo roli) se abre adentro.
+        @JavascriptInterface public boolean abreCubo() { return true; }
         // casapuntos-31: manejar a Roli por Bluetooth (mando.html del repo roli).
         @JavascriptInterface public boolean mandoRoli() { return true; }
         @JavascriptInterface public void roliConectar() { runOnUiThread(new Runnable() { @Override public void run() { roli.conectar(); } }); }

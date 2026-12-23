@@ -346,13 +346,15 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-31';
+var VERSION = 'casapuntos-32';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
 var ESCUELA = 'https://maurogasta-crypto.github.io/roli/fichas.html';
 /* casapuntos-31 (Mauro, 22-dic-2026): manejar a Roli por Bluetooth, a control remoto o con órdenes. La pantalla es de roli; en la APK usa el puente de Roli.java. */
 var MANDO = 'https://maurogasta-crypto.github.io/roli/mando.html';
+/* casapuntos-32 (Mauro, 23-dic-2026): el tutorial del cubo mágico, giro por giro. La página es de roli. */
+var CUBO = 'https://maurogasta-crypto.github.io/roli/cubo.html';
 var COLORS = ['#3b4cf0', '#e5484d', '#12a594', '#f76b15', '#8e4ec6', '#0090ff'];
 var $ = function (s, r) { return (r || document).querySelector(s) };
 function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c] }) }
@@ -444,7 +446,7 @@ var PT = {
 "¡Ya tenés para <strong>{0}</strong>! Lo que sumes de más queda para la próxima.":"Você já tem para <strong>{0}</strong>! O que somar a mais fica para a próxima.",
 "¡Ya tenés para {0}! ":"Você já tem para {0}! ",
 "Faltan <strong>{0}</strong> para <strong>{1}</strong> ({2} puntos)":"Faltam <strong>{0}</strong> para <strong>{1}</strong> ({2} pontos)",
-"La ficha de hoy":"A ficha de hoje","Jugar con Roli":"Brincar com o Roli","Manejalo a control remoto o dale órdenes":"Dirija por controle remoto ou dê ordens","Esta app del teléfono es la de antes y todavía no sabe hablar con Roli.":"Este aplicativo do celular é o antigo e ainda não sabe falar com o Roli.",
+"La ficha de hoy":"A ficha de hoje","Jugar con Roli":"Brincar com o Roli","El cubo mágico":"O cubo mágico","Aprendé a armarlo, giro por giro":"Aprenda a montar, giro por giro","Esta app del teléfono es la de antes y todavía no sabe abrir el cubo mágico.":"Este aplicativo do celular é o antigo e ainda não sabe abrir o cubo mágico.","Manejalo a control remoto o dale órdenes":"Dirija por controle remoto ou dê ordens","Esta app del teléfono es la de antes y todavía no sabe hablar con Roli.":"Este aplicativo do celular é o antigo e ainda não sabe falar com o Roli.",
 "La actividad de la escuela de {0} para hoy":"A atividade da escola de {0} para hoje",
 "Tareas de hoy":"Tarefas de hoje",
 "Tocá la que hiciste":"Toque na que você fez",
@@ -1027,6 +1029,7 @@ function render() {
     '</section>' +
     '<a class="escuela" href="' + ESCUELA + '?chico=' + encodeURIComponent(k.name) + '&amp;desde=puntos"><span class="ico">📘</span><span class="tx"><b>' + T('La ficha de hoy') + '</b><span>' + T('La actividad de la escuela de {0} para hoy', esc(k.name)) + '</span></span><span class="ir">→</span></a>' +
     '<a class="escuela" id="mandoRoli" href="' + MANDO + '#jugar"><span class="ico">🎮</span><span class="tx"><b>' + T('Jugar con Roli') + '</b><span>' + T('Manejalo a control remoto o dale órdenes') + '</span></span><span class="ir">→</span></a>' +
+    '<a class="escuela" id="cuboMagico" href="' + CUBO + '"><span class="ico">🧩</span><span class="tx"><b>' + T('El cubo mágico') + '</b><span>' + T('Aprendé a armarlo, giro por giro') + '</span></span><span class="ir">→</span></a>' +
     '<div class="tasks-head"><h2>' + T('Tareas de hoy') + '</h2><span>' + T('Tocá la que hiciste') + '</span></div>' +
     '<div class="tasks">' + tareasH + '</div>' +
     '<section class="log"><h2>' + T('Últimos movimientos de {0}', esc(k.name)) + '</h2><ul>' + log + '</ul></section>' + auditoria +
@@ -1055,8 +1058,8 @@ function openModal(html) {
 function closeModal() { $('#modalRoot').innerHTML = '' }
 
 var APK = 'https://github.com/maurogasta-crypto/casapuntos/releases/download/ultimo/CasaDePuntos.apk';
-function apkVieja(roli) {
-  var m = openModal('<h2>' + T('📘 Falta actualizar la app') + '</h2><p>' + (roli ? T('Esta app del teléfono es la de antes y todavía no sabe hablar con Roli.') : T('Esta app del teléfono es la de antes y todavía no sabe abrir la ficha de la escuela.')) + '</p>' +
+function apkVieja(motivo) {
+  var m = openModal('<h2>' + T('📘 Falta actualizar la app') + '</h2><p>' + T(motivo || 'Esta app del teléfono es la de antes y todavía no sabe abrir la ficha de la escuela.') + '</p>' +
     '<p>' + T('Un adulto la actualiza una vez: abrí esta dirección en Chrome, bajá la app e instalala encima (no se pierde nada).') + '</p>' +
     '<p style="word-break:break-all;font-weight:800">' + esc(APK) + '</p>' +
     '<div class="btns"><button class="btn primary" id="apkCopiar">' + T('Copiar la dirección') + '</button><button class="btn" id="apkNo">' + T('Listo') + '</button></div>');
@@ -1734,7 +1737,8 @@ $('#app').addEventListener('click', function (e) {
      se explica qué hacer en vez de no hacer nada. */
   var esc_ = e.target.closest('a.escuela');
   if (esc_ && window.CasaNativa && !window.CasaNativa.abreEscuela) { e.preventDefault(); return apkVieja() }
-  if (esc_ && esc_.id === 'mandoRoli' && window.CasaNativa && !window.CasaNativa.mandoRoli) { e.preventDefault(); return apkVieja(true) }
+  if (esc_ && esc_.id === 'mandoRoli' && window.CasaNativa && !window.CasaNativa.mandoRoli) { e.preventDefault(); return apkVieja('Esta app del teléfono es la de antes y todavía no sabe hablar con Roli.') }
+  if (esc_ && esc_.id === 'cuboMagico' && window.CasaNativa && !window.CasaNativa.abreCubo) { e.preventDefault(); return apkVieja('Esta app del teléfono es la de antes y todavía no sabe abrir el cubo mágico.') }
   var b = e.target.closest('[data-act]'); if (!b) return;
   var a = b.dataset.act;
   if (a === 'login') return entrar();
