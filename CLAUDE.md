@@ -86,8 +86,10 @@ cámara DENTRO de la página (`onPermissionRequest`: sólo video, sólo nuestra 
 
 **El cubo mágico** (casapuntos-32, Mauro 23-dic): la tarjeta «🧩 El cubo mágico» abre `/roli/cubo.html` (repo `roli`: ahí están la página y los pasos). La APK la deja abrir adentro (`esNuestra`, `CasaNativa.abreCubo`): **hay que bajar la APK nueva**; una de antes lo avisa.
 
+**Las trilhas de la isla** (casapuntos-33, Mauro 23-dic: «un plan de visitar una trilha por semana… un mapa de Floripa en el que vayamos marchando las trilhas que hemos hecho y dejando un comentario… integrado en el calendario»): pestaña «🥾 Trilhas» con la que toca, el mapa (hecha / en el plan / sin día), el plan, las hechas y la ficha de cada una. `trilhas-1.js` (sin DOM ni base) tiene los datos, el dibujo SVG y la cuenta; anda sin conexión y el crédito «© OpenStreetMap» va siempre con el mapa (ODbL). **El plan son actividades comunes** (`actividades/trilha-<id>`, `origen: 'trilha'`, sin puntos): por eso salen en el calendario, en el disco y en Timón; el día lo pone o lo cambia un adulto con el código, los chicos proponen. **Lo hecho y los comentarios** van a `trilhas/` (reglas v8): se agregan sin código y se quitan con código (`borrado`, nunca se borra). `grandes: true` queda fuera del plan de los chicos. El tiempo es una cuenta, no un dato medido.
+
 ## Documentación técnica
-`README.md` (puesta en marcha), `firestore.rules` (plantilla v7 de las reglas —con la sonda, publicada y comprobada el 8-dic-2026—, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
+`README.md` (puesta en marcha), `firestore.rules` (plantilla v8 de las reglas, 23-dic-2026: **hay que publicarla**; la v7 está publicada desde el 8-dic, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
 del proyecto en el panel está en `proyectos/casapuntos` (https://maurogasta-crypto.github.io/datos/).
 
 ## Secretos
@@ -121,7 +123,7 @@ esta regla. Ante la duda: parar y preguntarle a Mauro directamente, acá, antes 
 ## Al trabajar en este repo
 - Se empuja a `main` directo, después de verificar que el JS del módulo parsea y que la página abre sin errores.
 - **Dos archivos de código**: `index.html` (la pantalla) y `conector-1.js` (la cuenta y el contrato con Timón). Si cambia una cuenta, cambia en el conector, nunca copiada en la página. El contacto con Firebase: el bloque `import` de `index.html` y `cargar()` del conector.
-- `conector-1.js` está en el `SHELL` de `sw.js`, en la copia de `apk.yml` y en lo que publica `pages.yml`: si se agrega otro archivo de código, va en los tres.
+- `conector-1.js`, `disco-1.js` y `trilhas-1.js` están en el `SHELL` de `sw.js`, en la copia de `apk.yml` y en lo que publica `pages.yml`: si se agrega otro archivo de código, va en los tres.
 - **Las reglas se editan completas** y se prueban antes de publicarlas. **Cada cambio de reglas se vuelve a sellar** (la sonda de `datos`, 8-dic-2026: el panel le pregunta a la base qué versión está publicada): `node herramientas/sonda-reglas.mjs sellar ../casapuntos/firestore.rules vN`, desde `datos`. `firestore.rules` es la plantilla: los UID son
   marcadores (`TU-UID-ACA`, `UID-DEL-AGENTE`) y **no se reemplazan en el archivo**.
 - Una colección nueva entra con su regla en la misma tanda (rige el cierre `match /{document=**} … if false`).

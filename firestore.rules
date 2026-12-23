@@ -2,6 +2,7 @@ rules_version = '2';
 
 // ═══════════════════════════════════════════════════════════════
 //  CASA DE PUNTOS — reglas de Firestore del proyecto casapuntos-743e8
+//  v8 · 2026-12-23 · las trilhas: `trilhas/` (hechas y comentarios; se crean, y sólo se marcan borradas).
 //  v7 · 2026-12-08 · la SONDA `_reglas/{v}` (datos: reglas-sonda.js): el panel pregunta a la base qué versión está publicada y si el agente entra; no hay documentos ni datos.
 //  v6 · 2026-12-02 · «Empezar de cero»: el movimiento `ajuste` (con `corte`, el momento desde el que se cuenta),
 //                    que lleva el saldo a cero sin borrar el historial. Sólo lo crea una cuenta de la casa, nunca el agente.
@@ -44,7 +45,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // ── SONDA (datos: reglas-sonda.js): dice desde afuera qué versión está publicada y si el agente entra. No hay documentos ni datos.
-    match /_reglas/{v} { allow get: if v == "v7-48dbbc18" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
+    match /_reglas/{v} { allow get: if v == "v8-7ed6168b" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
 
 
     function conSesion() { return request.auth != null; }
@@ -124,6 +125,23 @@ service cloud.firestore {
         && request.resource.data.dia is string && request.resource.data.dia.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
         && request.resource.data.estado in ['propuesta', 'aprobada', 'rechazada']
         && (!('pts' in request.resource.data) || (request.resource.data.pts is number && request.resource.data.pts >= -5 && request.resource.data.pts <= 10));
+      allow delete: if false;
+    }
+
+    // Las trilhas de la isla (v8, casapuntos-33): cada vez que hicieron una y cada comentario. El PLAN no está acá: son `actividades/trilha-*`.
+    // Una línea no se edita ni se borra: se marca `borrado` (en la app, con el código de los adultos).
+    match /trilhas/{id} {
+      allow get, list: if dentro() || esAgente();
+      allow create: if (dentro() || esAgente())
+        && request.resource.data.keys().hasOnly(['trilha', 'tipo', 'dia', 'texto', 'quien', 'por', 'porNombre', 'at'])
+        && request.resource.data.trilha is string && request.resource.data.trilha.matches('^[a-z-]{3,40}$')
+        && request.resource.data.tipo in ['hecha', 'comentario']
+        && request.resource.data.dia is string && request.resource.data.dia.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.texto is string && request.resource.data.texto.size() <= 500
+        && request.resource.data.quien is string && request.resource.data.quien.size() <= 40;
+      allow update: if (dentro() || esAgente())
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['borrado', 'borradoPor', 'actualizadoEn'])
+        && request.resource.data.borrado is bool;
       allow delete: if false;
     }
 

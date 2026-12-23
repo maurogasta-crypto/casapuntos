@@ -229,6 +229,34 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .tabs button,.subtabs button{flex:1;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:10px;font-weight:800;font-family:var(--font-display);font-size:1.05rem}
 .tabs button[aria-pressed="true"],.subtabs button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .subtabs button{font-size:.95rem;padding:8px}
+/* Las trilhas (casapuntos-33): el mapa lo dibuja trilhas-1.js. */
+.tabs button{padding-left:4px;padding-right:4px;min-height:48px}
+@media (max-width:430px){.tabs{gap:6px}.tabs button{font-size:.95rem}}
+.trl-cual{color:var(--muted);font-weight:800;font-size:.9rem}
+.trl-ojo{margin:0;padding:10px 12px;border-radius:14px;background:color-mix(in srgb,var(--coin) 22%,var(--surface));font-weight:700}
+.trl-zonas{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.trl-zonas button{border:2px solid var(--line);background:var(--surface);border-radius:999px;min-height:42px;padding:4px 13px;font-weight:800;font-size:.9rem}
+.trl-zonas button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
+.trl-caja{position:relative;border-radius:18px;overflow:hidden;background:var(--mar);--mar:#cfe6f5;--tierra:#f3f0dc;--borde:#a9bfa5;--letra:#4a5568}
+.trl-mapa{display:block;width:100%;height:auto;max-height:78vh}
+.trl-osm{position:absolute;right:8px;bottom:5px;font-size:.7rem;color:var(--letra)}
+.trl-tierra{fill:var(--tierra);stroke:var(--borde)} .trl-agua{fill:var(--mar);stroke:var(--borde)}
+.trl-lugar{fill:var(--letra);font-family:var(--font-body);font-weight:700;text-anchor:middle;pointer-events:none}
+.trl-camino{fill:none;stroke:#8b93a7;stroke-linecap:round;stroke-linejoin:round}
+.trl-camino.plan,.trl-camino.propuesta{stroke:#c8780a} .trl-camino.hecha{stroke:#12875a} .trl-camino.sel{stroke:#3b4cf0}
+.trl-punto{cursor:pointer;outline:none} .trl-dedo{fill:transparent}
+.trl-disco{fill:#fff;stroke:#6d768c} .trl-punto.plan .trl-disco,.trl-punto.propuesta .trl-disco{fill:#ffc42e;stroke:#8a5200}
+.trl-punto.hecha .trl-disco{fill:#12875a;stroke:#fff} .trl-punto.toca .trl-disco{stroke:#d6455d} .trl-punto.sel .trl-disco{stroke:#3b4cf0}
+.trl-punto:focus-visible .trl-disco{stroke:var(--accent);stroke-width:4px;vector-effect:non-scaling-stroke}
+.trl-tilde{fill:none;stroke:#fff;stroke-linecap:round;stroke-linejoin:round}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .trl-caja{--mar:#17304a;--tierra:#39424a;--borde:#5f7470;--letra:#dfe6f2}:root:not([data-theme="light"]) .trl-camino.pendiente{stroke:#aab2c5}}
+:root[data-theme="dark"] .trl-caja{--mar:#17304a;--tierra:#39424a;--borde:#5f7470;--letra:#dfe6f2}
+.trl-ley{display:flex;flex-wrap:wrap;gap:4px 16px;margin:10px 0 0;font-size:.9rem;font-weight:700;color:var(--muted)} .trl-ley span{display:inline-flex;gap:6px;align-items:center}
+.trl-pto{flex:none;width:18px;height:18px;border-radius:50%;border:2px solid #6d768c;background:#fff;display:inline-grid;place-items:center;font-style:normal;font-size:.7rem;font-weight:800;line-height:1}
+.trl-pto.plan,.trl-pto.propuesta{background:#ffc42e;border-color:#8a5200} .trl-pto.hecha{background:#12875a;border-color:#12875a;color:#fff}
+.trl-fila{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:7px 0}
+.trl-fila span{color:inherit!important;white-space:normal!important} .trl-fila small{display:block;color:var(--muted);font-weight:600}
+textarea,.modal input[type=date],.modal input[type=time]{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border:2px solid var(--line);border-radius:14px;padding:10px 12px;width:100%}
 /* El disco del año (casapuntos-27): estilos de las piezas que dibuja disco-1.js. */
 :root{--mes0:rgba(93,101,147,.10);--mes1:rgba(93,101,147,.24)}
 .dsc-sec{display:flex;flex-direction:column;gap:10px}
@@ -321,6 +349,7 @@ import { getAuth, onAuthStateChanged, onIdTokenChanged, signInWithEmailAndPasswo
 /* La cuenta de los puntos vive UNA vez, en el contrato que también usa Timón (regla 3 del ecosistema). */
 import * as N from "./conector-1.js";
 import * as DS from "./disco-1.js";
+import * as TR from "./trilhas-1.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD7N5xyOLqGQfT_UP-oJDWI5wUUusUjZNI",
@@ -346,7 +375,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-32';
+var VERSION = 'casapuntos-33';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -370,6 +399,8 @@ function lsSet(k, v) { try { localStorage.setItem(k, v) } catch (e) { } }
    Lo que se GUARDA en la base queda siempre en castellano (nombres de movimientos, tareas de fábrica): sólo se traduce al MOSTRAR
    (`TD`, `nombreMov`). Lo que escriben las personas (títulos de Timón, actividades propuestas, tareas nuevas) se muestra tal cual. */
 var PT = {
+  /* trilhas (casapuntos-33) */
+  "🥾 Trilhas": "🥾 Trilhas", "fácil": "fácil", "intermedia": "média", "difícil": "difícil", "desnivel {0} m": "desnível {0} m", "casi plana": "quase plana", "{0} de ida": "{0} de ida", "✓ Hecha": "✓ Feita", "En el plan": "No plano", "Sin día": "Sem dia", "Toda la isla": "Toda a ilha", "Norte": "Norte", "Este": "Leste", "Centro": "Centro", "Sur": "Sul", "Quedó pendiente": "Ficou pendente", "La próxima trilha": "A próxima trilha", "✓ ¡La hicimos!": "✓ Fizemos!", "Ver la trilha": "Ver a trilha", "El mapa de la isla": "O mapa da ilha", "{0} de {1} hechas": "{0} de {1} feitas", "hecha": "feita", "en el plan": "no plano", "sin día": "sem dia", "El plan: una por semana": "O plano: uma por semana", "no se marcó": "não foi marcada", "Todavía no hay ninguna con día.": "Ainda não há nenhuma com dia.", "Ver menos": "Ver menos", "Ver las {0} del plan": "Ver as {0} do plano", "Las que ya hicimos": "As que já fizemos", "para grandes": "para adultos", "← Todas las trilhas": "← Todas as trilhas", "No está en el plan de los chicos.": "Não está no plano das crianças.", "✓ La hicimos otra vez": "✓ Fizemos de novo", "Cómo llegar": "Como chegar", "Cambiar el día": "Mudar o dia", "Ponerle día": "Escolher o dia", "Se va con un adulto. Agua, repelente, protector y mirar antes el tiempo. Emergencias: 193.": "Vai-se com um adulto. Água, repelente, protetor e olhar antes o tempo. Emergências: 193.", "Lo que contamos": "O que contamos", "✓ la hicimos": "✓ fizemos", "Todavía nadie escribió nada.": "Ainda ninguém escreveu nada.", "Dejar un comentario": "Deixar um comentário", "Falta publicar las reglas nuevas de la base.": "Falta publicar as regras novas da base.", "¡Hicimos {0}!": "Fizemos {0}!", "Comentario de {0}": "Comentário de {0}", "¿Qué día?": "Que dia?", "¿Quién escribe?": "Quem escreve?", "Todos": "Todos", "¿Cómo fue? (si querés)": "Como foi? (se quiser)", "¿Qué querés contar?": "O que você quer contar?", "Lo que vimos, lo que nos gustó…": "O que vimos, o que gostamos…", "Escribí algo primero.": "Escreva algo primeiro.", "Sacarla del plan": "Tirar do plano", "¿Quién le pone día?": "Quem escolhe o dia?", "Los chicos la proponen": "As crianças propõem", "Papá o mamá": "Papai ou mamãe", "El día de la trilha": "O dia da trilha", "Papá o mamá: ingresá el código para poner o cambiar el día.": "Papai ou mamãe: digite o código para escolher ou mudar o dia.", "Papá o mamá: ingresá el código para quitar esta línea.": "Papai ou mamãe: digite o código para tirar esta linha.", "Falta publicar las reglas nuevas de la base: por ahora no se puede marcar ni comentar.": "Falta publicar as regras novas da base: por enquanto não dá para marcar nem comentar.",
 " y ":" e ",
 "Hoy":"Hoje",
 "Mañana":"Amanhã",
@@ -950,6 +981,7 @@ function render() {
   }
   if (!cfg) { pantallaSimple('<h1>' + T('Casa de Puntos') + '</h1><p class="muted">' + T('Cargando las actividades…') + '</p>' + pie()); return }
   if (vista === 'cal') return renderCal();
+  if (vista === 'trilhas') return renderTrilhas();
   var k = kidActual(); if (!k) { pantallaSimple('<p>' + T('Agregá un chico desde Configuración.') + '</p>' + pie()); return }
   var td = today(), g = goal(), pts = saldo(k.id), listo = pts >= g;
   var lista = visibles(k);
@@ -1406,7 +1438,7 @@ function discoListasHtml() {
   }
   var h = '<section class="log dias"><h2>' + T('Lo que viene') + '</h2><ul>' + prox + '</ul></section>';
   var fila = function (d, txt, der, extra) { return '<li style="display:flex;gap:6px;align-items:center"><button class="dsc-fila" data-act="disco-ir" data-dia="' + d + '"><b>' + esc(etiquetaDia(d)) + '</b><span style="flex:1">' + txt + '</span><span>' + der + '</span></button>' + (extra || '') + '</li>' };
-  var ag = actividades.filter(function (a) { return a.estado !== 'rechazada' }).sort(function (a, b) { return b.dia < a.dia ? -1 : 1 }).slice(0, 8);
+  var ag = actividades.filter(function (a) { return a.estado !== 'rechazada' && (a.origen !== 'trilha' || a.estado === 'propuesta') }).sort(function (a, b) { return b.dia < a.dia ? -1 : 1 }).slice(0, 8);
   var pend = actividades.filter(function (a) { return a.estado === 'propuesta' }).length;
   h += '<section class="log"><h2>' + T('Las que se agregaron') + (pend ? ' <span class="pend">' + pend + '</span>' : '') + '</h2><ul>' + (ag.map(function (a) {
     return fila(a.dia, esc(a.titulo) + ' <small class="muted">· ' + esc(nombreDe(a.para)) + (a.hora ? ' · ' + esc(a.hora) : '') + '</small>', a.estado === 'propuesta' ? '<span class="chip prop">' + T('⏳ espera a papá o mamá') + '</span>' : '<span class="chip ok">' + T('✓ aprobada') + '</span>', '<button class="mini" data-act="act-revisar" data-id="' + esc(a.id) + '">' + (a.estado === 'propuesta' ? T('revisar') : T('cambiar')) + '</button>')
@@ -1504,8 +1536,108 @@ function renderCal() {
 }
 function cabecera() {
   return '<header><h1>' + T('Casa de Puntos') + '</h1><button class="gear" data-act="settings">' + T('⚙ Editar') + '</button></header>' +
-    '<nav class="tabs"><button data-act="vista" data-v="puntos" aria-pressed="' + (vista !== 'cal') + '">' + T('⭐ Puntos') + '</button><button data-act="vista" data-v="cal" aria-pressed="' + (vista === 'cal') + '">' + T('📅 Calendario') + '</button></nav>';
+    '<nav class="tabs">' + [['puntos', '⭐ Puntos'], ['cal', '📅 Calendario'], ['trilhas', '🥾 Trilhas']].map(function (v) {
+      return '<button data-act="vista" data-v="' + v[0] + '" aria-pressed="' + (vista === v[0]) + '">' + T(v[1]) + '</button>' }).join('') + '</nav>'
 }
+
+/* ---------- las trilhas de la isla (casapuntos-33, Mauro 23-dic: «un plan de visitar una trilha por semana en la isla… un mapa de Floripa en el que
+   vayamos marchando las trilhas que hemos hecho y dejando un comentario… integrado en el calendario») ----------
+   El PLAN son actividades comunes (`actividades/trilha-<id>`, origen 'trilha'): por eso salen solas en el calendario, en el disco y en Timón.
+   Lo HECHO y los COMENTARIOS van a `trilhas/` (reglas v8). Los datos, el mapa y la cuenta viven en `trilhas-1.js`. Una trilha no da puntos. */
+var trilhasDocs = [], trilhasErr = '', trl = { zona: 'toda', sel: '' };
+var ZONAS = [['toda', 'Toda la isla'], ['norte', 'Norte'], ['este', 'Este'], ['centro', 'Centro'], ['sur', 'Sur']];
+var DIFS = { facil: 'fácil', media: 'intermedia', dificil: 'difícil' };
+function trlLista() { return TR.juntar(actividades, trilhasDocs, today()) }
+function trlEstado(x) { return x.estado === 'hecha' ? '✓ Hecha' : x.estado === 'propuesta' ? '⏳ espera a papá o mamá' : x.estado === 'plan' ? 'En el plan' : 'Sin día' }
+function trlDatos(t) {
+  var m = TR.minutosIda(t);
+  return [T(DIFS[t.dif]), fmt(Math.round(t.km * 10) / 10) + ' km', t.sube >= 15 ? T('desnivel {0} m', t.sube) : T('casi plana'), T('{0} de ida', m < 60 ? m + ' min' : fmt(Math.round(m / 30) / 2) + ' h')].join(' · ');
+}
+function trlMapa(l, vista, toca) { return '<div class="trl-caja">' + TR.mapa(l, vista, trl.sel, toca && toca.t.id, function (x) { return x.t.n + ': ' + TP(trlEstado(x)) }) + '<small class="trl-osm">' + TR.CREDITO + '</small></div>' }
+function trlFila(x, der) {
+  return '<li><button class="trl-fila" data-act="trl-ver" data-id="' + esc(x.t.id) + '"><i class="trl-pto ' + x.estado + '" aria-hidden="true">' + (x.estado === 'hecha' ? '✓' : '') + '</i><span><b>' + esc(x.t.n) + '</b><small>' + der + '</small></span></button></li>';
+}
+function renderTrilhas() {
+  var l = trlLista(), toca = TR.laQueToca(l, today()), sel = trl.sel && l.find(function (x) { return x.t.id === trl.sel });
+  $('#app').innerHTML = H('<div class="wrap">' + cabecera() + (trilhasErr ? '<p class="banner">' + T(trilhasErr) + '</p>' : '') + (sel ? trlFicha(sel, l, toca) : trlTodas(l, toca)) + pie() + '</div>');
+}
+function trlTodas(l, toca) {
+  var hechas = l.filter(function (x) { return x.estado === 'hecha' }), plan = l.filter(function (x) { return x.estado === 'plan' || x.estado === 'propuesta' }).sort(function (a, b) { return a.plan.dia < b.plan.dia ? -1 : 1 });
+  var sin = l.filter(function (x) { return x.estado === 'pendiente' }), abierto = trl.masPlan ? plan : plan.slice(0, 5);
+  return (toca ? '<section class="board"><div><span class="trl-cual">' + T(toca.paso ? 'Quedó pendiente' : 'La próxima trilha') + '</span><h2 style="font-size:1.7rem">' + esc(toca.t.n) + '</h2><p style="margin:4px 0 0"><b>' + esc(etiquetaDia(toca.plan.dia)) + (toca.plan.hora ? ' · ' + esc(toca.plan.hora) : '') + '</b></p>' +
+      '<p class="muted" style="margin:2px 0 0">' + trlDatos(toca.t) + '</p></div><div class="btns" style="justify-content:flex-start"><button class="btn primary" data-act="trl-hecha" data-id="' + toca.t.id + '">' + T('✓ ¡La hicimos!') + '</button><button class="btn" data-act="trl-ver" data-id="' + toca.t.id + '">' + T('Ver la trilha') + '</button></div></section>' : '') +
+    '<section class="log"><h2>' + T('El mapa de la isla') + ' <span class="muted" style="font-size:.95rem">' + T('{0} de {1} hechas', hechas.length, l.length) + '</span></h2>' +
+      '<div class="trl-zonas" role="group">' + ZONAS.map(function (z) { return '<button data-act="trl-zona" data-v="' + z[0] + '" aria-pressed="' + (trl.zona === z[0]) + '">' + T(z[1]) + '</button>' }).join('') + '</div>' +
+      trlMapa(l, TR.VISTAS[trl.zona], toca) +
+      '<p class="trl-ley"><span><i class="trl-pto hecha">✓</i>' + T('hecha') + '</span><span><i class="trl-pto plan"></i>' + T('en el plan') + '</span><span><i class="trl-pto"></i>' + T('sin día') + '</span></p></section>' +
+    '<section class="log"><h2>' + T('El plan: una por semana') + '</h2><ul>' + (abierto.map(function (x) { return trlFila(x, esc(etiquetaDia(x.plan.dia)) + (x.estado === 'propuesta' ? ' · ' + T('⏳ espera a papá o mamá') : x.paso ? ' · ' + T('no se marcó') : '')) }).join('') || '<li class="empty">' + T('Todavía no hay ninguna con día.') + '</li>') + '</ul>' +
+      (plan.length > 5 ? '<button class="btn" data-act="trl-mas" style="margin-top:8px">' + (trl.masPlan ? T('Ver menos') : T('Ver las {0} del plan', plan.length)) + '</button>' : '') + '</section>' +
+    (hechas.length ? '<section class="log"><h2>' + T('Las que ya hicimos') + '</h2><ul>' + hechas.map(function (x) { var u = x.veces[x.veces.length - 1], c = x.marcas.filter(function (m) { return m.texto }).pop(); return trlFila(x, esc(etiquetaDia(u.dia)) + (c ? ' · «' + esc(c.texto.slice(0, 90)) + '»' : '')) }).join('') + '</ul></section>' : '') +
+    (sin.length ? '<section class="log"><h2>' + T('Sin día') + '</h2><ul>' + sin.map(function (x) { return trlFila(x, x.t.grandes ? T('para grandes') + ' · ' + trlDatos(x.t) : trlDatos(x.t)) }).join('') + '</ul></section>' : '');
+}
+function trlFicha(x, l, toca) {
+  var t = x.t;
+  return '<button class="btn" data-act="trl-volver" style="align-self:flex-start">' + T('← Todas las trilhas') + '</button>' +
+    '<section class="board"><div><span class="trl-cual">' + T(trlEstado(x)) + (x.plan && x.estado !== 'hecha' ? ' · ' + esc(etiquetaDia(x.plan.dia)) + (x.plan.hora ? ' · ' + esc(x.plan.hora) : '') : '') + '</span><h2 style="font-size:1.7rem">' + esc(t.n) + '</h2><p class="muted" style="margin:4px 0 0">' + trlDatos(t) + '</p></div>' +
+      '<p style="margin:0">' + B(t.q[0], t.q[1]) + '</p>' + (t.grandes ? '<p class="trl-ojo">' + T('No está en el plan de los chicos.') + '</p>' : '') + (t.ojo ? '<p class="trl-ojo">' + B(t.ojo[0], t.ojo[1]) + '</p>' : '') +
+      trlMapa(l, TR.vistaDe(t), toca) +
+      '<div class="btns" style="justify-content:flex-start"><button class="btn primary" data-act="trl-hecha" data-id="' + t.id + '">' + T(x.veces.length ? '✓ La hicimos otra vez' : '✓ ¡La hicimos!') + '</button>' +
+        /* La APK de los chicos no abre direcciones de afuera: ahí el botón no está. */
+        (window.CasaNativa ? '' : '<a class="btn" style="text-decoration:none;color:inherit" target="_blank" rel="noopener" href="' + esc(TR.comoLlegar(t)) + '">' + T('Cómo llegar') + '</a>') +
+        '<button class="btn" data-act="trl-dia" data-id="' + t.id + '">' + T(x.plan ? 'Cambiar el día' : 'Ponerle día') + '</button></div>' +
+      '<p class="muted small" style="margin:0">' + T('Se va con un adulto. Agua, repelente, protector y mirar antes el tiempo. Emergencias: 193.') + '</p></section>' +
+    '<section class="log"><h2>' + T('Lo que contamos') + '</h2><ul>' + (x.marcas.map(function (m) {
+        return '<li><span style="white-space:normal;color:inherit"><b>' + esc(m.quien || m.porNombre || '') + '</b> · ' + esc(etiquetaDia(m.dia)) + (m.tipo === 'hecha' ? ' · ' + T('✓ la hicimos') : '') + (m.texto ? '<br>' + esc(m.texto) : '') + '</span><button class="mini" data-act="trl-borrar" data-id="' + esc(m.id) + '" aria-label="' + esc(TP('Quitar')) + '">✕</button></li>';
+      }).join('') || '<li class="empty">' + T('Todavía nadie escribió nada.') + '</li>') + '</ul>' +
+      '<button class="btn" data-act="trl-contar" data-id="' + t.id + '" style="margin-top:10px">' + T('Dejar un comentario') + '</button></section>';
+}
+function trlFalla(m, e) { $('#trErr', m).textContent = e.code === 'permission-denied' ? TP('Falta publicar las reglas nuevas de la base.') : TP('No se pudo guardar ({0}).', e.code || e.message) }
+function trlMarcar(id, hecha) {
+  var t = TR.trilha(id); if (!t) return;
+  var ps = personas(), m = openModal('<h2>' + (hecha ? T('¡Hicimos {0}!', esc(t.n)) : T('Comentario de {0}', esc(t.n))) + '</h2>' +
+    (hecha ? '<label class="field">' + T('¿Qué día?') + '<input type="date" id="trD" max="' + today() + '" value="' + today() + '"></label>' : '') +
+    '<label class="field">' + T('¿Quién escribe?') + '<select id="trQ">' + ps.map(function (p) { return '<option>' + esc(p.name) + '</option>' }).join('') + '<option>' + TP('Todos') + '</option></select></label>' +
+    '<label class="field">' + (hecha ? T('¿Cómo fue? (si querés)') : T('¿Qué querés contar?')) + '<textarea id="trT" rows="3" maxlength="500" placeholder="' + esc(TP('Lo que vimos, lo que nos gustó…')) + '"></textarea></label>' +
+    '<div class="err" id="trErr"></div><div class="btns"><button class="btn" id="trNo">' + T('Cancelar') + '</button><button class="btn primary" id="trSi">' + T('Guardar') + '</button></div>');
+  $('#trNo', m).onclick = closeModal;
+  $('#trSi', m).onclick = function () {
+    var txt = $('#trT', m).value.trim(), dia = hecha ? $('#trD', m).value : today(), b = this;
+    if (!hecha && !txt) { $('#trErr', m).textContent = TP('Escribí algo primero.'); return }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(dia) || dia > today()) { $('#trErr', m).textContent = TP('Elegí el día.'); return }
+    b.disabled = true;
+    var ok = addDoc(collection(db, 'trilhas'), { trilha: id, tipo: hecha ? 'hecha' : 'comentario', dia: dia, texto: txt, quien: $('#trQ', m).value, por: user.uid, porNombre: (ficha && ficha.nombre) || '', at: serverTimestamp() });
+    /* Sin señal (en el monte es lo normal) la base guarda en el teléfono y avisa después: no se espera al servidor más de 2,5 s. */
+    Promise.race([ok, new Promise(function (r) { setTimeout(r, 2500) })]).then(function () { closeModal(); if (hecha && !reduce) burst(innerWidth / 2, innerHeight / 3, 40, 7) }).catch(function (e) { b.disabled = false; trlFalla(m, e) });
+  };
+}
+function trlDia(id) {
+  var x = trlLista().find(function (q) { return q.t.id === id }); if (!x) return;
+  var hay = x.plan, abrir = function (adulto) {
+    var m = openModal('<h2>' + esc(x.t.n) + '</h2>' + (adulto ? '' : '<p class="muted">' + T('Queda esperando hasta que papá o mamá la aprueben.') + '</p>') +
+      '<label class="field">' + T('Día') + '<input type="date" id="trD" min="' + today() + '" value="' + esc(hay && hay.dia >= today() ? hay.dia : today()) + '"></label><label class="field">' + T('Hora (si tiene)') + '<input type="time" id="trH" value="' + esc((hay && hay.hora) || '08:30') + '"></label>' +
+      '<div class="err" id="trErr"></div><div class="btns">' + (adulto && hay ? '<button class="btn danger" id="trSaca">' + T('Sacarla del plan') + '</button>' : '') + '<button class="btn" id="trNo">' + T('Cancelar') + '</button><button class="btn primary" id="trSi">' + T(adulto ? 'Guardar' : 'Proponer') + '</button></div>');
+    var mandar = function (estado) {
+      var dia = $('#trD', m).value; if (!/^\d{4}-\d{2}-\d{2}$/.test(dia)) { $('#trErr', m).textContent = TP('Elegí el día.'); return }
+      var d = { titulo: 'Trilha: ' + x.t.n, dia: dia, hora: $('#trH', m).value || '', para: 'todos', estado: estado, pts: 0, origen: 'trilha', por: user.uid, porNombre: (ficha && ficha.nombre) || '', at: serverTimestamp() };
+      if (adulto) { d.revisadoPor = (ficha && ficha.nombre) || ''; d.actualizadoEn = serverTimestamp() }
+      setDoc(doc(db, 'actividades', TR.idPlan(id)), d).then(closeModal).catch(function (e) { trlFalla(m, e) });
+    };
+    $('#trNo', m).onclick = closeModal; $('#trSi', m).onclick = function () { mandar(adulto ? 'aprobada' : 'propuesta') };
+    if ($('#trSaca', m)) $('#trSaca', m).onclick = function () { mandar('rechazada') };
+  };
+  if (!hay && !x.t.grandes) {   // los chicos pueden proponerla; ponerla en el plan es de un adulto
+    var q = openModal('<h2>' + esc(x.t.n) + '</h2><p>' + T('¿Quién le pone día?') + '</p><div class="btns"><button class="btn" id="trC">' + T('Los chicos la proponen') + '</button><button class="btn primary" id="trA">' + T('Papá o mamá') + '</button></div>');
+    $('#trC', q).onclick = function () { abrir(false) }; $('#trA', q).onclick = pide; return;
+  }
+  function pide() { askPin(T('El día de la trilha'), T('Papá o mamá: ingresá el código para poner o cambiar el día.'), function () { abrir(true) }) }
+  pide();
+}
+function trlBorrar(id) {
+  askPin(T('Quitar'), T('Papá o mamá: ingresá el código para quitar esta línea.'), function () {
+    closeModal(); setDoc(doc(db, 'trilhas', id), { borrado: true, borradoPor: (ficha && ficha.nombre) || '', actualizadoEn: serverTimestamp() }, { merge: true }).catch(function (e) { console.error(e); errorDatos = 'no se pudo guardar'; render() });
+  });
+}
+function trlIr(id) { trl.sel = id || ''; render(); scrollTo(0, 0) }
 
 /* ---------- el registro línea por línea (casapuntos-19, Mauro 7-dic: «ver y editar eso línea por línea y poder agregar una línea entre medio») ----------
    Nada se edita ni se borra: editar una línea es anularla (`deshacer`) y anotar la nueva en su lugar; agregar «entre medio» es anotar una línea
@@ -1752,7 +1884,15 @@ $('#app').addEventListener('click', function (e) {
   if (a === 'kid') { selKid = b.dataset.id; lsSet('cp.kid', selKid); sig = ''; return render() }
   if (a === 'task') return hacerTarea(b.dataset.id, b);
   if (a === 'entregar') return entregarPremio(Number(b.dataset.pts));
-  if (a === 'vista') { vista = b.dataset.v; lsSet('cp.vista', vista); return render() }
+  if (a === 'trl-ver') return trlIr(b.dataset.id);
+  if (a === 'trl-volver') return trlIr('');
+  if (a === 'trl-zona') { trl.zona = b.dataset.v; return render() }
+  if (a === 'trl-mas') { trl.masPlan = !trl.masPlan; return render() }
+  if (a === 'trl-hecha') return trlMarcar(b.dataset.id, true);
+  if (a === 'trl-contar') return trlMarcar(b.dataset.id, false);
+  if (a === 'trl-dia') return trlDia(b.dataset.id);
+  if (a === 'trl-borrar') return trlBorrar(b.dataset.id);
+  if (a === 'vista') { trl.sel = ''; vista = b.dataset.v; lsSet('cp.vista', vista); return render() }
   if (a === 'subcal') { subCal = b.dataset.v; lsSet('cp.subcal', subCal); return render() }
   if (a === 'tele-anotar') return anotarTele(b.dataset.dia);
   if (a === 'tele-corregir') { var dt = b.dataset.dia; return askPin(T('Corregir la tele'), T('Papá o mamá: ingresá el código para cambiar lo anotado del {0}.', etiquetaDia(dt)), function () { anotarTele(dt) }) }
@@ -1826,6 +1966,10 @@ function arrancarDatos() {
   subs.push(onSnapshot(collection(db, 'actividades'), function (s) {
     actividades = s.docs.map(function (d) { var x = d.data(); x.id = d.id; return x }); sig = ''; render();
   }, falla));
+  /* Sin las reglas v8 publicadas esto da «sin permiso»: se dice en su pestaña y el resto de la app sigue igual. */
+  subs.push(onSnapshot(collection(db, 'trilhas'), function (s) {
+    trilhasDocs = s.docs.map(function (d) { var x = d.data({ serverTimestamps: 'estimate' }); x.id = d.id; return x }); trilhasErr = ''; if (vista === 'trilhas') render();
+  }, function (e) { console.warn('trilhas', e); trilhasErr = e && e.code === 'permission-denied' ? 'Falta publicar las reglas nuevas de la base: por ahora no se puede marcar ni comentar.' : 'sin conexión'; if (vista === 'trilhas') render() }));
   subs.push(onSnapshot(doc(db, 'agenda', 'timon'), function (s) {
     agendaTimon = (s.exists() && Array.isArray(s.data().eventos)) ? s.data().eventos : []; if (vista === 'cal') render();
   }, falla));
