@@ -11,9 +11,8 @@
     <uses-permission android:name="android.permission.BLUETOOTH_SCAN" android:usesPermissionFlags="neverForLocation" />
     <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
     <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
-    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
-    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- 23-dic-2026 (Mauro): SIN notificaciones, a propósito. No se vuelve a pedir POST_NOTIFICATIONS, USE_FULL_SCREEN_INTENT ni
+         RECEIVE_BOOT_COMPLETED: el botón fijo y los avisos que abrían la app solos molestaban. -->
 
     <!-- casapuntos-23: poder usar el sintetizador de voz del teléfono (Android 11+ lo pide declarado) -->
     <queries>
@@ -50,11 +49,8 @@
             android:exported="false"
             android:grantUriPermissions="true" />
 
-        <receiver android:name=".AvisoReceiver" android:exported="false" />
-
         <receiver android:name=".ArranqueReceiver" android:exported="true">
             <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
                 <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
             </intent-filter>
         </receiver>

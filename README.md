@@ -73,13 +73,14 @@ Es la misma página del repo metida en una app nativa de `android/` (un WebView,
 
 Cómo funciona sin desbloquear:
 - La pantalla de puntos se muestra **encima** del bloqueo (`showWhenLocked`). El resto del teléfono y las demás apps siguen bloqueados.
-- **Avisos que la abren solos** a las 9:00, 14:00 y 21:30 (después de comer y antes de dormir; las horas están en `Avisos.java`).
-- **Botón fijo** «Anotar tarea» en las notificaciones del bloqueo. En Android 12 o más abre sin desbloquear; en Android 10 u 11 el sistema pide desbloquear al tocarlo (por eso los avisos).
+- Si queda abierta cuando el teléfono se bloquea, al prender la pantalla sigue ahí, sin desbloquear.
+- **No avisa nada** (Mauro, 23-dic-2026: molestaba mucho): ya no hay botón fijo en la barra ni avisos a las 9:00, 14:00 y 21:30 que la abrían sola. La app ni siquiera pide el permiso de notificaciones. Con la app cerrada y el teléfono bloqueado hay que desbloquear para abrirla.
+- **Avisa si hay una app nueva** al abrirla (como mucho cada 6 horas): «Actualizar» baja la APK y se instala encima. Los cambios de la página llegan solos y no lo disparan.
 
 Después de instalarla, una vez:
-1. Abrila, iniciá la sesión de la casa (una sola vez) y aceptá las notificaciones.
-2. Tocá «Permisos del teléfono» (al pie de la app). En Xiaomi/Redmi activá **Mostrar en pantalla de bloqueo** e **Inicio automático**; en cualquier teléfono: ahorro de batería → «Sin restricciones» y, en Android 14, permitir **notificaciones de pantalla completa**.
-3. Probá: bloqueá el teléfono y esperá un aviso, o tocá el botón fijo.
+1. Abrila e iniciá la sesión de la casa (una sola vez).
+2. Tocá «Permisos del teléfono» (al pie de la app). En Xiaomi/Redmi activá **Mostrar en pantalla de bloqueo**.
+3. Probá: con la app abierta, bloqueá el teléfono y volvé a prender la pantalla.
 
 Quien tenga el teléfono en la mano puede ver los puntos sin desbloquear. El PIN sigue protegiendo el canje y los cambios.
 

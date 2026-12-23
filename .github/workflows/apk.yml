@@ -24,6 +24,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # hace falta la historia: «Compilar» mira cuándo cambió android/ por última vez
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -54,7 +56,11 @@ jobs:
       - name: Compilar
         working-directory: android
         run: |
-          ./gradlew --no-daemon assembleRelease -PvCode=$(( $(date +%s) / 60 ))
+          VCODE=$(( $(date +%s) / 60 ))
+          # La página cambia seguido y llega sola; el aviso de APK nueva sale sólo cuando cambia android/ (Actualizador.java).
+          NATIVA=$(( $(git log -1 --format=%ct -- .) / 60 ))
+          echo "{\"versionCode\":$VCODE,\"nativa\":$NATIVA}" > ../version.json
+          ./gradlew --no-daemon assembleRelease -PvCode=$VCODE -PvNativa=$NATIVA
           cp app/build/outputs/apk/release/app-release.apk ../CasaDePuntos.apk
 
       - name: Verificar la firma (siempre la misma llave)
@@ -72,4 +78,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release view ultimo >/dev/null 2>&1 || gh release create ultimo --title "APK de Casa de Puntos" --notes "La última APK. Se instala tocándola desde el navegador del teléfono." --prerelease
-          gh release upload ultimo CasaDePuntos.apk --clobber
+          gh release upload ultimo CasaDePuntos.apk version.json --clobber

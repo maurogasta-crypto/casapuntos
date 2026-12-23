@@ -12,7 +12,11 @@ android {
         targetSdk 34
         versionCode((project.findProperty('vCode') ?: '1') as int)
         versionName '1.0'
+        // minutos desde 1970 del último cambio de android/ (lo pasa apk.yml): lo que compara Actualizador.java
+        buildConfigField 'int', 'NATIVA', ((project.findProperty('vNativa') ?: '0') as int).toString()
     }
+
+    buildFeatures { buildConfig true }
 
     def firmaArchivo = System.getenv('FIRMA_ARCHIVO')
     if (firmaArchivo) {

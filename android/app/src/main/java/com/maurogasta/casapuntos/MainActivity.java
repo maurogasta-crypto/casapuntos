@@ -122,13 +122,10 @@ public class MainActivity extends Activity {
         });
         web.loadUrl(REMOTO);
 
-        // Al abrir se piden juntos los avisos y la cámara (la de la ficha de la escuela): con la pantalla bloqueada no se podría.
-        java.util.ArrayList<String> faltan = new java.util.ArrayList<>();
-        if (Build.VERSION.SDK_INT >= 33 && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) faltan.add(Manifest.permission.POST_NOTIFICATIONS);
-        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) faltan.add(Manifest.permission.CAMERA);
-        if (!faltan.isEmpty()) requestPermissions(faltan.toArray(new String[0]), 1);
-        Avisos.fijo(this);
-        Avisos.programar(this);
+        // Al abrir se pide la cámara (la de la ficha de la escuela): con la pantalla bloqueada no se podría.
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[] { Manifest.permission.CAMERA }, 1);
+        Avisos.quitar(this);              // 23-dic-2026: sin botón fijo ni avisos que la abran solos
+        Actualizador.buscar(this);        // si hay una APK nueva, la ofrece (a lo sumo cada 6 h)
     }
 
     @Override protected void onActivityResult(int pedido, int resultado, Intent datos) {
@@ -153,8 +150,7 @@ public class MainActivity extends Activity {
 
     @Override public void onRequestPermissionsResult(int code, String[] p, int[] r) {
         super.onRequestPermissionsResult(code, p, r);
-        if (code == Roli.PERMISOS) { roli.respondieronPermiso(); return; }
-        Avisos.fijo(this);   // ahora que se pudo, aparece el botón fijo
+        if (code == Roli.PERMISOS) roli.respondieronPermiso();
     }
 
     @Override protected void onNewIntent(Intent i) {
@@ -262,12 +258,6 @@ public class MainActivity extends Activity {
             startActivity(i);
             return;
         } catch (Exception ignorado) { }
-        try {
-            if (Build.VERSION.SDK_INT >= 34) {
-                startActivity(new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + getPackageName())));
-                return;
-            }
-        } catch (ActivityNotFoundException ignorado) { }
         startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:" + getPackageName())));
     }
 }

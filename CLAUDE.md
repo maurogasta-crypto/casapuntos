@@ -54,8 +54,11 @@ números distintos. Timón entra con la cuenta de la casa y su propio SDK (`carg
 nueva — Actualizar». Por eso **el sello `VERSION` sube en cada cambio**. El `sw.js` sirve lo propio con la red primero (página y conector llegan juntos).
 
 **La APK** (`android/`, desde casapuntos-12): un WebView que abre la **página publicada** (los cambios llegan sin reinstalar) y, si no hay señal al
-abrir, la copia que trae adentro; que se muestra encima del bloqueo, con avisos a horas fijas y un botón fijo en
-las notificaciones. Sólo un cambio de `android/` pide una APK nueva.
+abrir, la copia que trae adentro; que se muestra encima del bloqueo. Sólo un cambio de `android/` pide una APK nueva.
+**Sin notificaciones** (Mauro, 23-dic-2026: «sin el despertarse automáticamente en la barra de notificaciones porque molesta mucho»): se sacaron el botón
+fijo y los tres avisos diarios que abrían la app sola, y también los permisos; `Avisos.quitar` limpia lo que dejó una APK de antes. No se vuelven a agregar.
+**Avisa si hay APK nueva** (`Actualizador.java`, de la plantilla de `PROTOCOLO-APK`): `apk.yml` publica `version.json` con `nativa` = el último cambio de
+`android/`; se compara eso y no la compilación, porque la APK se rearma con cada cambio de la página.
 **La sesión no se pierde** (casapuntos-13, Mauro 2-dic): la página y la copia de adentro son direcciones distintas, con almacenamiento distinto; la APK guarda una copia de
 la sesión (`CasaNativa.guardarSesion`, privada, fuera de las copias de seguridad) y la devuelve a la dirección que no la tenga. Sólo «Salir» la borra. Actualizar
 encima conserva todo porque la llave de firma es siempre la misma; desinstalar sí la borra. Es **un empaquetado aparte**: el sitio sigue sin build ni `npm`; Gradle vive sólo en `android/`. La compila
