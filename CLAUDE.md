@@ -90,6 +90,8 @@ cámara DENTRO de la página (`onPermissionRequest`: sólo video, sólo nuestra 
 
 **Crear mi cuenta** (casapuntos-34, conector-1.4, reglas v9, 24-dic-2026, Mauro: «que dé de alta al usuario con su clave, agregar un pequeño botón»): la entrada tiene «Crear mi cuenta» y «Olvidé la contraseña». Crear la cuenta no da permiso: queda un pedido en `solicitudes/{uid}` y el dueño lo ve en el pie («🔑 … pide entrar») y en ✏ Editar → «Piden entrar» («Dar acceso» crea la ficha rol `casa` y borra el pedido). La pantalla de quien espera se abre sola cuando le dan permiso. La lógica es `alta.js` de `datos` (`PROTOCOLO-INTERFAZ` § 17). Timón lo hace por el contrato (`registrar`, `olvide`; `estado` avisa `{ espera: true }`). Ya no hace falta que todos entren con la cuenta de la casa: cada adulto puede tener la suya. **Hay que publicar `firestore.rules` (v9)**.
 
+**Entrar con el registro único de Timón** (casapuntos-35, 24-dic-2026, Mauro: «es el widget que las loguea haciendo el registro una sola vez»): `Entrada.java` le pide a Timón, si está en el aparato, la sesión de Casa de Puntos y la de la escuela; sin Timón, todo como siempre. Es el mismo archivo en todas las APK (`PROTOCOLO-APK` de `datos-taller`). **En el aparato de los chicos se sigue entrando con la cuenta de la casa.** Hay que bajar la APK nueva.
+
 ## Documentación técnica
 `README.md` (puesta en marcha), `firestore.rules` (plantilla v9 de las reglas, 24-dic-2026: **hay que publicarla** (incluye la v8); la v7 está publicada desde el 8-dic, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
 del proyecto en el panel está en `proyectos/casapuntos` (https://maurogasta-crypto.github.io/datos/).

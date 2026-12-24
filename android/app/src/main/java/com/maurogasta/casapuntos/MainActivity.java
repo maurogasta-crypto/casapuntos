@@ -120,7 +120,7 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
-        web.loadUrl(REMOTO);
+        Entrada.abrir(this, web, REMOTO, false);   // casapuntos-35: con la sesión que registró Timón, si hay
 
         // Al abrir se pide la cámara (la de la ficha de la escuela): con la pantalla bloqueada no se podría.
         if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) requestPermissions(new String[] { Manifest.permission.CAMERA }, 1);
@@ -156,6 +156,7 @@ public class MainActivity extends Activity {
     @Override protected void onNewIntent(Intent i) {
         super.onNewIntent(i);
         setIntent(i);
+        if (web != null) Entrada.abrir(this, web, REMOTO, true);
     }
 
     @Override public void onBackPressed() {

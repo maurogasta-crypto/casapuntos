@@ -16,6 +16,7 @@
 
     <!-- casapuntos-23: poder usar el sintetizador de voz del teléfono (Android 11+ lo pide declarado) -->
     <queries>
+        <package android:name="com.maurogasta.pizarra" />
         <intent><action android:name="android.intent.action.TTS_SERVICE" /></intent>
     </queries>
 
