@@ -2,6 +2,7 @@ rules_version = '2';
 
 // ═══════════════════════════════════════════════════════════════
 //  CASA DE PUNTOS — reglas de Firestore del proyecto casapuntos-743e8
+//  v9 · 2026-12-24 · «Crear mi cuenta»: `solicitudes/{uid}`, el pedido de quien crea su cuenta; el permiso lo sigue dando sólo el dueño.
 //  v8 · 2026-12-23 · las trilhas: `trilhas/` (hechas y comentarios; se crean, y sólo se marcan borradas).
 //  v7 · 2026-12-08 · la SONDA `_reglas/{v}` (datos: reglas-sonda.js): el panel pregunta a la base qué versión está publicada y si el agente entra; no hay documentos ni datos.
 //  v6 · 2026-12-02 · «Empezar de cero»: el movimiento `ajuste` (con `corte`, el momento desde el que se cuenta),
@@ -39,13 +40,14 @@ rules_version = '2';
 //    hogar/firma    la llave de firma de la APK (no secreta; sólo cuentas con sesión). Ver CLAUDE.md.
 //    movimientos/   el registro: cada tarea, premio y deshacer. Se crea y se lee;
 //                   NUNCA se edita ni se borra (deshacer es otro movimiento que anula al anterior).
+//    solicitudes/{uid} el pedido de quien creó su cuenta y espera que el dueño le dé acceso.
 //    usuarios/{uid} la ficha de quien entra. La escribe sólo el dueño.
 //  Todo lo demás: cerrado.
 // ═══════════════════════════════════════════════════════════════
 service cloud.firestore {
   match /databases/{database}/documents {
     // ── SONDA (datos: reglas-sonda.js): dice desde afuera qué versión está publicada y si el agente entra. No hay documentos ni datos.
-    match /_reglas/{v} { allow get: if v == "v8-7ed6168b" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
+    match /_reglas/{v} { allow get: if v == "v9-7a437fbc" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
 
 
     function conSesion() { return request.auth != null; }
@@ -151,6 +153,20 @@ service cloud.firestore {
       allow create, update: if (dentro() || esAgente()) && doc == 'timon'
         && request.resource.data.eventos is list && request.resource.data.eventos.size() <= 200;
       allow list, delete: if false;
+    }
+
+    // ── EL PEDIDO DE ACCESO (24-dic-2026, «Crear mi cuenta»; `alta.js` de datos). La persona crea SU cuenta y deja su pedido:
+    //    nombre, mail (el de la cuenta, no uno tipeado) y cuándo. NO da permiso: la ficha la sigue escribiendo sólo un
+    //    administrador, que después borra el pedido. Nadie lo edita. Una sesión anónima no tiene mail: no puede pedir.
+    match /solicitudes/{uid} {
+      allow create: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['nombre', 'mail', 'creadoEn'])
+        && request.auth.token.email is string && request.resource.data.mail == request.auth.token.email
+        && request.resource.data.nombre is string && request.resource.data.nombre.size() > 0 && request.resource.data.nombre.size() <= 60
+        && request.resource.data.creadoEn == request.time;
+      allow get: if request.auth != null && (request.auth.uid == uid || soyYo() || esAgente());
+      allow list: if soyYo() || esAgente();
+      allow delete: if soyYo();
     }
 
     match /usuarios/{uid} {

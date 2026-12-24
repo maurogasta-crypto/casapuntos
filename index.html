@@ -344,8 +344,8 @@ textarea,.modal input[type=date],.modal input[type=time]{font:inherit;font-weigh
 <div id="modalRoot"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, onSnapshot, setDoc, addDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
-import { getAuth, onAuthStateChanged, onIdTokenChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, onSnapshot, setDoc, addDoc, getDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, onAuthStateChanged, onIdTokenChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 /* La cuenta de los puntos vive UNA vez, en el contrato que también usa Timón (regla 3 del ecosistema). */
 import * as N from "./conector-1.js";
 import * as DS from "./disco-1.js";
@@ -375,7 +375,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-33';
+var VERSION = 'casapuntos-34';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -405,15 +405,12 @@ var PT = {
 "Hoy":"Hoje",
 "Mañana":"Amanhã",
 "Ayer":"Ontem",
-"Entrá con tu cuenta para ver y sumar puntos. La cuenta la da de alta Mauro.":"Entre com a sua conta para ver e somar pontos. A conta é criada pelo Mauro.",
 "Mail":"E-mail",
 "Contraseña":"Senha",
 "Entrar":"Entrar",
 "Conectando…":"Conectando…",
 "Esta cuenta todavía no tiene permiso":"Esta conta ainda não tem permissão",
-"Pedile a Mauro que la active y pasale este código:":"Peça ao Mauro para ativá-la e passe este código para ele:",
 "Copiar código":"Copiar código",
-"¿Sos el dueño de la app? Si es tu primera vez, activá tu cuenta:":"Você é o dono do app? Se é a sua primeira vez, ative a sua conta:",
 "Soy el dueño: activar mi cuenta":"Sou o dono: ativar minha conta",
 "Esta cuenta no es la del dueño. Pasale el código a Mauro.":"Esta conta não é a do dono. Passe o código para o Mauro.",
 "Cargando las actividades…":"Carregando as atividades…",
@@ -624,9 +621,34 @@ var PT = {
 "Activar":"Ativar",
 "Apagar":"Desligar",
 "Todavía no hay otras cuentas.":"Ainda não há outras contas.",
-"Una sola cuenta alcanza para toda la casa. Sólo si querés otra: creala en Firebase → Authentication, copiá su UID y cargalo acá.":"Uma única conta basta para a casa toda. Só se quiser outra: crie no Firebase → Authentication, copie o UID e cadastre aqui.",
+"Entrá con tu cuenta para ver y sumar puntos.":"Entre com a sua conta para ver e somar pontos.",
+"Elegí tu mail y una contraseña (6 letras o más). Después Mauro le da permiso.":"Escolha o seu e-mail e uma senha (6 letras ou mais). Depois o Mauro dá a permissão.",
+"Tu nombre":"O seu nome",
+"Crear mi cuenta":"Criar a minha conta",
+"Ya tengo cuenta":"Já tenho conta",
+"Olvidé la contraseña":"Esqueci a senha",
+"Esta cuenta está apagada":"Esta conta está desligada",
+"Hablá con Mauro para que la active.":"Fale com o Mauro para ativá-la.",
+"Tu cuenta ya está":"A sua conta está pronta",
+"Falta que Mauro le dé permiso. Cuando lo haga, esta pantalla se abre sola.":"Falta o Mauro dar a permissão. Quando ele der, esta tela abre sozinha.",
+"El pedido no se pudo guardar. Pasale este código a Mauro:":"Não foi possível salvar o pedido. Passe este código para o Mauro:",
+"Pedir permiso":"Pedir permissão",
+"{0} pide entrar":"{0} pede para entrar",
+"{0} personas piden entrar":"{0} pessoas pedem para entrar",
+"Piden entrar":"Pedem para entrar",
+"No":"Não",
+"Dale acceso sólo a quien sepas que lo pidió.":"Dê acesso só a quem você sabe que pediu.",
+"Para sumar a alguien: que abra la app y toque «Crear mi cuenta». El pedido aparece acá.":"Para adicionar alguém: a pessoa abre o app e toca em «Criar a minha conta». O pedido aparece aqui.",
+"Pedido quitado.":"Pedido removido.",
+"Creando tu cuenta…":"Criando a sua conta…",
+"No se pudo crear la cuenta.":"Não foi possível criar a conta.",
+"Escribí tu mail arriba y volvé a tocar.":"Escreva o seu e-mail acima e toque de novo.",
+"Si ese mail tiene cuenta, te llega un correo para elegir la contraseña. Mirá también en no deseado.":"Se esse e-mail tem conta, chega uma mensagem para escolher a senha. Olhe também no spam.",
+"Escribí tu nombre.":"Escreva o seu nome.",
+"Escribí tu mail.":"Escreva o seu e-mail.",
+"Elegí una contraseña de al menos 6 letras o números.":"Escolha uma senha de pelo menos 6 letras ou números.",
+"Ese mail ya tiene cuenta acá, con otra contraseña. Tocá «Olvidé la contraseña» y elegí una nueva.":"Esse e-mail já tem conta aqui, com outra senha. Toque em «Esqueci a senha» e escolha uma nova.",
 "Dar acceso":"Dar acesso",
-"Completá el UID y el nombre.":"Preencha o UID e o nome.",
 "Listo: {0} ya puede entrar.":"Pronto: {0} já pode entrar.",
 "No se pudo: {0}":"Não foi possível: {0}",
 "No se pudo cambiar: {0}":"Não foi possível alterar: {0}",
@@ -807,7 +829,8 @@ var DEFAULTS = {
 };
 
 /* ---------- estado ---------- */
-var user = null, ficha = null, fichaLista = false, cfg = null, pinDoc = null, movs = [], cuentas = [];
+var user = null, ficha = null, fichaLista = false, cfg = null, pinDoc = null, movs = [], cuentas = [], piden = [];
+var altaOn = false, pedido = '';   // «Crear mi cuenta» (casapuntos-34): si está abierto, y cómo quedó el pedido ('' = no se pidió)
 var subs = [], fichaSub = null, datosOn = false, sig = '', anim = { pip: -1, bump: false, flash: null }, errorDatos = '';
 var selKid = lsGet('cp.kid'), installEvt = null, auditDia = null, auditHasta = 0, intentos = 0, bloqueoHasta = 0;
 
@@ -965,18 +988,26 @@ function pantallaSimple(html) { $('#app').innerHTML = H('<div class="wrap"><div 
 
 function render() {
   if (!user) {
-    pantallaSimple('<h1>' + T('Casa de Puntos') + '</h1><p class="muted">' + T('Entrá con tu cuenta para ver y sumar puntos. La cuenta la da de alta Mauro.') + '</p>' +
+    var nomH = altaOn ? '<label class="field">' + T('Tu nombre') + '<input id="lgNom" type="text" autocomplete="name" maxlength="60"></label>' : '';
+    pantallaSimple('<h1>' + T('Casa de Puntos') + '</h1><p class="muted">' + T(altaOn ? 'Elegí tu mail y una contraseña (6 letras o más). Después Mauro le da permiso.' : 'Entrá con tu cuenta para ver y sumar puntos.') + '</p>' + nomH +
       '<label class="field">' + T('Mail') + '<input id="lgMail" type="text" inputmode="email" autocomplete="username" autocapitalize="off"></label>' +
-      '<label class="field">' + T('Contraseña') + '<input id="lgPass" type="password" autocomplete="current-password"></label>' +
-      '<div class="err" id="lgErr"></div><button class="btn primary big" data-act="login">' + T('Entrar') + '</button>' + pie());
+      '<label class="field">' + T('Contraseña') + '<input id="lgPass" type="password" autocomplete="' + (altaOn ? 'new-password' : 'current-password') + '"></label>' +
+      '<div class="err" id="lgErr" role="status"></div>' + (altaOn
+        ? '<button class="btn primary big" data-act="alta-crear">' + T('Crear mi cuenta') + '</button><button class="link-adulto" data-act="alta">' + T('Ya tengo cuenta') + '</button>'
+        : '<button class="btn primary big" data-act="login">' + T('Entrar') + '</button><div class="btns" style="justify-content:center"><button class="btn" data-act="alta">' + T('Crear mi cuenta') + '</button></div>') +
+      '<button class="link-adulto" data-act="olvide">' + T('Olvidé la contraseña') + '</button>' + pie());
+    import(DATOS + 'ojos.js').catch(function () { });   // el ojo 👁 de la contraseña; sin él anda igual
     return;
   }
   if (!fichaLista) { pantallaSimple('<h1>' + T('Casa de Puntos') + '</h1><p class="muted">' + T('Conectando…') + '</p>' + pie()); return }
   if (!ficha || ficha.activo === false) {
-    pantallaSimple('<h1>' + T('Esta cuenta todavía no tiene permiso') + '</h1><p class="muted">' + T('Pedile a Mauro que la active y pasale este código:') + '</p>' +
-      '<div class="code" id="uidTxt">' + esc(user.uid) + '</div><div class="btns"><button class="btn" data-act="copyuid">' + T('Copiar código') + '</button></div>' +
-      '<p class="muted small">' + T('¿Sos el dueño de la app? Si es tu primera vez, activá tu cuenta:') + '</p>' +
-      '<div class="err" id="actErr"></div><button class="btn primary" data-act="activar">' + T('Soy el dueño: activar mi cuenta') + '</button>' + pie());
+    pantallaSimple('<h1>' + T(ficha ? 'Esta cuenta está apagada' : pedido === 'pedido' ? 'Tu cuenta ya está' : 'Esta cuenta todavía no tiene permiso') + '</h1>' +
+      (ficha ? '<p class="muted">' + T('Hablá con Mauro para que la active.') + '</p>'
+        : pedido === 'pedido' ? '<p class="muted">' + T('Falta que Mauro le dé permiso. Cuando lo haga, esta pantalla se abre sola.') + '</p>'
+        : pedido === 'sin-pedido' ? '<p class="muted">' + T('El pedido no se pudo guardar. Pasale este código a Mauro:') + '</p>' +
+          '<div class="code" id="uidTxt">' + esc(user.uid) + '</div><div class="btns"><button class="btn" data-act="copyuid">' + T('Copiar código') + '</button></div>'
+        : '<button class="btn primary big" data-act="pedir">' + T('Pedir permiso') + '</button>') +
+      '<div class="err" id="actErr"></div><button class="link-adulto" data-act="activar">' + T('Soy el dueño: activar mi cuenta') + '</button>' + pie());
     return;
   }
   if (!cfg) { pantallaSimple('<h1>' + T('Casa de Puntos') + '</h1><p class="muted">' + T('Cargando las actividades…') + '</p>' + pie()); return }
@@ -1072,8 +1103,9 @@ function pie() {
   var perm = window.CasaNativa ? '<button data-act="permisos">' + T('Permisos del teléfono') + '</button>' : '';
   var inst = window.CasaNativa ? '' : installEvt ? '<button data-act="instalar">' + T('Instalar en el teléfono') + '</button>' : (esIOS() && !standalone() ? '<button data-act="instalar-ios">' + T('Instalar en el teléfono') + '</button>' : '');
   var idioma = '<span class="idioma" role="group" aria-label="Idioma">🌐 ' + [['es', 'ES'], ['bi', 'ES+PT'], ['pt', 'PT']].map(function (x) { return '<button data-act="lang" data-l="' + x[0] + '" aria-pressed="' + (LANG === x[0]) + '">' + x[1] + '</button>' }).join('') + '</span>';
+  var pide = ficha && ficha.admin && piden.length ? '<button data-act="settings">🔑 ' + (piden.length === 1 ? T('{0} pide entrar', piden[0].nombre) : T('{0} personas piden entrar', piden.length)) + '</button>' : '';
   return '<div class="foot"><span>' + (user ? esc((ficha && ficha.nombre) || user.email) : T('Sin sesión')) + (errorDatos ? ' · ' + esc(T(errorDatos)) : '') + '</span>' +
-    idioma + '<button data-act="frases">' + T('✍️ Frase en portugués: {0}', T(FRASES_ON ? 'sí' : 'no')) + '</button>' + inst + perm + (user ? '<button data-act="logout">' + T('Salir') + '</button>' : '') + '<span class="ver">' + VERSION + '</span></div>';
+    pide + idioma + '<button data-act="frases">' + T('✍️ Frase en portugués: {0}', T(FRASES_ON ? 'sí' : 'no')) + '</button>' + inst + perm + (user ? '<button data-act="logout">' + T('Salir') + '</button>' : '') + '<span class="ver">' + VERSION + '</span></div>';
 }
 function esIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) }
 function standalone() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true }
@@ -1810,13 +1842,14 @@ function openSettings() {
   }).join('');
   var cuentasH = '';
   if (ficha && ficha.admin) {
-    cuentasH = '<div class="sub">' + T('Cuentas con acceso') + '</div>' + (cuentas.map(function (c) {
+    cuentasH = (piden.length ? '<div class="sub">🔑 ' + T('Piden entrar') + '</div>' + piden.map(function (p) {
+      return '<div class="acc"><span><b>' + esc(p.nombre) + '</b><br><small>' + esc(p.mail) + '</small></span>' +
+        '<span class="btns"><button class="btn primary" data-s="daracceso" data-uid="' + esc(p.id) + '">' + T('Dar acceso') + '</button><button class="btn" data-s="noacceso" data-uid="' + esc(p.id) + '">' + T('No') + '</button></span></div>';
+    }).join('') + '<p class="muted small">' + T('Dale acceso sólo a quien sepas que lo pidió.') + '</p>' : '') + '<div class="sub">' + T('Cuentas con acceso') + '</div>' + (cuentas.map(function (c) {
       return '<div class="acc"><span><b>' + esc(c.nombre || '—') + '</b>' + (c.activo === false ? T(' · apagada') : '') + '<br><small>' + esc(c.id) + '</small></span>' +
         '<button class="btn" data-s="toggle" data-uid="' + esc(c.id) + '">' + (c.activo === false ? T('Activar') : T('Apagar')) + '</button></div>';
     }).join('') || '<p class="muted small">' + T('Todavía no hay otras cuentas.') + '</p>') +
-      '<p class="muted small">' + T('Una sola cuenta alcanza para toda la casa. Sólo si querés otra: creala en Firebase → Authentication, copiá su UID y cargalo acá.') + '</p>' +
-      '<label class="field">UID<input type="text" id="aUid" autocomplete="off"></label><label class="field">' + T('Nombre') + '<input type="text" id="aNom"></label>' +
-      '<button class="btn" data-s="addcuenta">' + T('Dar acceso') + '</button><div class="err" id="aErr"></div>';
+      '<p class="muted small">' + T('Para sumar a alguien: que abra la app y toque «Crear mi cuenta». El pedido aparece acá.') + '</p><div class="err" id="aErr"></div>';
   }
   var m = openModal('<h2>' + T('Editar actividades y premios') + '</h2>' +
     '<div class="sub">' + T('Chicos') + '</div>' + kidsH +
@@ -1834,14 +1867,15 @@ function openSettings() {
   m.addEventListener('click', function (e) {
     var b = e.target.closest('[data-s]'); if (!b) return;
     var a = b.dataset.s, i = +b.dataset.i;
-    if (a === 'toggle' || a === 'addcuenta') {
-      if (a === 'toggle') { var c = cuentas.find(function (x) { return x.id === b.dataset.uid }); if (c) setDoc(doc(db, 'usuarios', c.id), { activo: c.activo === false }, { merge: true }).catch(function (er) { $('#sErr', m).textContent = TP('No se pudo cambiar: {0}', er.code || er.message) }) }
-      else {
-        var uidv = $('#aUid', m).value.trim(), nom = $('#aNom', m).value.trim();
-        if (!uidv || !nom) { $('#aErr', m).textContent = TP('Completá el UID y el nombre.'); return }
-        setDoc(doc(db, 'usuarios', uidv), { nombre: nom, rol: 'casa', activo: true }).then(function () { $('#aUid', m).value = ''; $('#aNom', m).value = ''; $('#aErr', m).textContent = TP('Listo: {0} ya puede entrar.', nom) })
-          .catch(function (er) { $('#aErr', m).textContent = TP('No se pudo: {0}', er.code || er.message) });
-      }
+    if (a === 'toggle') { var c = cuentas.find(function (x) { return x.id === b.dataset.uid }); if (c) setDoc(doc(db, 'usuarios', c.id), { activo: c.activo === false }, { merge: true }).then(function () { b.textContent = TP(c.activo === false ? 'Apagar' : 'Activar') }).catch(function (er) { $('#sErr', m).textContent = TP('No se pudo cambiar: {0}', er.code || er.message) }); return }
+    if (a === 'daracceso' || a === 'noacceso') {
+      var p = piden.find(function (x) { return x.id === b.dataset.uid }); if (!p) return;
+      b.disabled = true;
+      // primero la ficha y después se borra el pedido: si algo se corta, el pedido sigue a la vista
+      (a === 'daracceso' ? setDoc(doc(db, 'usuarios', p.id), { nombre: p.nombre, rol: 'casa', activo: true }) : Promise.resolve())
+        .then(function () { return deleteDoc(doc(db, 'solicitudes', p.id)) })
+        .then(function () { b.closest('.acc').remove(); $('#aErr', m).textContent = a === 'daracceso' ? TP('Listo: {0} ya puede entrar.', p.nombre) : TP('Pedido quitado.') })
+        .catch(function (er) { b.disabled = false; $('#aErr', m).textContent = TP('No se pudo: {0}', er.code || er.message) });
       return;
     }
     readDraft();
@@ -1874,6 +1908,10 @@ $('#app').addEventListener('click', function (e) {
   var b = e.target.closest('[data-act]'); if (!b) return;
   var a = b.dataset.act;
   if (a === 'login') return entrar();
+  if (a === 'alta') { var mt = ($('#lgMail') || {}).value || ''; altaOn = !altaOn; render(); if ($('#lgMail')) $('#lgMail').value = mt; return }
+  if (a === 'alta-crear') return crearCuenta();
+  if (a === 'olvide') return olvide();
+  if (a === 'pedir') return import(DATOS + 'alta.js').then(function (A) { return A.pedir(KIT, user, '') }).then(function (p) { pedido = p; render() }).catch(function () { $('#actErr').textContent = TP('No hay conexión.') });
   if (a === 'lang') { LANG = b.dataset.l; lsSet('cp.lang', LANG); aplicarIdioma(); sig = ''; return render() }
   if (a === 'logout') { try { if (nativa) nativa.borrarSesion(); } catch (e) { } return signOut(auth); }
   if (a === 'frases') {
@@ -1926,7 +1964,7 @@ $('#app').addEventListener('click', function (e) {
   if (a === 'instalar-ios') { var m = openModal('<h2>' + T('Instalar en el iPhone') + '</h2><p>' + T('Tocá el botón Compartir de Safari y elegí «Agregar a inicio». Queda como una app más.') + '</p><div class="btns"><button class="btn primary" id="okBtn">' + T('Entendido') + '</button></div>'); $('#okBtn', m).onclick = closeModal }
 });
 $('#app').addEventListener('change', function (e) { if (e.target.id === 'auditDia') { auditDia = e.target.value; render() } });
-$('#app').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.target.id === 'lgPass' || e.target.id === 'lgMail')) entrar() });
+$('#app').addEventListener('keydown', function (e) { if (e.key === 'Enter' && (e.target.id === 'lgPass' || e.target.id === 'lgMail')) { if (altaOn) crearCuenta(); else entrar() } });
 addEventListener('keydown', function (e) { if (e.key === 'Escape') closeModal() });
 addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; sig = ''; if (user) render() });
 
@@ -1935,6 +1973,34 @@ function entrar() {
   var mail = ($('#lgMail') || {}).value, pass = ($('#lgPass') || {}).value;
   if (!mail || !pass) { $('#lgErr').textContent = TP('Completá el mail y la contraseña.'); return }
   signInWithEmailAndPassword(auth, mail.trim(), pass).catch(function (e) { var el = $('#lgErr'); if (el) el.textContent = AUTH_MSG[e.code] ? TP(AUTH_MSG[e.code]) : TP('No se pudo entrar ({0}).', e.code || 'error') });
+}
+
+/* «Crear mi cuenta» (casapuntos-34, Mauro 24-dic: «que dé de alta al usuario con su clave, un pequeño botón»). La cuenta la crea la persona;
+   el permiso lo da el dueño en ✏ Editar → «Piden entrar» (`solicitudes/`, reglas v9). La lógica es una para todo el ecosistema: alta.js de `datos`. */
+var DATOS = 'https://maurogasta-crypto.github.io/datos/';
+var KIT = { auth: auth, db: db, createUserWithEmailAndPassword: createUserWithEmailAndPassword, signInWithEmailAndPassword: signInWithEmailAndPassword, doc: doc, getDoc: getDoc, setDoc: setDoc, serverTimestamp: serverTimestamp };
+function decirLg(t) { var el = $('#lgErr'); if (el) el.textContent = TP(t) }
+function crearCuenta() {
+  var d = { nombre: ($('#lgNom') || {}).value, mail: ($('#lgMail') || {}).value, clave: ($('#lgPass') || {}).value };
+  import(DATOS + 'alta.js').then(function (A) {
+    var f = A.falta(d); if (f) return decirLg(f);
+    decirLg('Creando tu cuenta…');
+    return A.registrar(KIT, d).then(function (res) {
+      if (res.estado === 'otra-clave') return decirLg(A.TEXTOS['otra-clave']);
+      altaOn = false; if (res.estado === 'pedido' || res.estado === 'sin-pedido') pedido = res.estado;
+      render();
+    });
+  }).catch(function (e) { decirLg(e && AUTH_MSG[e.code] || (e && e.code ? 'No se pudo crear la cuenta.' : 'No hay conexión.')) });
+}
+function olvide() {
+  var mail = (($('#lgMail') || {}).value || '').trim(); if (!mail) return decirLg('Escribí tu mail arriba y volvé a tocar.');
+  sendPasswordResetEmail(auth, mail).then(function () { decirLg('Si ese mail tiene cuenta, te llega un correo para elegir la contraseña. Mirá también en no deseado.') })
+    .catch(function (e) { decirLg(AUTH_MSG[e.code] || 'No hay conexión.') });
+}
+/* Quien ya había creado la cuenta y vuelve: ¿ya pidió? */
+function mirarPedido() {
+  if (!user || pedido) return;
+  getDoc(doc(db, 'solicitudes', user.uid)).then(function (s) { if (s.exists()) { pedido = 'pedido'; render() } }).catch(function () { });
 }
 
 /* ---------- datos en vivo ---------- */
@@ -1980,16 +2046,21 @@ function arrancarDatos() {
   if (ficha.admin) subs.push(onSnapshot(collection(db, 'usuarios'), function (s) {
     cuentas = s.docs.map(function (d) { var x = d.data(); x.id = d.id; return x }).filter(function (c) { return c.id !== user.uid });
   }, falla));
+  // sin las reglas v9 no hay pedidos que mostrar: no es una falla de la app
+  if (ficha.admin) subs.push(onSnapshot(collection(db, 'solicitudes'), function (s) {
+    piden = s.docs.map(function (d) { var x = d.data(); x.id = d.id; return x }); render();
+  }, function () { piden = [] }));
 }
 onAuthStateChanged(auth, function (u) {
   dejarDeEscuchar(); if (fichaSub) { fichaSub(); fichaSub = null }
-  user = u; ficha = null; fichaLista = false; cfg = null; pinDoc = null; movs = []; cuentas = []; sig = ''; errorDatos = '';
+  user = u; ficha = null; fichaLista = false; cfg = null; pinDoc = null; movs = []; cuentas = []; piden = []; if (!u) pedido = ''; sig = ''; errorDatos = '';
   render();
   if (!u) return;
   fichaSub = onSnapshot(doc(db, 'usuarios', u.uid), function (s) {
     ficha = s.exists() ? s.data() : null; fichaLista = true;
     if (ficha && ficha.activo !== false && !datosOn) arrancarDatos();
     if ((!ficha || ficha.activo === false) && datosOn) dejarDeEscuchar();
+    if (!ficha) mirarPedido();
     render();
   }, falla);
 });

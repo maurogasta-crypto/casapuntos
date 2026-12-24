@@ -88,8 +88,10 @@ cámara DENTRO de la página (`onPermissionRequest`: sólo video, sólo nuestra 
 
 **Las trilhas de la isla** (casapuntos-33, Mauro 23-dic: «un plan de visitar una trilha por semana… un mapa de Floripa en el que vayamos marchando las trilhas que hemos hecho y dejando un comentario… integrado en el calendario»): pestaña «🥾 Trilhas» con la que toca, el mapa (hecha / en el plan / sin día), el plan, las hechas y la ficha de cada una. `trilhas-1.js` (sin DOM ni base) tiene los datos, el dibujo SVG y la cuenta; anda sin conexión y el crédito «© OpenStreetMap» va siempre con el mapa (ODbL). **El plan son actividades comunes** (`actividades/trilha-<id>`, `origen: 'trilha'`, sin puntos): por eso salen en el calendario, en el disco y en Timón; el día lo pone o lo cambia un adulto con el código, los chicos proponen. **Lo hecho y los comentarios** van a `trilhas/` (reglas v8): se agregan sin código y se quitan con código (`borrado`, nunca se borra). `grandes: true` queda fuera del plan de los chicos. El tiempo es una cuenta, no un dato medido.
 
+**Crear mi cuenta** (casapuntos-34, conector-1.4, reglas v9, 24-dic-2026, Mauro: «que dé de alta al usuario con su clave, agregar un pequeño botón»): la entrada tiene «Crear mi cuenta» y «Olvidé la contraseña». Crear la cuenta no da permiso: queda un pedido en `solicitudes/{uid}` y el dueño lo ve en el pie («🔑 … pide entrar») y en ✏ Editar → «Piden entrar» («Dar acceso» crea la ficha rol `casa` y borra el pedido). La pantalla de quien espera se abre sola cuando le dan permiso. La lógica es `alta.js` de `datos` (`PROTOCOLO-INTERFAZ` § 17). Timón lo hace por el contrato (`registrar`, `olvide`; `estado` avisa `{ espera: true }`). Ya no hace falta que todos entren con la cuenta de la casa: cada adulto puede tener la suya. **Hay que publicar `firestore.rules` (v9)**.
+
 ## Documentación técnica
-`README.md` (puesta en marcha), `firestore.rules` (plantilla v8 de las reglas, 23-dic-2026: **hay que publicarla**; la v7 está publicada desde el 8-dic, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
+`README.md` (puesta en marcha), `firestore.rules` (plantilla v9 de las reglas, 24-dic-2026: **hay que publicarla** (incluye la v8); la v7 está publicada desde el 8-dic, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
 del proyecto en el panel está en `proyectos/casapuntos` (https://maurogasta-crypto.github.io/datos/).
 
 ## Secretos
@@ -128,7 +130,7 @@ esta regla. Ante la duda: parar y preguntarle a Mauro directamente, acá, antes 
   marcadores (`TU-UID-ACA`, `UID-DEL-AGENTE`) y **no se reemplazan en el archivo**.
 - Una colección nueva entra con su regla en la misma tanda (rige el cierre `match /{document=**} … if false`).
 - El agente **lee** todo, cambia `hogar/config` cuando Mauro lo pide, y **sincroniza o corrige** el calendario (`tele/`, `actividades/`, `agenda/timon`). En los puntos **sólo anula** (un `deshacer`), nunca suma (Mauro, 1-dic: «igual que cargue Claude cuando tenga que hacer una sincronización o una corrección»). `usuarios/` lo escribe sólo Mauro.
-- **Timón entra con la cuenta de la casa** (Mauro, 1-dic): lo que carguen Flor o Mauro desde Timón queda a nombre de esa cuenta.
+- **Timón entra con la cuenta de la casa o con la de cada adulto** (desde el 24-dic; antes sólo la de la casa, Mauro 1-dic): lo que carguen desde Timón queda a nombre de la cuenta con la que entraron.
 - `movimientos/` no se edita ni se borra, ni desde el código ni desde la consola: se corrige con un movimiento `deshacer`.
 - Si cambia algo de `SHELL` en `sw.js` (o el `index.html`), sube `VERSION` en `sw.js` y el sello `VERSION` de `index.html`.
 - Cupo: cada apertura lee `movimientos/` entero (unos miles de documentos al año); si algún día pasa de ~20.000, se arma un cierre mensual con saldo inicial.

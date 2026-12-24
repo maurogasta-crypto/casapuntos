@@ -1,5 +1,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// conector-1.js — El CONTRATO de Casa de Puntos. Sello: conector-1.2
+// conector-1.js — El CONTRATO de Casa de Puntos. Sello: conector-1.4
+//
+// conector-1.4 (24-dic-2026, «Crear mi cuenta»): `registrar` y `olvide`; y `estado` distingue una cuenta con permiso de una que todavía espera
+// (`cb(null, { espera: true, mail })`): apenas el dueño la aprueba, avisa solo.
 //
 // conector-1.2 (2-dic-2026, Mauro: «empezar a contar de cero a partir de tal momento, sin borrar el historial»): el movimiento
 // `ajuste` (lo crea «Empezar de cero» en la app, con el código) cuenta en el saldo; `saldoHasta` dice cuánto había hasta un momento.
@@ -16,10 +19,10 @@
 // Diferido: nada de Firebase corre al importar este archivo.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const VERSION = 'conector-1.3';
+export const VERSION = 'conector-1.4';
 export const OFRECE = Object.freeze({
   puro: Object.freeze(['activos', 'saldo', 'saldoHasta', 'cuenta', 'vecesDelDia', 'diasEntre', 'sumarDias', 'planTele', 'esDiaDeJuego', 'premios', 'resumen']),
-  base: Object.freeze(['estado', 'entrar', 'salir', 'escuchar', 'aprobar', 'rechazar', 'crearActividad', 'publicarAgenda'])
+  base: Object.freeze(['estado', 'entrar', 'registrar', 'olvide', 'salir', 'escuchar', 'aprobar', 'rechazar', 'crearActividad', 'publicarAgenda'])
 });
 
 const SDK_DEF = 'https://www.gstatic.com/firebasejs/10.12.2/';
@@ -112,9 +115,31 @@ export async function cargar({ sdk = SDK_DEF } = {}) {
   const db = fs.getFirestore(app), auth = au.getAuth(app);
   const quien = () => ({ por: auth.currentUser ? auth.currentUser.uid : '', porNombre: 'Timón' });
   return {
-    /** Avisa si hay sesión de la casa (`{ mail }`) o no (`null`). Devuelve con qué dejar de escuchar. */
-    estado: (cb) => au.onAuthStateChanged(auth, (u) => cb(u ? { mail: u.email || '' } : null)),
+    /** Avisa si hay una sesión CON PERMISO (`cb({ mail })`) o no (`cb(null)`). Una cuenta creada que espera permiso: `cb(null, { espera: true, mail })`;
+     *  cuando se la da el dueño avisa solo. Sin señal vale la sesión, como siempre. Devuelve con qué dejar de escuchar. */
+    estado(cb) {
+      let dejar = null, ultimo;
+      const dar = (clave, ...a) => { if (clave !== ultimo) { ultimo = clave; cb(...a) } };
+      const soltar = () => { if (dejar) { dejar(); dejar = null } };
+      const fin = au.onAuthStateChanged(auth, (u) => {
+        soltar(); ultimo = undefined;
+        if (!u) return dar('no', null);
+        const mail = u.email || '';
+        dejar = fs.onSnapshot(fs.doc(db, 'usuarios', u.uid), (s) => {
+          if ((s.exists() && s.data().activo !== false) || (!s.exists() && s.metadata.fromCache)) dar('si', { mail });
+          else dar('espera', null, { espera: true, mail });
+        }, () => dar('si', { mail }));
+      });
+      return () => { soltar(); fin() };
+    },
     entrar: (mail, clave) => au.signInWithEmailAndPassword(auth, mail, clave),
+    /** «Crear mi cuenta» (alta.js de `datos`): crea la cuenta y deja el pedido; el permiso lo da el dueño. Devuelve { estado, texto }. */
+    async registrar(mail, clave, nombre) {
+      const A = await import('https://maurogasta-crypto.github.io/datos/alta.js');
+      const r = await A.registrar(Object.assign({ auth, db }, au, fs), { mail, clave, nombre });
+      return { estado: r.estado, texto: A.decir(r) };
+    },
+    olvide: (mail) => au.sendPasswordResetEmail(auth, mail),
     salir: () => au.signOut(auth),
     /** Escucha todo y entrega el `resumen` de hoy cada vez que algo cambia. */
     escuchar(cb, hoyFn, alFallar = () => {}) {
