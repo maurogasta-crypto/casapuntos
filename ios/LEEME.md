@@ -7,16 +7,16 @@ La misma página publicada de siempre (los cambios llegan sin reinstalar) más l
 - `Pruebas/`: abre las páginas publicadas en un iPad simulado y maneja un Roli de mentira por el puente. El simulador no tiene Bluetooth: la conexión real sólo se prueba con un iPad.
 - `project.yml`: el proyecto se arma con XcodeGen. Se compila en GitHub (`.github/workflows/ipad.yml`, sin Mac y sin secretos) y queda en el release `ultimo`: `CasaDePuntos.ipa` (**sin firmar**) y `fuente.json` (lo que lee SideStore para avisar de una versión nueva).
 
-## Instalarla con Lubuntu (una vez)
+## Instalarla con Lubuntu, por cable
 
-Pide una cuenta de Apple: conviene una aparte. La contraseña se escribe en iloader y en SideStore, nunca en un chat ni en este repositorio. Pasos de la guía oficial: https://docs.sidestore.io/docs/installation/install
+Pide una cuenta de Apple: conviene una aparte. La contraseña se escribe sólo en iloader, nunca en un chat ni en este repositorio. En el iPad no se cambia de cuenta.
 
-1. En el iPad (con código de desbloqueo): instalar **LocalDevVPN** de la App Store, abrirla y tocar Conectar.
-2. En la laptop: `sudo apt install usbmuxd` e instalar el `.deb` de **iloader** (sólo de https://iloader.app o https://github.com/nab138/iloader/releases).
-3. Conectar el iPad por cable, desbloquearlo y aceptar «Confiar». En iloader: entrar con la cuenta de Apple e instalar **SideStore**.
-4. En el iPad: Ajustes → General → VPN y gestión de dispositivos → tocar esa cuenta → Confiar (puede reiniciarse). Después, Ajustes → Privacidad y seguridad → abajo de todo → **Modo de desarrollador** (se reinicia).
-5. Prender LocalDevVPN, abrir **SideStore**, entrar con la misma cuenta y en «My Apps» tocar «7 DAYS» al lado de SideStore: con eso queda terminado. En «Sources» agregar:
-   `https://github.com/maurogasta-crypto/casapuntos/releases/download/ultimo/fuente.json`
-6. Instalar **Casa de Puntos** desde ahí. La primera vez que se toca «Conectar» en el mando, el iPad pide permiso de Bluetooth.
+1. En la laptop: `sudo apt install usbmuxd` e instalar el `.deb` de **iloader** (sólo de https://iloader.app o https://github.com/nab138/iloader/releases).
+2. Bajar la app: https://github.com/maurogasta-crypto/casapuntos/releases/download/ultimo/CasaDePuntos.ipa
+3. Conectar el iPad por cable, desbloquearlo y aceptar «Confiar». En iloader: entrar con la cuenta de Apple, elegir el iPad, **Import IPA** y elegir `CasaDePuntos.ipa`.
+4. En el iPad: General → VPN y gestión de dispositivos → esa cuenta → Confiar. Después, Privacidad y seguridad → abajo de todo → **Modo de desarrollador** (se reinicia).
+5. Abrir **Casa de Puntos**. La primera vez que se toca «Conectar» en el mando, el iPad pide permiso de Bluetooth.
 
-**Con una cuenta gratuita la firma vence a los 7 días.** Se renueva en SideStore → «My Apps» → tocar los días que quedan, con wifi y LocalDevVPN prendida, sin la laptop. Con la suscripción de desarrollador se pasa a TestFlight y esto no hace falta.
+**Con una cuenta gratuita la firma vence a los 7 días:** se repite el paso 3, encima y sin borrar la app. Con la suscripción de desarrollador se pasa a TestFlight y esto no hace falta.
+
+**SideStore** (renovar en el iPad, sin cable) necesita la app LocalDevVPN, y Apple la sacó de la App Store (visto el 25-dic-2026: sólo la vuelve a bajar quien ya la tenía). `fuente.json` queda publicado por si vuelve.
