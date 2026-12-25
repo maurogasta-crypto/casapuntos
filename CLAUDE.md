@@ -94,6 +94,8 @@ cámara DENTRO de la página (`onPermissionRequest`: sólo video, sólo nuestra 
 
 **Pasarse puntos** (casapuntos-36, conector-1.5, 25-dic-2026, Mauro: «que los dos, cuando quieran, puedan pasarle puntos al otro»): en el tablero de cada chico, «🎁 Pasarle puntos a …», sin código, cualquier día y nunca más de lo que tiene. Son dos movimientos `tarea` guardados en un lote (ids `regalo-<clave>-da` y `-recibe`, `N.regalo`): sin reglas nuevas. **Un pase es una sola cosa**: `activos` anula las dos mitades aunque se anule una (con el código, como siempre) y en la auditoría no se edita.
 
+**La app de iPad** (`ios/`, 25-dic-2026, Mauro: «¿qué tan posible es compilar una aplicación nativa de la iPad?… el iPad es mucho más versátil»): ni Safari ni Chrome de iPad tienen Bluetooth, así que una app en Swift abre la **página publicada** y le da el mismo `window.CasaNativa` que la APK. **`ios/App/Puente.swift` es copia de `Puente` y `esNuestra` de `MainActivity.java`: si cambia uno, cambia el otro.** La compila y prueba `.github/workflows/ipad.yml` (sólo si cambia `ios/`) y la deja sin firmar en el release `ultimo` (`CasaDePuntos.ipa` + `fuente.json`); se instala con iloader y SideStore desde Lubuntu (`ios/LEEME.md`). Con cuenta gratuita de Apple la firma vence a los 7 días; la suscripción (TestFlight) la decide Mauro. El Bluetooth real no está probado en un iPad.
+
 ## Documentación técnica
 `README.md` (puesta en marcha), `firestore.rules` (plantilla v9 de las reglas, 24-dic-2026: **hay que publicarla** (incluye la v8); la v7 está publicada desde el 8-dic, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
 del proyecto en el panel está en `proyectos/casapuntos` (https://maurogasta-crypto.github.io/datos/).
