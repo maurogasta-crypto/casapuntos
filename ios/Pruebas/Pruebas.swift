@@ -31,8 +31,11 @@ final class Pruebas: XCTestCase {
         XCTAssertFalse(Roli.esRoli(nombre: "Auriculares", servicios: [CBUUID(string: "180F")]))
     }
 
-    private func js(_ w: WKWebView, _ s: String) async -> Any? { try? await w.evaluateJavaScript(s) }
-    private func hasta(_ w: WKWebView, _ s: String, _ que: String) async {
+    // Con el aviso de siempre y no con la versión `async`, que se cierra de golpe si el resultado es nulo.
+    @MainActor private func js(_ w: WKWebView, _ s: String) async -> Any? {
+        await withCheckedContinuation { c in w.evaluateJavaScript(s) { v, _ in c.resume(returning: v) } }
+    }
+    @MainActor private func hasta(_ w: WKWebView, _ s: String, _ que: String) async {
         for _ in 0..<150 { if await js(w, "!!(" + s + ")") as? Bool == true { return }; try? await Task.sleep(nanoseconds: 200_000_000) }
         let v = await js(w, "location.href+' · '+document.body.innerText.slice(0,400)")
         XCTFail(que + " — " + String(describing: v))

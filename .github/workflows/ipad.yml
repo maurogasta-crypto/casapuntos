@@ -38,9 +38,19 @@ jobs:
         run: |
           set -o pipefail
           ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if 'iPad' in d['name']][-1])")
-          xcodebuild -project CasaDePuntos.xcodeproj -scheme CasaDePuntos -destination "id=$ID" -derivedDataPath build/sim -resultBundlePath build/pruebas.xcresult test | grep -E "error|Test Case|BLUETOOTH|TEST|Executed"
-          xcrun simctl launch "$ID" com.maurogasta.casapuntos && sleep 12 && xcrun simctl io "$ID" screenshot build/pantalla.png
+          xcodebuild -project CasaDePuntos.xcodeproj -scheme CasaDePuntos -destination "id=$ID" -derivedDataPath build/sim -resultBundlePath build/pruebas.xcresult test > build/pruebas.log 2>&1 && BIEN=si || BIEN=no
+          grep -E "error|Test Case|BLUETOOTH|TEST|Executed|Fatal|crash|Restarting" build/pruebas.log | sort -u || true
           xcrun xcresulttool export attachments --path build/pruebas.xcresult --output-path build/fotos || true
+          cp ~/Library/Logs/DiagnosticReports/CasaDePuntos*.ips build/ 2>/dev/null || true
+          # Y la app sola, como la abre una persona: sigue abierta y se le saca una foto
+          xcrun simctl boot "$ID" 2>/dev/null || true
+          xcrun simctl bootstatus "$ID" > /dev/null
+          xcrun simctl install "$ID" build/sim/Build/Products/Debug-iphonesimulator/CasaDePuntos.app
+          PID=$(xcrun simctl launch --terminate-running-process "$ID" com.maurogasta.casapuntos | awk '{print $NF}')
+          sleep 15
+          xcrun simctl io "$ID" screenshot build/pantalla.png
+          kill -0 "$PID" && echo "ABIERTA: la app sigue abierta" || { echo "::error::La app se cerró sola"; BIEN=no; }
+          [ "$BIEN" = si ]
       - if: always()
         uses: actions/upload-artifact@v4
         with:
@@ -48,6 +58,8 @@ jobs:
           path: |
             ios/build/pantalla.png
             ios/build/fotos
+            ios/build/*.log
+            ios/build/*.ips
           retention-days: 7
       - name: Publicar en el release «ultimo»
         env: { GH_TOKEN: "${{ github.token }}" }
