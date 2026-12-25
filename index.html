@@ -225,6 +225,8 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .sublin{margin:14px 0 6px;font-weight:800;color:var(--muted)}
 .stepper{display:flex;align-items:center;justify-content:center;gap:18px;font-family:var(--font-display);font-size:2rem;font-weight:700}
 .stepper .btn{font-size:1.6rem;min-width:56px}
+.btn.pasar{width:100%;min-height:48px;margin-top:10px}
+.btns.centro{justify-content:center}
 .tabs,.subtabs{display:flex;gap:8px}
 .tabs button,.subtabs button{flex:1;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:10px;font-weight:800;font-family:var(--font-display);font-size:1.05rem}
 .tabs button[aria-pressed="true"],.subtabs button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
@@ -344,7 +346,7 @@ textarea,.modal input[type=date],.modal input[type=time]{font:inherit;font-weigh
 <div id="modalRoot"></div>
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, onSnapshot, setDoc, addDoc, getDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { initializeFirestore, getFirestore, persistentLocalCache, persistentMultipleTabManager, doc, collection, onSnapshot, setDoc, addDoc, getDoc, deleteDoc, writeBatch, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 import { getAuth, onAuthStateChanged, onIdTokenChanged, signInWithEmailAndPassword, createUserWithEmailAndPassword, sendPasswordResetEmail, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 /* La cuenta de los puntos vive UNA vez, en el contrato que también usa Timón (regla 3 del ecosistema). */
 import * as N from "./conector-1.js";
@@ -375,7 +377,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-34';
+var VERSION = 'casapuntos-36';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -402,6 +404,19 @@ var PT = {
   /* trilhas (casapuntos-33) */
   "🥾 Trilhas": "🥾 Trilhas", "fácil": "fácil", "intermedia": "média", "difícil": "difícil", "desnivel {0} m": "desnível {0} m", "casi plana": "quase plana", "{0} de ida": "{0} de ida", "✓ Hecha": "✓ Feita", "En el plan": "No plano", "Sin día": "Sem dia", "Toda la isla": "Toda a ilha", "Norte": "Norte", "Este": "Leste", "Centro": "Centro", "Sur": "Sul", "Quedó pendiente": "Ficou pendente", "La próxima trilha": "A próxima trilha", "✓ ¡La hicimos!": "✓ Fizemos!", "Ver la trilha": "Ver a trilha", "El mapa de la isla": "O mapa da ilha", "{0} de {1} hechas": "{0} de {1} feitas", "hecha": "feita", "en el plan": "no plano", "sin día": "sem dia", "El plan: una por semana": "O plano: uma por semana", "no se marcó": "não foi marcada", "Todavía no hay ninguna con día.": "Ainda não há nenhuma com dia.", "Ver menos": "Ver menos", "Ver las {0} del plan": "Ver as {0} do plano", "Las que ya hicimos": "As que já fizemos", "para grandes": "para adultos", "← Todas las trilhas": "← Todas as trilhas", "No está en el plan de los chicos.": "Não está no plano das crianças.", "✓ La hicimos otra vez": "✓ Fizemos de novo", "Cómo llegar": "Como chegar", "Cambiar el día": "Mudar o dia", "Ponerle día": "Escolher o dia", "Se va con un adulto. Agua, repelente, protector y mirar antes el tiempo. Emergencias: 193.": "Vai-se com um adulto. Água, repelente, protetor e olhar antes o tempo. Emergências: 193.", "Lo que contamos": "O que contamos", "✓ la hicimos": "✓ fizemos", "Todavía nadie escribió nada.": "Ainda ninguém escreveu nada.", "Dejar un comentario": "Deixar um comentário", "Falta publicar las reglas nuevas de la base.": "Falta publicar as regras novas da base.", "¡Hicimos {0}!": "Fizemos {0}!", "Comentario de {0}": "Comentário de {0}", "¿Qué día?": "Que dia?", "¿Quién escribe?": "Quem escreve?", "Todos": "Todos", "¿Cómo fue? (si querés)": "Como foi? (se quiser)", "¿Qué querés contar?": "O que você quer contar?", "Lo que vimos, lo que nos gustó…": "O que vimos, o que gostamos…", "Escribí algo primero.": "Escreva algo primeiro.", "Sacarla del plan": "Tirar do plano", "¿Quién le pone día?": "Quem escolhe o dia?", "Los chicos la proponen": "As crianças propõem", "Papá o mamá": "Papai ou mamãe", "El día de la trilha": "O dia da trilha", "Papá o mamá: ingresá el código para poner o cambiar el día.": "Papai ou mamãe: digite o código para escolher ou mudar o dia.", "Papá o mamá: ingresá el código para quitar esta línea.": "Papai ou mamãe: digite o código para tirar esta linha.", "Falta publicar las reglas nuevas de la base: por ahora no se puede marcar ni comentar.": "Falta publicar as regras novas da base: por enquanto não dá para marcar nem comentar.",
 " y ":" e ",
+"🎁 Pasarle puntos a {0}":"🎁 Passar pontos para {0}",
+"{0} tiene <b>{1}</b> puntos. ¿Cuántos le pasa a {2}?":"{0} tem <b>{1}</b> pontos. Quantos passa para {2}?",
+"Un punto menos":"Um ponto a menos",
+"Un punto más":"Um ponto a mais",
+"+ medio punto":"+ meio ponto",
+"Todos":"Todos",
+"{0} queda con {1} y {2} pasa a tener {3}.":"{0} fica com {1} e {2} passa a ter {3}.",
+"Pasar {0} ★":"Passar {0} ★",
+"{0} le pasó {1} ★ a {2}":"{0} passou {1} ★ para {2}",
+"Para pasar puntos primero hay que tener.":"Para passar pontos, primeiro é preciso ter.",
+"Le pasó puntos a {0}":"Passou pontos para {0}",
+"{0} le pasó puntos":"Recebeu pontos de {0}",
+"Se anulan las dos partes: los puntos vuelven a quien los pasó.":"As duas partes são anuladas: os pontos voltam para quem os passou.",
 "Hoy":"Hoje",
 "Mañana":"Amanhã",
 "Ayer":"Ontem",
@@ -799,6 +814,8 @@ function nombrePt(n) {
   var p = /^(Premio|Se deshizo|Corrección): (.*)$/.exec(n); if (p) return tpt(p[1] + ': {0}', nombrePt(p[2]));
   var z = /^Empezamos de cero \((.*)\)$/.exec(n);
   if (z) return PT['Empezamos de cero'] + ' (' + z[1].replace(/^desde el (.*) a las (.*)$/, 'desde $1 às $2').replace(/\b(ene|feb|may|sep|oct|dic)\b/g, function (m) { return MESES_PT[m] }) + ')';
+  var g = /^🎁 Le pasó puntos a (.*)$/.exec(n); if (g) return '🎁 ' + tpt('Le pasó puntos a {0}', g[1]);
+  g = /^🎁 (.*) le pasó puntos$/.exec(n); if (g) return '🎁 ' + tpt('{0} le pasó puntos', g[1]);
   return PT[n] || n;
 }
 function nombreMov(n) { n = String(n || ''); if (LANG === 'es') return n; var q = nombrePt(n); return LANG === 'pt' ? q : par(n, q) }
@@ -1089,6 +1106,7 @@ function render() {
         if (!sig) return T('¡Ya tenés para <strong>{0}</strong>! Lo que sumes de más queda para la próxima.', esc(TD(ya.texto)));
         return (ya ? T('¡Ya tenés para {0}! ', esc(TD(ya.texto))) : '') + T('Faltan <strong>{0}</strong> para <strong>{1}</strong> ({2} puntos)', fmt(sig.pts - pts), esc(TD(sig.texto)), fmt(sig.pts));
       })() + '</div>' +
+      (pts > 0 ? kids().filter(function (x) { return x.id !== k.id }).map(function (x) { return '<button class="btn pasar" data-act="pasar" data-id="' + esc(x.id) + '">' + T('🎁 Pasarle puntos a {0}', esc(x.name)) + '</button>' }).join('') : '') +
     '</section>' +
     '<a class="escuela" href="' + ESCUELA + '?chico=' + encodeURIComponent(k.name) + '&amp;desde=puntos"><span class="ico">📘</span><span class="tx"><b>' + T('La ficha de hoy') + '</b><span>' + T('La actividad de la escuela de {0} para hoy', esc(k.name)) + '</span></span><span class="ir">→</span></a>' +
     '<a class="escuela" id="mandoRoli" href="' + MANDO + '#jugar"><span class="ico">🎮</span><span class="tx"><b>' + T('Jugar con Roli') + '</b><span>' + T('Manejalo a control remoto o dale órdenes') + '</span></span><span class="ir">→</span></a>' +
@@ -1298,9 +1316,44 @@ function entregarPremio(ptsNivel) {
     $('#okBtn', m).onclick = closeModal;
   });
 }
+/* ---------- pasarse puntos (casapuntos-36, Mauro 25-dic: «que los dos, cuando quieran, puedan pasarle puntos al otro») ----------
+   Sin código, a cualquier hora, y nunca más de lo que se tiene. Son dos movimientos que se guardan juntos o no se guarda ninguno (`N.regalo`);
+   anular uno anula los dos (`N.activos`). */
+function pasarPuntos(paraId) {
+  var de = kidActual(), para = kids().find(function (x) { return x.id === paraId }); if (!de || !para || de.id === para.id) return;
+  var max = function () { return Math.min(50, Math.floor(saldo(de.id) * 100 + 1e-6) / 100) }, q = Math.min(1, max());
+  if (max() <= 0) return aviso_ok(T('Para pasar puntos primero hay que tener.'));
+  var m = openModal('<h2>' + T('🎁 Pasarle puntos a {0}', esc(para.name)) + '</h2><p>' + T('{0} tiene <b>{1}</b> puntos. ¿Cuántos le pasa a {2}?', esc(de.name), fmt(saldo(de.id)), esc(para.name)) + '</p>' +
+    '<div class="stepper"><button class="btn" id="paMenos" aria-label="' + esc(TP('Un punto menos')) + '">−</button><span id="paN" aria-live="polite"></span><button class="btn" id="paMas" aria-label="' + esc(TP('Un punto más')) + '">+</button></div>' +
+    '<div class="btns centro"><button class="btn" id="paMedio">' + T('+ medio punto') + '</button><button class="btn" id="paTodos">' + T('Todos') + '</button></div>' +
+    '<p id="paRes"></p><div class="btns"><button class="btn" id="paNo">' + T('Cancelar') + '</button><button class="btn primary" id="paSi"></button></div>');
+  function pon(n) {
+    q = Math.round(Math.max(Math.min(.5, max()), Math.min(max(), n)) * 100) / 100;
+    $('#paN', m).textContent = fmt(q);
+    $('#paMenos', m).disabled = q <= Math.min(.5, max()); $('#paMas', m).disabled = $('#paMedio', m).disabled = $('#paTodos', m).disabled = q >= max();
+    $('#paRes', m).textContent = TP('{0} queda con {1} y {2} pasa a tener {3}.', de.name, fmt(saldo(de.id) - q), para.name, fmt(saldo(para.id) + q));
+    $('#paSi', m).textContent = TP('Pasar {0} ★', fmt(q));
+  }
+  $('#paMenos', m).onclick = function () { pon(q - 1) }; $('#paMas', m).onclick = function () { pon(q + 1) };
+  $('#paMedio', m).onclick = function () { pon(q + .5) }; $('#paTodos', m).onclick = function () { pon(max()) };
+  $('#paNo', m).onclick = closeModal;
+  $('#paSi', m).onclick = function () {
+    if (max() <= 0) return closeModal();
+    if (q > max()) return pon(q);   // en otro aparato gastó puntos mientras elegía: se ajusta y vuelve a confirmar
+    this.disabled = true; closeModal();
+    var lote = writeBatch(db), ya = Date.now().toString(36) + uid6();
+    N.regalo(de, para, q, ya).forEach(function (x) {
+      lote.set(doc(db, 'movimientos', x.id), Object.assign({ dia: today(), at: serverTimestamp(), por: user.uid, porNombre: (ficha && ficha.nombre) || '' }, x.datos));
+    });
+    lote.commit().catch(function (e) { console.error(e); errorDatos = 'no se pudo guardar'; render() });
+    burst(innerWidth / 2, innerHeight * .35, 50, 8, [kcolor(de), kcolor(para)]); beep([660, 880, 1100]);
+    aviso_ok(T('{0} le pasó {1} ★ a {2}', de.name, fmt(q), para.name));
+  };
+  pon(q);
+}
 function deshacerMov(id) {
   var m = movs.find(function (x) { return x.id === id }); if (!m) return;
-  conCodigo(T('¿Deshacer este movimiento?'), T('Papá o mamá: ingresá el PIN para anular "{0}". Queda anotado en el registro.', nombreMov(m.nombre || m.tipo)), function () {
+  conCodigo(T('¿Deshacer este movimiento?'), T('Papá o mamá: ingresá el PIN para anular "{0}". Queda anotado en el registro.', nombreMov(m.nombre || m.tipo)) + (N.parDeRegalo(id) ? ' ' + T('Se anulan las dos partes: los puntos vuelven a quien los pasó.') : ''), function () {
     nuevoMov({ tipo: 'deshacer', kid: m.kid, pts: 0, deshace: id, nombre: 'Se deshizo: ' + (m.nombre || m.tipo) });
   });
 }
@@ -1687,7 +1740,7 @@ function lineasHtml(k, dia) {
     var cf = tasks().find(function (x) { return x.id === m.task }), sig = L[i + 1];
     var ico = (cf && cf.icon) || (m.tipo === 'premio' ? '🎮' : m.tipo === 'ajuste' ? '↺' : '•');
     h += '<li class="lin"><span><span class="hh">' + esc(new Date(m.ms).toLocaleTimeString(LOC, { hour: '2-digit', minute: '2-digit' })) + '</span>' + esc(ico) + ' ' + esc(nombreMov(m.nombre || m.task || '')) + ' <b class="' + (m.pts < 0 ? 'neg' : 'pos') + '">' + sgn(m.pts) + '</b></span><span>' +
-      (m.tipo === 'ajuste' ? '' : '<button class="mini" data-act="linea-editar" data-id="' + esc(m.id) + '">' + T('editar') + '</button>') +
+      (m.tipo === 'ajuste' || N.parDeRegalo(m.id) ? '' : '<button class="mini" data-act="linea-editar" data-id="' + esc(m.id) + '">' + T('editar') + '</button>') +
       '<button class="mini" data-act="undo" data-id="' + esc(m.id) + '" aria-label="' + esc(TP('Deshacer {0}', nombreMov(m.nombre || ''))) + '">✕</button></span></li>';
     h += ins(sig ? m.ms + Math.max(1, Math.floor((sig.ms - m.ms) / 2)) : Math.min(fin, m.ms + 60000));
   });
@@ -1921,6 +1974,7 @@ $('#app').addEventListener('click', function (e) {
   if (a === 'permisos') { try { window.CasaNativa.abrirPermisos() } catch (er) { } return }
   if (a === 'kid') { selKid = b.dataset.id; lsSet('cp.kid', selKid); sig = ''; return render() }
   if (a === 'task') return hacerTarea(b.dataset.id, b);
+  if (a === 'pasar') return pasarPuntos(b.dataset.id);
   if (a === 'entregar') return entregarPremio(Number(b.dataset.pts));
   if (a === 'trl-ver') return trlIr(b.dataset.id);
   if (a === 'trl-volver') return trlIr('');

@@ -92,6 +92,8 @@ cámara DENTRO de la página (`onPermissionRequest`: sólo video, sólo nuestra 
 
 **Entrar con el registro único de Timón** (casapuntos-35, 24-dic-2026, Mauro: «es el widget que las loguea haciendo el registro una sola vez»): `Entrada.java` le pide a Timón, si está en el aparato, la sesión de Casa de Puntos y la de la escuela; sin Timón, todo como siempre. Es el mismo archivo en todas las APK (`PROTOCOLO-APK` de `datos-taller`). **En el aparato de los chicos se sigue entrando con la cuenta de la casa.** Hay que bajar la APK nueva.
 
+**Pasarse puntos** (casapuntos-36, conector-1.5, 25-dic-2026, Mauro: «que los dos, cuando quieran, puedan pasarle puntos al otro»): en el tablero de cada chico, «🎁 Pasarle puntos a …», sin código, cualquier día y nunca más de lo que tiene. Son dos movimientos `tarea` guardados en un lote (ids `regalo-<clave>-da` y `-recibe`, `N.regalo`): sin reglas nuevas. **Un pase es una sola cosa**: `activos` anula las dos mitades aunque se anule una (con el código, como siempre) y en la auditoría no se edita.
+
 ## Documentación técnica
 `README.md` (puesta en marcha), `firestore.rules` (plantilla v9 de las reglas, 24-dic-2026: **hay que publicarla** (incluye la v8); la v7 está publicada desde el 8-dic, con marcadores en lugar de UID) y `sw.js` (qué se guarda para abrir sin conexión). El alta
 del proyecto en el panel está en `proyectos/casapuntos` (https://maurogasta-crypto.github.io/datos/).

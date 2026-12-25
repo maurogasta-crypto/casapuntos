@@ -1,5 +1,8 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// conector-1.js — El CONTRATO de Casa de Puntos. Sello: conector-1.4
+// conector-1.js — El CONTRATO de Casa de Puntos. Sello: conector-1.5
+//
+// conector-1.5 (25-dic-2026, Mauro: «que los dos, cuando quieran, puedan pasarle puntos al otro»): `regalo` arma los dos movimientos de un pase
+// (ids `regalo-…-da` y `regalo-…-recibe`, tipo `tarea`: sin reglas nuevas) y `activos` los trata como UNA cosa: anulado uno, anulados los dos.
 //
 // conector-1.4 (24-dic-2026, «Crear mi cuenta»): `registrar` y `olvide`; y `estado` distingue una cuenta con permiso de una que todavía espera
 // (`cb(null, { espera: true, mail })`): apenas el dueño la aprueba, avisa solo.
@@ -19,9 +22,9 @@
 // Diferido: nada de Firebase corre al importar este archivo.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const VERSION = 'conector-1.4';
+export const VERSION = 'conector-1.5';
 export const OFRECE = Object.freeze({
-  puro: Object.freeze(['activos', 'saldo', 'saldoHasta', 'cuenta', 'vecesDelDia', 'diasEntre', 'sumarDias', 'planTele', 'esDiaDeJuego', 'premios', 'resumen']),
+  puro: Object.freeze(['activos', 'saldo', 'saldoHasta', 'cuenta', 'vecesDelDia', 'diasEntre', 'sumarDias', 'planTele', 'esDiaDeJuego', 'premios', 'regalo', 'parDeRegalo', 'resumen']),
   base: Object.freeze(['estado', 'entrar', 'registrar', 'olvide', 'salir', 'escuchar', 'aprobar', 'rechazar', 'crearActividad', 'publicarAgenda'])
 });
 
@@ -40,10 +43,22 @@ export const TELE_DEF = Object.freeze({ registroDesde: '2026-12-01', inicio: '20
 
 /* ── LA CUENTA (puro: sin Firebase, sin pantalla) ───────────────────────── */
 
+/** El id de la otra mitad de un pase de puntos ('' si no es un pase). */
+export function parDeRegalo(id) {
+  const m = /^(regalo-.+-)(da|recibe)$/.exec(String(id || ''));
+  return m ? m[1] + (m[2] === 'da' ? 'recibe' : 'da') : '';
+}
+/** Los dos movimientos de pasarle puntos a otro chico: se guardan juntos (un lote). `de` y `para` son { id, name }. */
+export function regalo(de, para, pts, clave) {
+  return [
+    { id: 'regalo-' + clave + '-da', datos: { tipo: 'tarea', task: 'regalo-da', kid: de.id, pts: -pts, nombre: '🎁 Le pasó puntos a ' + para.name } },
+    { id: 'regalo-' + clave + '-recibe', datos: { tipo: 'tarea', task: 'regalo-recibe', kid: para.id, pts, nombre: '🎁 ' + de.name + ' le pasó puntos' } }
+  ];
+}
 /** Los movimientos que valen: sin los anulados por un `deshacer`, y sin los `deshacer` mismos. */
 export function activos(movs) {
   const anulados = {};
-  for (const m of movs || []) if (m && m.tipo === 'deshacer' && m.deshace) anulados[m.deshace] = 1;
+  for (const m of movs || []) if (m && m.tipo === 'deshacer' && m.deshace) { anulados[m.deshace] = 1; const par = parDeRegalo(m.deshace); if (par) anulados[par] = 1 }
   return (movs || []).filter((m) => m && !anulados[m.id] && m.tipo !== 'deshacer');
 }
 /** Qué movimientos mueven el saldo: lo que suma o resta, lo canjeado y los ajustes de «Empezar de cero». */
@@ -89,7 +104,7 @@ export function resumen({ cfg, movs = [], tele = {}, actividades = [], agenda = 
     const porTarea = {};
     for (const m of act) if (m.kid === k.id && m.tipo === 'tarea' && m.dia === hoy) {
       const cfgT = tasks.find((t) => t.id === m.task) || {};
-      const g = porTarea[m.task] || (porTarea[m.task] = { task: m.task, nombre: cfgT.name || String(m.nombre || m.task).replace(/ \(juntos\)$/, ''), icono: cfgT.icon || '⭐', veces: 0, pts: 0 });
+      const g = porTarea[m.task] || (porTarea[m.task] = { task: m.task, nombre: cfgT.name || String(m.nombre || m.task).replace(/ \(juntos\)$/, '').replace(/^🎁 /, ''), icono: cfgT.icon || (parDeRegalo(m.id) ? '🎁' : '⭐'), veces: 0, pts: 0 });
       g.veces++; g.pts += Number(m.pts) || 0;
     }
     return { id: k.id, nombre: k.name, saldo: saldo(movs, k.id), hoy: Object.values(porTarea) };
