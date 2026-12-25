@@ -1,0 +1,46 @@
+# El proyecto de Xcode se arma solo con XcodeGen (`xcodegen` en esta carpeta): no se guarda el .xcodeproj.
+name: CasaDePuntos
+options:
+  bundleIdPrefix: com.maurogasta
+  deploymentTarget: { iOS: "15.0" }
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+targets:
+  CasaDePuntos:
+    type: application
+    platform: iOS
+    sources: [App]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.maurogasta.casapuntos
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    info:
+      path: App/Info.plist
+      properties:
+        CFBundleDisplayName: Casa de Puntos
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: es
+        UILaunchScreen: {}
+        UIRequiresFullScreen: false
+        ITSAppUsesNonExemptEncryption: false
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        UISupportedInterfaceOrientations~ipad: [UIInterfaceOrientationPortrait, UIInterfaceOrientationPortraitUpsideDown, UIInterfaceOrientationLandscapeLeft, UIInterfaceOrientationLandscapeRight]
+        # Nuestra única dirección. Con esto WebKit deja usar el service worker (abrir sin señal) y no vence lo guardado (la sesión).
+        WKAppBoundDomains: [maurogasta-crypto.github.io]
+        NSBluetoothAlwaysUsageDescription: Para manejar a Roli, el robot.
+        NSCameraUsageDescription: Para sacarle una foto al trabajo de la ficha de la escuela.
+  Pruebas:
+    type: bundle.unit-test
+    platform: iOS
+    sources: [Pruebas]
+    dependencies: [{ target: CasaDePuntos }]
+    settings: { base: { GENERATE_INFOPLIST_FILE: YES } }
+schemes:
+  CasaDePuntos:
+    build: { targets: { CasaDePuntos: all, Pruebas: [test] } }
+    test: { targets: [Pruebas] }

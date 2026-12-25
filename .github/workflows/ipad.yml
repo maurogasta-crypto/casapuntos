@@ -1,0 +1,66 @@
+name: App de iPad
+
+# Arma la app de iPad (ios/), la prueba en un iPad simulado con las páginas publicadas y la deja en el release «ultimo», SIN FIRMAR:
+# la firma SideStore en el iPad con la cuenta de Apple de quien la instala. No usa ningún secreto. La página no va adentro (se abre la
+# publicada), así que sólo corre si cambia ios/. `fuente.json` es lo que lee SideStore para avisar que hay una versión nueva.
+on:
+  push:
+    branches: [main]
+    paths: ['ios/**', '.github/workflows/ipad.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  ipad:
+    runs-on: macos-15
+    timeout-minutes: 40
+    defaults: { run: { working-directory: ios } }
+    env: { VERSION: "1.0.${{ github.run_number }}" }
+    steps:
+      - uses: actions/checkout@v4
+      - name: Armar el proyecto
+        run: |
+          which xcodegen || HOMEBREW_NO_AUTO_UPDATE=1 brew install xcodegen
+          xcodegen
+          xcodebuild -version
+      - name: Compilar para el iPad
+        run: |
+          set -o pipefail
+          xcodebuild -project CasaDePuntos.xcodeproj -scheme CasaDePuntos -configuration Release -sdk iphoneos -destination 'generic/platform=iOS' \
+            -derivedDataPath build/ipad MARKETING_VERSION=$VERSION CURRENT_PROJECT_VERSION=${{ github.run_number }} CODE_SIGNING_ALLOWED=NO build | grep -E "error|warning:|BUILD" 
+          mkdir -p build/Payload && cp -R build/ipad/Build/Products/Release-iphoneos/CasaDePuntos.app build/Payload/
+          (cd build && zip -qry CasaDePuntos.ipa Payload)
+          plutil -p build/Payload/CasaDePuntos.app/Info.plist
+          lipo -info build/Payload/CasaDePuntos.app/CasaDePuntos
+      - name: Probar en un iPad simulado
+        run: |
+          set -o pipefail
+          ID=$(xcrun simctl list devices available -j | python3 -c "import json,sys;print([d['udid'] for v in json.load(sys.stdin)['devices'].values() for d in v if 'iPad' in d['name']][-1])")
+          xcodebuild -project CasaDePuntos.xcodeproj -scheme CasaDePuntos -destination "id=$ID" -derivedDataPath build/sim -resultBundlePath build/pruebas.xcresult test | grep -E "error|Test Case|BLUETOOTH|TEST|Executed"
+          xcrun simctl launch "$ID" com.maurogasta.casapuntos && sleep 12 && xcrun simctl io "$ID" screenshot build/pantalla.png
+          xcrun xcresulttool export attachments --path build/pruebas.xcresult --output-path build/fotos || true
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ipad-pruebas
+          path: |
+            ios/build/pantalla.png
+            ios/build/fotos
+          retention-days: 7
+      - name: Publicar en el release «ultimo»
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: |
+          python3 - <<'PY'
+          import json, os, datetime
+          b = "https://github.com/maurogasta-crypto/casapuntos/releases/download/ultimo/CasaDePuntos.ipa"
+          i = "https://maurogasta-crypto.github.io/casapuntos/icono-512.png"
+          v = {"version": os.environ["VERSION"], "buildVersion": os.environ["GITHUB_RUN_NUMBER"], "date": datetime.date.today().isoformat(), "localizedDescription": "La última versión.",
+               "downloadURL": b, "size": os.path.getsize("build/CasaDePuntos.ipa"), "minOSVersion": "15.0"}
+          app = {"name": "Casa de Puntos", "bundleIdentifier": "com.maurogasta.casapuntos", "developerName": "Casa de Puntos", "subtitle": "Los puntos, la ficha y Roli",
+                 "localizedDescription": "Los puntos de los chicos, la ficha de la escuela y el mando de Roli por Bluetooth.", "iconURL": i, "tintColor": "3b4cf0", "versions": [v],
+                 "appPermissions": {"entitlements": [], "privacy": {"NSBluetoothAlwaysUsageDescription": "Para manejar a Roli, el robot.", "NSCameraUsageDescription": "Para sacarle una foto al trabajo de la ficha de la escuela."}}}
+          json.dump({"name": "Casa de Puntos", "identifier": "com.maurogasta.casapuntos.fuente", "iconURL": i, "apps": [app], "news": []}, open("build/fuente.json", "w"), ensure_ascii=False, indent=1)
+          PY
+          gh release upload ultimo build/CasaDePuntos.ipa build/fuente.json --clobber
