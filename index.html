@@ -377,7 +377,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-36';
+var VERSION = 'casapuntos-37';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -441,6 +441,7 @@ var PT = {
 "30 minutos de videojuegos":"30 minutos de videogame",
 "1 hora de videojuegos":"1 hora de videogame",
 "Sacudir y tender la cama":"Arrumar a cama",
+"Al levantarme: ir al baño, lavarme la cara y los dientes, y peinarme (antes del desayuno)":"Ao acordar: ir ao banheiro, lavar o rosto, escovar os dentes e pentear o cabelo (antes do café da manhã)",
 "Lavarse muy bien los dientes después de comer":"Escovar bem os dentes depois de comer",
 "Lavar lo que usamos en la cocina":"Lavar a louça",
 "Lavar todo lo sucio y dejar la cocina impecable":"Lavar tudo o que está sujo e deixar a cozinha impecável",
@@ -663,7 +664,7 @@ var PT = {
 "Escribí tu mail.":"Escreva o seu e-mail.",
 "Elegí una contraseña de al menos 6 letras o números.":"Escolha uma senha de pelo menos 6 letras ou números.",
 "Ese mail ya tiene cuenta acá, con otra contraseña. Tocá «Olvidé la contraseña» y elegí una nueva.":"Esse e-mail já tem conta aqui, com outra senha. Toque em «Esqueci a senha» e escolha uma nova.",
-"Dar acceso":"Dar acesso",
+"Dar acceso":"Dar acesso","Acceso total, como el mío":"Acesso total, como o meu","Acceso total":"Acesso total","Dar acceso total":"Dar acesso total","Sacar acceso total":"Tirar o acesso total",
 "Listo: {0} ya puede entrar.":"Pronto: {0} já pode entrar.",
 "No se pudo: {0}":"Não foi possível: {0}",
 "No se pudo cambiar: {0}":"Não foi possível alterar: {0}",
@@ -829,6 +830,7 @@ var DEFAULTS = {
   adultos: [{ id: 'flor', name: 'Flor' }, { id: 'mauro', name: 'Mauro' }],
   tele: { registroDesde: '2026-12-01', inicio: '2026-12-03', ciclo: ['tele', 'sin', 'sin'], electores: ['yacko', 'flor', 'kala', 'mauro'] },
   tasks: [
+    { id: 'manana', icon: '🌅', name: 'Al levantarme: ir al baño, lavarme la cara y los dientes, y peinarme (antes del desayuno)', pts: 1.5, veces: 1, personal: true },
     { id: 'cama', icon: '🛏️', name: 'Sacudir y tender la cama', pts: 1.5, veces: 1 },
     { id: 'dientes', icon: '🪥', name: 'Lavarse muy bien los dientes después de comer', pts: 0.5, veces: 0, personal: true },
     { id: 'cocina-lavar', icon: '🧽', name: 'Lavar lo que usamos en la cocina', pts: 0.5, veces: 0 },
@@ -1201,6 +1203,8 @@ var COMIDAS = [[10, 'café da manhã', 'desayuno'], [15, 'almoço', 'almuerzo'],
 var FRASES = {
   comer: [['Eu comi toda a comida.', 'Me comí toda la comida.'], ['Hoje eu comi todo o meu {pt}.', 'Hoy me comí todo mi {es}.'], ['Eu comi tudo e o meu prato ficou vazio.', 'Me comí todo y mi plato quedó vacío.'],
     ['O meu {pt} estava gostoso e eu comi tudo.', 'Mi {es} estaba rico y me lo comí todo.'], ['Eu não deixei nada no prato.', 'No dejé nada en el plato.'], ['Hoje eu comi a minha comida sem reclamar.', 'Hoy comí mi comida sin quejarme.']],
+  manana: [['Eu lavei o rosto e escovei os dentes.', 'Me lavé la cara y los dientes.'], ['Eu penteei o cabelo antes do café da manhã.', 'Me peiné antes del desayuno.'], ['Eu acordei e fui ao banheiro.', 'Me levanté y fui al baño.'],
+    ['Bom dia! Eu já estou pronto para começar.', '¡Buen día! Ya estoy listo para empezar.'], ['O meu rosto está limpo e o meu cabelo está penteado.', 'Mi cara está limpia y mi pelo está peinado.'], ['Hoje eu me arrumei logo ao acordar.', 'Hoy me arreglé apenas me levanté.']],
   cama: [['Eu arrumei a minha cama.', 'Hice mi cama.'], ['Eu sacudi o lençol e arrumei a cama.', 'Sacudí la sábana e hice la cama.'], ['A minha cama está arrumada.', 'Mi cama está hecha.'],
     ['Eu coloquei o travesseiro no lugar.', 'Puse la almohada en su lugar.'], ['Hoje eu arrumei a cama logo cedo.', 'Hoy hice la cama bien temprano.']],
   dientes: [['Eu escovei bem os dentes.', 'Me cepillé bien los dientes.'], ['Hoje eu escovei os dentes depois de comer.', 'Hoy me cepillé los dientes después de comer.'], ['Eu escovo os dentes para ter um sorriso saudável.', 'Me cepillo los dientes para tener una sonrisa sana.'],
@@ -1897,9 +1901,10 @@ function openSettings() {
   if (ficha && ficha.admin) {
     cuentasH = (piden.length ? '<div class="sub">🔑 ' + T('Piden entrar') + '</div>' + piden.map(function (p) {
       return '<div class="acc"><span><b>' + esc(p.nombre) + '</b><br><small>' + esc(p.mail) + '</small></span>' +
-        '<span class="btns"><button class="btn primary" data-s="daracceso" data-uid="' + esc(p.id) + '">' + T('Dar acceso') + '</button><button class="btn" data-s="noacceso" data-uid="' + esc(p.id) + '">' + T('No') + '</button></span></div>';
+        '<span class="btns"><button class="btn primary" data-s="daracceso" data-uid="' + esc(p.id) + '">' + T('Dar acceso') + '</button><button class="btn" data-s="dartotal" data-uid="' + esc(p.id) + '">' + T('Acceso total, como el mío') + '</button><button class="btn" data-s="noacceso" data-uid="' + esc(p.id) + '">' + T('No') + '</button></span></div>';
     }).join('') + '<p class="muted small">' + T('Dale acceso sólo a quien sepas que lo pidió.') + '</p>' : '') + '<div class="sub">' + T('Cuentas con acceso') + '</div>' + (cuentas.map(function (c) {
       return '<div class="acc"><span><b>' + esc(c.nombre || '—') + '</b>' + (c.activo === false ? T(' · apagada') : '') + '<br><small>' + esc(c.id) + '</small></span>' +
+        '<button class="btn" data-s="total" data-uid="' + esc(c.id) + '">' + (c.admin ? T('Sacar acceso total') : T('Dar acceso total')) + '</button>' +
         '<button class="btn" data-s="toggle" data-uid="' + esc(c.id) + '">' + (c.activo === false ? T('Activar') : T('Apagar')) + '</button></div>';
     }).join('') || '<p class="muted small">' + T('Todavía no hay otras cuentas.') + '</p>') +
       '<p class="muted small">' + T('Para sumar a alguien: que abra la app y toque «Crear mi cuenta». El pedido aparece acá.') + '</p><div class="err" id="aErr"></div>';
@@ -1921,13 +1926,15 @@ function openSettings() {
     var b = e.target.closest('[data-s]'); if (!b) return;
     var a = b.dataset.s, i = +b.dataset.i;
     if (a === 'toggle') { var c = cuentas.find(function (x) { return x.id === b.dataset.uid }); if (c) setDoc(doc(db, 'usuarios', c.id), { activo: c.activo === false }, { merge: true }).then(function () { b.textContent = TP(c.activo === false ? 'Apagar' : 'Activar') }).catch(function (er) { $('#sErr', m).textContent = TP('No se pudo cambiar: {0}', er.code || er.message) }); return }
-    if (a === 'daracceso' || a === 'noacceso') {
+    // casapuntos-37 (reglas v10, Mauro: Flor «igual que Mauro en los accesos y privilegios»): `admin: true` = ve los pedidos y da o quita acceso, como el dueño
+    if (a === 'total') { var ct = cuentas.find(function (x) { return x.id === b.dataset.uid }), va = ct && !ct.admin; if (ct) setDoc(doc(db, 'usuarios', ct.id), { admin: va }, { merge: true }).then(function () { b.textContent = TP(va ? 'Sacar acceso total' : 'Dar acceso total') }).catch(function (er) { $('#sErr', m).textContent = TP('No se pudo cambiar: {0}', er.code || er.message) }); return }
+    if (a === 'daracceso' || a === 'dartotal' || a === 'noacceso') {
       var p = piden.find(function (x) { return x.id === b.dataset.uid }); if (!p) return;
       b.disabled = true;
       // primero la ficha y después se borra el pedido: si algo se corta, el pedido sigue a la vista
-      (a === 'daracceso' ? setDoc(doc(db, 'usuarios', p.id), { nombre: p.nombre, rol: 'casa', activo: true }) : Promise.resolve())
+      (a !== 'noacceso' ? setDoc(doc(db, 'usuarios', p.id), a === 'dartotal' ? { nombre: p.nombre, rol: 'casa', activo: true, admin: true } : { nombre: p.nombre, rol: 'casa', activo: true }) : Promise.resolve())
         .then(function () { return deleteDoc(doc(db, 'solicitudes', p.id)) })
-        .then(function () { b.closest('.acc').remove(); $('#aErr', m).textContent = a === 'daracceso' ? TP('Listo: {0} ya puede entrar.', p.nombre) : TP('Pedido quitado.') })
+        .then(function () { b.closest('.acc').remove(); $('#aErr', m).textContent = a !== 'noacceso' ? TP('Listo: {0} ya puede entrar.', p.nombre) : TP('Pedido quitado.') })
         .catch(function (er) { b.disabled = false; $('#aErr', m).textContent = TP('No se pudo: {0}', er.code || er.message) });
       return;
     }
@@ -2099,7 +2106,7 @@ function arrancarDatos() {
   }, falla));
   if (ficha.admin) subs.push(onSnapshot(collection(db, 'usuarios'), function (s) {
     cuentas = s.docs.map(function (d) { var x = d.data(); x.id = d.id; return x }).filter(function (c) { return c.id !== user.uid });
-  }, falla));
+  }, function () { cuentas = [] }));   // con reglas anteriores a la v10, sólo el dueño ve las cuentas: no es una falla
   // sin las reglas v9 no hay pedidos que mostrar: no es una falla de la app
   if (ficha.admin) subs.push(onSnapshot(collection(db, 'solicitudes'), function (s) {
     piden = s.docs.map(function (d) { var x = d.data(); x.id = d.id; return x }); render();
