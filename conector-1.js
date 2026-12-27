@@ -1,5 +1,5 @@
 // ─────────────────────────────────────────────────────────────────────────────
-// conector-1.js — El CONTRATO de Casa de Puntos. Sello: conector-1.5
+// conector-1.js — El CONTRATO de Casa de Puntos. Sello: conector-1.6
 //
 // conector-1.5 (25-dic-2026, Mauro: «que los dos, cuando quieran, puedan pasarle puntos al otro»): `regalo` arma los dos movimientos de un pase
 // (ids `regalo-…-da` y `regalo-…-recibe`, tipo `tarea`: sin reglas nuevas) y `activos` los trata como UNA cosa: anulado uno, anulados los dos.
@@ -22,7 +22,7 @@
 // Diferido: nada de Firebase corre al importar este archivo.
 // ─────────────────────────────────────────────────────────────────────────────
 
-export const VERSION = 'conector-1.5';
+export const VERSION = 'conector-1.6';
 export const OFRECE = Object.freeze({
   puro: Object.freeze(['activos', 'saldo', 'saldoHasta', 'cuenta', 'vecesDelDia', 'diasEntre', 'sumarDias', 'planTele', 'esDiaDeJuego', 'premios', 'regalo', 'parDeRegalo', 'resumen']),
   base: Object.freeze(['estado', 'entrar', 'registrar', 'olvide', 'salir', 'escuchar', 'aprobar', 'rechazar', 'crearActividad', 'publicarAgenda'])
@@ -127,7 +127,9 @@ export function resumen({ cfg, movs = [], tele = {}, actividades = [], agenda = 
 export async function cargar({ sdk = SDK_DEF } = {}) {
   const [a, fs, au] = await Promise.all([import(sdk + 'firebase-app.js'), import(sdk + 'firebase-firestore.js'), import(sdk + 'firebase-auth.js')]);
   const app = a.getApps().find((x) => x.name === 'casapuntos') || a.initializeApp(CONFIG, 'casapuntos');
-  const db = fs.getFirestore(app), auth = au.getAuth(app);
+  const db = fs.getFirestore(app);
+  // conector-1.6: sin la ventanita de Google, que en Safari (el iPad) deja la sesión esperando
+  const auth = ((x) => { try { return au.initializeAuth(x, { persistence: [au.indexedDBLocalPersistence, au.browserLocalPersistence, au.browserSessionPersistence] }); } catch { return au.getAuth(x); } })(app);
   const quien = () => ({ por: auth.currentUser ? auth.currentUser.uid : '', porNombre: 'Timón' });
   return {
     /** Avisa si hay una sesión CON PERMISO (`cb({ mail })`) o no (`cb(null)`). Una cuenta creada que espera permiso: `cb(null, { espera: true, mail })`;
