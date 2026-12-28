@@ -198,6 +198,11 @@ public class MainActivity extends Activity {
         tts.speak(t, TextToSpeech.QUEUE_FLUSH, null, "cp");
     }
 
+    @Override protected void onResume() {
+        super.onResume();
+        if (web != null) web.evaluateJavascript("window.__bandomaps&&window.__bandomaps()", null);   // casapuntos-41: volvió de BandoMaps
+    }
+
     @Override protected void onStop() {
         if (roli != null) roli.frenar();   // si la app deja de verse, Roli no sigue andando solo
         super.onStop();
@@ -228,9 +233,14 @@ public class MainActivity extends Activity {
         // casapuntos-32: el tutorial del cubo mágico (cubo.html del repo roli) se abre adentro.
         @JavascriptInterface public boolean abreCubo() { return true; }
         // casapuntos-40: practicar canciones. En su propia pantalla (BandoMapsActivity), porque es otro sitio y no puede ver este puente.
-        @JavascriptInterface public void abrirBandoMaps() {
-            runOnUiThread(new Runnable() { @Override public void run() { startActivity(new Intent(MainActivity.this, BandoMapsActivity.class)); } });
+        // casapuntos-41: `contador` es el que corre adentro de BandoMaps; lo manda la página, así se corrige sin otra APK. Lo que cuenta se lee acá.
+        @JavascriptInterface public void abrirBandoMaps(final String contador) {
+            runOnUiThread(new Runnable() { @Override public void run() {
+                startActivity(new Intent(MainActivity.this, BandoMapsActivity.class).putExtra("contador", contador));
+            } });
         }
+        @JavascriptInterface public String leerPractica() { return BandoMapsActivity.guardado(MainActivity.this).getString("cuenta", "{}"); }
+        @JavascriptInterface public void borrarPractica() { BandoMapsActivity.guardado(MainActivity.this).edit().clear().apply(); }
         // casapuntos-31: manejar a Roli por Bluetooth (mando.html del repo roli).
         @JavascriptInterface public boolean mandoRoli() { return true; }
         @JavascriptInterface public void roliConectar() { runOnUiThread(new Runnable() { @Override public void run() { roli.conectar(); } }); }
