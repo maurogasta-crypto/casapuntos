@@ -240,6 +240,7 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .tabs button[aria-pressed="true"],.subtabs button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .subtabs button{font-size:.95rem;padding:8px}
 /* 🎵 Música (casapuntos-42) */
+.log li.empty{display:block}
 .mus-barras{display:flex;gap:6px;align-items:flex-end;height:104px} .mus-barras span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:.8rem}
 .mus-barras i{width:100%;min-height:3px;border-radius:7px 7px 3px 3px;background:color-mix(in srgb,var(--accent) 35%,var(--surface))} .mus-barras i.hoy{background:var(--accent)}
 .mus-ideas{display:flex;flex-direction:column;gap:6px;margin-bottom:10px} .mus-ideas .btn{text-align:left;white-space:normal;font-weight:700}
@@ -392,7 +393,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-42';
+var VERSION = 'casapuntos-43';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -2125,7 +2126,7 @@ function renderMusica() {
   var k = kidById(musSel) || kidActual(); if (!k) return;
   var hoy = today(), e = MU.evolucion(practicasVigentes(), k.id, hoy), max = Math.max(MU.MEDIA_HORA, Math.max.apply(null, e.semanas.map(function (s) { return s.min }))), pr = propuestasDe(k.id);
   var s0 = e.semanas[7], s1 = e.semanas[6];
-  var h = '<section class="log"><div class="trl-zonas" role="group">' + kids().map(function (q) { return '<button data-act="mus-kid" data-id="' + esc(q.id) + '" aria-pressed="' + (q.id === k.id) + '">' + esc(q.name) + '</button>' }).join('') + '</div>' +
+  var h = tarjetaMusica(k) + '<section class="log"><div class="trl-zonas" role="group">' + kids().map(function (q) { return '<button data-act="mus-kid" data-id="' + esc(q.id) + '" aria-pressed="' + (q.id === k.id) + '">' + esc(q.name) + '</button>' }).join('') + '</div>' +
     '<h2>' + T('Minutos por semana') + '</h2><div class="mus-barras" role="img" aria-label="' + esc(TP('Minutos por semana')) + ': ' + e.semanas.map(function (s) { return s.min }).join(', ') + '">' +
     e.semanas.map(function (s, i) { return '<span><b>' + (s.min || '') + '</b><i style="height:' + Math.round(76 * s.min / max) + 'px"' + (i === 7 ? ' class="hoy"' : '') + '></i></span>' }).join('') + '</div>' +
     '<p class="muted small">' + T('La última barra son estos 7 días: {0} min en {1} días. La semana anterior: {2} min.', s0.min, s0.dias, s1.min) + (e.precision == null ? '' : ' ' + T('Aciertos: {0} %.', e.precision)) + '</p></section>';
