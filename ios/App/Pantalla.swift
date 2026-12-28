@@ -63,6 +63,7 @@ final class Pantalla: UIViewController, WKNavigationDelegate, WKUIDelegate, WKSc
         case "roliCortar": robot.cerrar(); robot.cuenta?("cortado", "Desconectado.")
         case "hablar": hablar(texto)
         case "abrirPermisos": if let u = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(u) }
+        case "abrirBandoMaps": if let u = URL(string: Puente.bandoMaps) { UIApplication.shared.open(u) }
         default: break
         }
     }

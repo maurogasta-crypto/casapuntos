@@ -73,6 +73,7 @@ header h1{font-size:1.7rem;font-weight:700}
 @keyframes wiggle{0%,100%{transform:rotate(0)}8%{transform:rotate(-2deg) scale(1.02)}16%{transform:rotate(2deg) scale(1.02)}24%{transform:rotate(0)}}
 
 .escuela{display:flex;align-items:center;gap:14px;border:2px solid var(--accent);background:var(--surface);border-radius:22px;padding:14px 16px;box-shadow:var(--shadow);color:var(--ink);text-decoration:none;font-weight:800}
+button.escuela{width:100%;font:inherit;font-weight:800;text-align:left;cursor:pointer}
 .escuela .ico{font-size:2.4rem;line-height:1}
 .escuela .tx{display:flex;flex-direction:column;flex:1;min-width:0}
 .escuela .tx b{font-family:var(--font-display);font-size:1.25rem;font-weight:700}
@@ -384,7 +385,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-39';
+var VERSION = 'casapuntos-40';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -500,7 +501,13 @@ var PT = {
 "¡Ya tenés para <strong>{0}</strong>! Lo que sumes de más queda para la próxima.":"Você já tem para <strong>{0}</strong>! O que somar a mais fica para a próxima.",
 "¡Ya tenés para {0}! ":"Você já tem para {0}! ",
 "Faltan <strong>{0}</strong> para <strong>{1}</strong> ({2} puntos)":"Faltam <strong>{0}</strong> para <strong>{1}</strong> ({2} pontos)",
-"La ficha de hoy":"A ficha de hoje","Jugar con Roli":"Brincar com o Roli","El cubo mágico":"O cubo mágico","Aprendé a armarlo, giro por giro":"Aprenda a montar, giro por giro","Esta app del teléfono es la de antes y todavía no sabe abrir el cubo mágico.":"Este aplicativo do celular é o antigo e ainda não sabe abrir o cubo mágico.","Manejalo a control remoto o dale órdenes":"Dirija por controle remoto ou dê ordens","Esta app del teléfono es la de antes y todavía no sabe hablar con Roli.":"Este aplicativo do celular é o antigo e ainda não sabe falar com o Roli.",
+"La ficha de hoy":"A ficha de hoje","Jugar con Roli":"Brincar com o Roli","El cubo mágico":"O cubo mágico",'Tocar en BandoMaps': 'Tocar no BandoMaps', 'Practicá una canción y después escribí cuál': 'Pratique uma música e depois escreva qual',
+  '¿Qué hiciste en BandoMaps?': 'O que você fez no BandoMaps?', 'Escribilo acá para que quede anotado': 'Escreva aqui para ficar registrado',
+  '🎵 {0}, ¿qué hiciste en BandoMaps?': '🎵 {0}, o que você fez no BandoMaps?', 'Cuando termines, escribí qué canción practicaste o a qué jugaste.': 'Quando terminar, escreva que música você praticou ou do que brincou.',
+  'La canción o el juego': 'A música ou a brincadeira', '🎹 Volver a BandoMaps': '🎹 Voltar ao BandoMaps', 'Un adulto saca el cartel': 'Um adulto tira o aviso', 'Sacar': 'Tirar',
+  'Papá o mamá: ingresá el código para sacar el cartel sin escribir.': 'Papai ou mamãe: digite o código para tirar o aviso sem escrever.', '¡Anotado! 🎵': 'Anotado! 🎵',
+  'Esta app del teléfono es la de antes y todavía no sabe abrir BandoMaps.': 'Este app do celular é o antigo e ainda não sabe abrir o BandoMaps.',
+  "Aprendé a armarlo, giro por giro":"Aprenda a montar, giro por giro","Esta app del teléfono es la de antes y todavía no sabe abrir el cubo mágico.":"Este aplicativo do celular é o antigo e ainda não sabe abrir o cubo mágico.","Manejalo a control remoto o dale órdenes":"Dirija por controle remoto ou dê ordens","Esta app del teléfono es la de antes y todavía no sabe hablar con Roli.":"Este aplicativo do celular é o antigo e ainda não sabe falar com o Roli.",
 "La actividad de la escuela de {0} para hoy":"A atividade da escola de {0} para hoje",
 "Tareas de hoy":"Tarefas de hoje",
 "Tocá la que hiciste":"Toque na que você fez",
@@ -1123,6 +1130,7 @@ function render() {
     '<a class="escuela" href="' + ESCUELA + '?chico=' + encodeURIComponent(k.name) + '&amp;desde=puntos"><span class="ico">📘</span><span class="tx"><b>' + T('La ficha de hoy') + '</b><span>' + T('La actividad de la escuela de {0} para hoy', esc(k.name)) + '</span></span><span class="ir">→</span></a>' +
     '<a class="escuela" id="mandoRoli" href="' + MANDO + '#jugar"><span class="ico">🎮</span><span class="tx"><b>' + T('Jugar con Roli') + '</b><span>' + T('Manejalo a control remoto o dale órdenes') + '</span></span><span class="ir">→</span></a>' +
     '<a class="escuela" id="cuboMagico" href="' + CUBO + '"><span class="ico">🧩</span><span class="tx"><b>' + T('El cubo mágico') + '</b><span>' + T('Aprendé a armarlo, giro por giro') + '</span></span><span class="ir">→</span></a>' +
+    tarjetaMusica(k) +
     '<div class="tasks-head"><h2>' + T('Tareas de hoy') + '</h2><span>' + T('Tocá la que hiciste') + '</span></div>' +
     '<div class="tasks">' + tareasH + '</div>' +
     '<section class="log"><h2>' + T('Últimos movimientos de {0}', esc(k.name)) + '</h2><ul>' + log + '</ul></section>' + auditoria +
@@ -1141,11 +1149,11 @@ function esIOS() { return /iphone|ipad|ipod/i.test(navigator.userAgent) }
 function standalone() { return window.matchMedia('(display-mode: standalone)').matches || navigator.standalone === true }
 
 /* ---------- modales ---------- */
-function openModal(html) {
+function openModal(html, fijo) {   // `fijo`: tocar afuera no lo cierra
   closeModal();
   var bg = document.createElement('div'); bg.className = 'modal-bg';
   bg.innerHTML = H('<div class="modal" role="dialog" aria-modal="true">' + html + '</div>');
-  bg.addEventListener('mousedown', function (e) { if (e.target === bg) closeModal() });
+  bg.addEventListener('mousedown', function (e) { if (e.target === bg && !fijo) closeModal() });
   $('#modalRoot').appendChild(bg);
   return bg.firstChild;
 }
@@ -1293,6 +1301,7 @@ function fraseModal(k, t, listo) {
 function hacerTarea(id, btn) {
   var k = kidActual(), t = k && visibles(k).find(function (x) { return x.id === id });
   if (!k || !t) return;
+  if (id === 'musica') return practicarMusica();   // casapuntos-40: no se marca sin escribir la canción
   var n = vecesHoy(k.id, id);
   if (t.pts > 0 && t.veces === 1 && n > 0) {
     var r0 = btn.getBoundingClientRect(); floatText(r0.left + r0.width / 2, r0.top, T('Ya está hecha hoy'));
@@ -2004,6 +2013,62 @@ function openSettings() {
   });
 }
 
+/* ---------- practicar canciones en BandoMaps (casapuntos-40, Mauro 28-dic: «un acceso para ir a practicar las canciones en
+   BandoMaps… después tienen que escribir qué canción practicaron») ----------
+   Lo que quedó sin escribir se recuerda en el aparato (`cp.bm.<chico>`) y se vuelve a preguntar. Se guarda UN movimiento `musica`
+   con la canción en el nombre; vale los puntos de la tarea `musica` de la configuración, si existe (una vez por día), y si no, 0. */
+var BANDOMAPS = 'https://tocatoca-il7f.vercel.app/?entra=alumno';
+function musicaPend(id) { return !!lsGet('cp.bm.' + id) }
+function tareaMusica() { return tasks().find(function (t) { return t.id === 'musica' }) }
+function ptsMusica(k) { var t = tareaMusica(); return t && vecesHoy(k.id, 'musica') === 0 ? t.pts : 0 }
+function cancionLimpia(s) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, 100) }
+function cancionVale(s) { return (cancionLimpia(s).match(/[\p{L}\p{N}]/gu) || []).length >= 3 }
+function tarjetaMusica(k) {
+  var p = musicaPend(k.id), v = ptsMusica(k);
+  return '<button type="button" class="escuela" id="bandomaps" data-act="musica"><span class="ico">🎵</span><span class="tx"><b>' + T(p ? '¿Qué hiciste en BandoMaps?' : 'Tocar en BandoMaps') + '</b><span>' +
+    T(p ? 'Escribilo acá para que quede anotado' : 'Practicá una canción y después escribí cuál') + (v ? ' · ' + sgn(v) + ' ★' : '') + '</span></span><span class="ir">' + (p ? '✍️' : '→') + '</span></button>';
+}
+function abrirBandoMaps() {
+  var n = window.CasaNativa;
+  if (n && !n.abrirBandoMaps) { apkVieja('Esta app del teléfono es la de antes y todavía no sabe abrir BandoMaps.'); return false }
+  if (n) n.abrirBandoMaps(); else window.open(BANDOMAPS, '_blank', 'noopener');
+  return true;
+}
+function practicarMusica() {
+  var k = kidActual(); if (!k) return;
+  if (!musicaPend(k.id)) { if (!abrirBandoMaps()) return; lsSet('cp.bm.' + k.id, String(Date.now())); render() }
+  musicaModal(k);
+}
+function musicaModal(k) {
+  var m = openModal('<h2>' + T('🎵 {0}, ¿qué hiciste en BandoMaps?', esc(k.name)) + '</h2><p>' + T('Cuando termines, escribí qué canción practicaste o a qué jugaste.') + '</p>' +
+    '<input id="muIn" class="frase-in" type="text" maxlength="100" autocomplete="off" placeholder="' + esc(TP('La canción o el juego')) + '" aria-label="' + esc(TP('La canción o el juego')) + '">' +
+    '<div class="btns"><button class="btn" id="muSeguir">' + T('🎹 Volver a BandoMaps') + '</button><button class="btn primary" id="muSi" disabled>' + T('Guardar') + '</button></div>' +
+    '<button class="link-adulto" id="muNo">' + T('Un adulto saca el cartel') + '</button>', true);
+  var inp = $('#muIn', m), si = $('#muSi', m);
+  function fin() { try { localStorage.removeItem('cp.bm.' + k.id) } catch (e) { } closeModal() }
+  function guardar() {
+    if (si.disabled || !cancionVale(inp.value)) return;
+    si.disabled = true;
+    var c = cancionLimpia(inp.value), v = ptsMusica(k), r = si.getBoundingClientRect();
+    nuevoMov({ tipo: 'tarea', kid: k.id, task: 'musica', nombre: '🎵 BandoMaps: ' + c, pts: v }).catch(function (e) { console.error(e); errorDatos = 'no se pudo guardar'; render() });
+    fin(); burst(r.left + r.width / 2, r.top, 36, 7); if (v) floatText(r.left + r.width / 2, r.top, sgn(v) + ' ★'); beep([660, 880]);
+    aviso_ok(T('¡Anotado! 🎵')); render();
+  }
+  inp.addEventListener('input', function () { si.disabled = !cancionVale(inp.value) });
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') guardar() });
+  si.onclick = guardar;
+  $('#muSeguir', m).onclick = abrirBandoMaps;
+  $('#muNo', m).onclick = function () {
+    closeModal(); askPin(T('Sacar'), T('Papá o mamá: ingresá el código para sacar el cartel sin escribir.'), function () { fin(); render() });
+  };
+}
+/* Mauro, 28-dic: «cuando terminen, le tiene que quedar el cartel para que escriban qué fue lo que hicieron en BandoMaps»: vuelve solo al regresar o al abrir la app */
+function cartelMusica() {
+  if (!user || !movsListos || $('#modalRoot').firstChild) return;
+  var ks = kids().filter(function (k) { return musicaPend(k.id) }); if (!ks.length) return;
+  musicaModal(ks.find(function (k) { return k.id === selKid }) || ks[0]);
+}
+
 /* ---------- eventos ---------- */
 $('#app').addEventListener('click', function (e) {
   /* casapuntos-15 (Mauro, 5-dic: «la ficha de hoy no hizo nada en la APK»): una APK de antes de casapuntos-14 no deja
@@ -2016,6 +2081,7 @@ $('#app').addEventListener('click', function (e) {
   var b = e.target.closest('[data-act]'); if (!b) return;
   var a = b.dataset.act;
   if (a === 'login') return entrar();
+  if (a === 'musica') return practicarMusica();
   if (a === 'alta') { var mt = ($('#lgMail') || {}).value || ''; altaOn = !altaOn; render(); if ($('#lgMail')) $('#lgMail').value = mt; return }
   if (a === 'alta-crear') return crearCuenta();
   if (a === 'olvide') return olvide();
@@ -2124,7 +2190,7 @@ function arrancarDatos() {
   subs.push(onSnapshot(doc(db, 'hogar', 'config'), function (s) {
     cfg = s.exists() ? s.data() : null;
     if (!cfg) sembrar();
-    errorDatos = ''; sig = ''; render(); if (movsListos) sumarFicha();
+    errorDatos = ''; sig = ''; render(); if (movsListos) { sumarFicha(); cartelMusica() }
   }, falla));
   subs.push(onSnapshot(collection(db, 'movimientos'), function (s) {
     movs = s.docs.map(function (d) {
@@ -2134,7 +2200,7 @@ function arrancarDatos() {
     });
     var nueva = movs.length + ':' + movs.map(function (m) { return m.id + (m.pts || 0) }).join('|');
     if (nueva !== sig) { sig = nueva; render() }
-    movsListos = true; sumarFicha();
+    movsListos = true; sumarFicha(); cartelMusica();
   }, falla));
   subs.push(onSnapshot(collection(db, 'tele'), function (s) {
     teleDocs = {}; s.docs.forEach(function (d) { teleDocs[d.id] = d.data() }); if (vista === 'cal') render();
@@ -2203,7 +2269,7 @@ function avisoVersion() {
 }
 setTimeout(buscarVersion, 4000);
 setInterval(buscarVersion, 10 * 60 * 1000);
-document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') buscarVersion() });
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') { cartelMusica(); buscarVersion() } });
 render();
 })();
 </script>

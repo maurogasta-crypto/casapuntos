@@ -43,6 +43,14 @@
             </intent-filter>
         </activity>
 
+        <!-- casapuntos-40: BandoMaps (practicar canciones), en su pantalla aparte, sin el puente de la app. -->
+        <activity
+            android:name=".BandoMapsActivity"
+            android:exported="false"
+            android:screenOrientation="fullUser"
+            android:showWhenLocked="true"
+            android:configChanges="orientation|screenSize|keyboardHidden|keyboard|screenLayout|smallestScreenSize|uiMode" />
+
         <!-- La foto que saca la cámara para la ficha del día de la escuela (Fotos.java): privada, con permiso de una vez. -->
         <provider
             android:name=".Fotos"

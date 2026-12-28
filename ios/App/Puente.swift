@@ -13,6 +13,8 @@ protocol Robot: AnyObject {
 /// Si allá se agrega una función, se agrega acá. No están las de la sesión: acá hay una sola dirección y la guarda el propio navegador.
 enum Puente {
     static let inicio = "https://maurogasta-crypto.github.io/casapuntos/"
+    /// casapuntos-40: practicar canciones. Es otro sitio: se abre en Safari, nunca con este puente.
+    static let bandoMaps = "https://tocatoca-il7f.vercel.app/?entra=alumno"
     static let js = """
     (function () {
       var m = function (que, texto) { window.webkit.messageHandlers.casa.postMessage({ que: que, texto: String(texto == null ? '' : texto) }) };
@@ -21,7 +23,8 @@ enum Puente {
         plataforma: function () { return 'ios' },
         abreEscuela: si, camaraAdentro: si, abreGuia: si, abreCubo: si, mandoRoli: si, hablarPt: si,
         roliConectar: function () { m('roliConectar') }, roliCortar: function () { m('roliCortar') }, roliEnviar: function (t) { m('roliEnviar', t) },
-        hablar: function (t) { m('hablar', t) }, abrirPermisos: function () { m('abrirPermisos') }
+        hablar: function (t) { m('hablar', t) }, abrirPermisos: function () { m('abrirPermisos') },
+        abrirBandoMaps: function () { m('abrirBandoMaps') }
       };
     })();
     """

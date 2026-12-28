@@ -227,6 +227,10 @@ public class MainActivity extends Activity {
         @JavascriptInterface public boolean abreGuia() { return true; }
         // casapuntos-32: el tutorial del cubo mágico (cubo.html del repo roli) se abre adentro.
         @JavascriptInterface public boolean abreCubo() { return true; }
+        // casapuntos-40: practicar canciones. En su propia pantalla (BandoMapsActivity), porque es otro sitio y no puede ver este puente.
+        @JavascriptInterface public void abrirBandoMaps() {
+            runOnUiThread(new Runnable() { @Override public void run() { startActivity(new Intent(MainActivity.this, BandoMapsActivity.class)); } });
+        }
         // casapuntos-31: manejar a Roli por Bluetooth (mando.html del repo roli).
         @JavascriptInterface public boolean mandoRoli() { return true; }
         @JavascriptInterface public void roliConectar() { runOnUiThread(new Runnable() { @Override public void run() { roli.conectar(); } }); }
