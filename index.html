@@ -377,7 +377,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-37';
+var VERSION = 'casapuntos-38';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -415,6 +415,9 @@ var PT = {
 "{0} le pasó {1} ★ a {2}":"{0} passou {1} ★ para {2}",
 "Para pasar puntos primero hay que tener.":"Para passar pontos, primeiro é preciso ter.",
 "Le pasó puntos a {0}":"Passou pontos para {0}",
+"+{0} ★ para {1} por la ficha de la escuela":"+{0} ★ para {1} pela ficha da escola",
+"Esos puntos de la ficha ya estaban sumados.":"Esses pontos da ficha já estavam somados.",
+"No se pudieron sumar los puntos de la ficha. Volvé a la ficha y tocá «Sumar los puntos».":"Não deu para somar os pontos da ficha. Volte à ficha e toque em «Sumar los puntos».",
 "{0} le pasó puntos":"Recebeu pontos de {0}",
 "Se anulan las dos partes: los puntos vuelven a quien los pasó.":"As duas partes são anuladas: os pontos voltam para quem os passou.",
 "Hoy":"Hoje",
@@ -1355,6 +1358,30 @@ function pasarPuntos(paraId) {
   };
   pon(q);
 }
+/* ---------- la ficha de la escuela suma sola (casapuntos-38; Mauro, 27-dic: «toqué terminé 2 veces y no agregaron los puntos») ----------
+   Al entregar una ficha, la escuela (`sumarPuntos` de `fichas.js`, repo `roli`) abre esta página con `?ficha=<id>&chico=<nombre>&pts=<n>&titulo=…`.
+   Se anota UN movimiento con id fijo `ficha-<id>`: las reglas no dejan pisar uno que existe, así que entrar dos veces, o desde dos aparatos, no
+   duplica; si un adulto lo deshizo, tampoco vuelve. Sin reglas nuevas. Si la copia del aparato estaba atrasada, lo dice la base (sin permiso = ya estaba). */
+var movsListos = false, fichaEntregada = (function () {
+  try {
+    var q = new URLSearchParams(location.search), id = q.get('ficha') || '', pts = Number(q.get('pts'));
+    if (!/^[\w-]{1,80}$/.test(id) || !(pts > 0 && pts <= 5)) return null;
+    return { id: 'ficha-' + id, chico: q.get('chico') || '', pts: pts, titulo: (q.get('titulo') || '').slice(0, 100) };
+  } catch (e) { return null }
+})();
+function sumarFicha() {
+  var f = fichaEntregada; if (!f || !cfg || !user) return;
+  var plano = function (t) { return String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase() };
+  var k = kids().find(function (x) { return plano(x.name) === plano(f.chico) });
+  fichaEntregada = null; try { history.replaceState(null, '', location.pathname) } catch (e) { }
+  if (!k) return aviso_ok(T('No se pudieron sumar los puntos de la ficha. Volvé a la ficha y tocá «Sumar los puntos».'));
+  vista = 'puntos'; selKid = k.id; lsSet('cp.kid', selKid); sig = '';
+  if (movs.some(function (m) { return m.id === f.id })) { render(); return aviso_ok(T('Esos puntos de la ficha ya estaban sumados.')) }
+  setDoc(doc(db, 'movimientos', f.id), { tipo: 'tarea', kid: k.id, task: 'ficha', nombre: '📘 Ficha: ' + f.titulo, pts: f.pts, dia: today(), at: serverTimestamp(), por: user.uid, porNombre: (ficha && ficha.nombre) || '' })
+    .catch(function (e) { console.error(e); aviso_ok(e && e.code === 'permission-denied' ? T('Esos puntos de la ficha ya estaban sumados.') : T('No se pudieron sumar los puntos de la ficha. Volvé a la ficha y tocá «Sumar los puntos».')) });
+  render(); bigShower(); beep([523, 659, 784, 1047]);
+  aviso_ok(T('+{0} ★ para {1} por la ficha de la escuela', fmt(f.pts), k.name));
+}
 function deshacerMov(id) {
   var m = movs.find(function (x) { return x.id === id }); if (!m) return;
   conCodigo(T('¿Deshacer este movimiento?'), T('Papá o mamá: ingresá el PIN para anular "{0}". Queda anotado en el registro.', nombreMov(m.nombre || m.tipo)) + (N.parDeRegalo(id) ? ' ' + T('Se anulan las dos partes: los puntos vuelven a quien los pasó.') : ''), function () {
@@ -2076,7 +2103,7 @@ function arrancarDatos() {
   subs.push(onSnapshot(doc(db, 'hogar', 'config'), function (s) {
     cfg = s.exists() ? s.data() : null;
     if (!cfg) sembrar();
-    errorDatos = ''; sig = ''; render();
+    errorDatos = ''; sig = ''; render(); if (movsListos) sumarFicha();
   }, falla));
   subs.push(onSnapshot(collection(db, 'movimientos'), function (s) {
     movs = s.docs.map(function (d) {
@@ -2086,6 +2113,7 @@ function arrancarDatos() {
     });
     var nueva = movs.length + ':' + movs.map(function (m) { return m.id + (m.pts || 0) }).join('|');
     if (nueva !== sig) { sig = nueva; render() }
+    movsListos = true; sumarFicha();
   }, falla));
   subs.push(onSnapshot(collection(db, 'tele'), function (s) {
     teleDocs = {}; s.docs.forEach(function (d) { teleDocs[d.id] = d.data() }); if (vista === 'cal') render();
