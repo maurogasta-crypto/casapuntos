@@ -133,7 +133,13 @@ input[type=text],input[type=password],input[type=number]{font:inherit;font-weigh
 .frase-es{margin:0 0 .6rem;font-size:.95rem;color:var(--muted)}
 .frase-in{width:100%;box-sizing:border-box;font-size:1.2rem!important;padding:.6rem .7rem;border-radius:12px}
 .frase-ok{color:#1e8f4e;font-weight:800;min-height:1.4em}
-.frase-ok.mal{color:#b0452f}
+.frase-in.bien{border-color:var(--ok)!important;background:var(--ok-soft)!important}
+.frase-in.mal{border-color:#8f1526!important;background:#c62035!important;color:#fff!important;caret-color:#fff;outline:4px solid rgba(198,32,53,.35)!important;animation:frMal .3s ease}
+.frase-ok.mal{color:#fff;background:#c62035;border-radius:12px;padding:.55rem .7rem;margin-top:.5rem;font-size:1.1rem}
+.frase-pt .fp.bien{color:var(--ok)}
+.frase-pt .fp.mal{color:#fff;background:#c62035;border-radius:8px;padding:.05em .3em}
+@keyframes frMal{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.frase-in.mal{animation:none}}
 .link-adulto{display:block;margin:.6rem auto 0;background:none;border:0;color:var(--muted);text-decoration:underline;font-size:.85rem;cursor:pointer}
 .shake{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-8px)}40%,80%{transform:translateX(8px)}}
@@ -377,7 +383,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-38';
+var VERSION = 'casapuntos-39';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -515,10 +521,10 @@ var PT = {
 "Cancelar":"Cancelar",
 "Para marcarla, copiá esta frase en portugués:":"Para marcá-la, copie esta frase em português:",
 "Escribila acá":"Escreva aqui",
-"Otra frase":"Outra frase",
 "Marcar":"Marcar",
 "¡Muy bien escrita!":"Muito bem escrita!",
-"Casi. Revisá {0} palabra(s).":"Quase. Revise {0} palavra(s).",
+"✏️ Corregí: acá va «{0}» y escribiste «{1}».":"✏️ Corrija: aqui vai «{0}» e você escreveu «{1}».",
+"✏️ Corregí: sobra «{0}».":"✏️ Corrija: «{0}» está sobrando.",
 "Sigue la frase…":"Continue a frase…",
 "Un adulto la marca sin frase":"Um adulto marca sem a frase",
 "Papá o mamá: ingresá el código para marcarla sin escribir la frase.":"Papai ou mamãe: digite o código para marcar sem escrever a frase.",
@@ -1228,18 +1234,25 @@ var FRASES = {
 var FRASES_GEN = [['Eu terminei a minha tarefa.', 'Terminé mi tarea.'], ['Eu fiz a minha parte e me sinto bem.', 'Hice mi parte y me siento bien.'], ['Hoje eu ajudei em casa.', 'Hoy ayudé en casa.'],
   ['Eu cumpri o que combinamos.', 'Cumplí lo que acordamos.'], ['Tarefa concluída!', '¡Tarea terminada!'], ['Eu fiz tudo com atenção.', 'Lo hice todo con atención.']];
 function normFrase(t) { return String(t).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim() }
-/* Cuántas palabras no coinciden (por posición); 0 = igual. */
-function difFrase(frase, dado) {
-  var a = normFrase(frase).split(' '), b = normFrase(dado).split(' '), n = 0, m = Math.max(a.length, b.length);
-  if (!normFrase(dado)) return m;
-  for (var i = 0; i < m; i++) if (a[i] !== b[i]) n++;
-  return n;
+/* Cómo va lo escrito, palabra por palabra: `ok` (completa), `sigue` (va bien hasta acá), `vacio` o `mal` en la palabra `i` (la primera que falla).
+   La última palabra, mientras se está escribiendo, no es un error si es el comienzo de la que va. */
+function estadoFrase(frase, dado) {
+  var a = normFrase(frase).split(' '), v = normFrase(dado);
+  if (!v) return { e: 'vacio', i: 0 };
+  if (v === a.join(' ')) return { e: 'ok', i: a.length };
+  var b = v.split(' '), cerrada = /[\s.,;:!?]$/.test(dado);
+  for (var i = 0; i < b.length; i++) {
+    if (a[i] === b[i]) continue;
+    if (i === b.length - 1 && !cerrada && a[i] && a[i].indexOf(b[i]) === 0) return { e: 'sigue', i: i };
+    return { e: 'mal', i: i, va: a[i] || '', puso: b[i] };
+  }
+  return { e: 'sigue', i: b.length };
 }
 function frasesDe(t, hora) {
   var c = COMIDAS.filter(function (x) { return hora < x[0] })[0] || COMIDAS[3];
   return (FRASES[t.id] || FRASES_GEN).map(function (f) { return [f[0].replace('{pt}', c[1]), f[1].replace('{es}', c[2])] });
 }
-/* El turno: cada vez que se completa (o se pide otra) pasa a la siguiente; cada chico arranca en un lugar distinto. */
+/* El turno: cada vez que se completa pasa a la siguiente; cada chico arranca en un lugar distinto. */
 function frasePara(t, turno, kidIdx, hora) { var l = frasesDe(t, hora); return l[(turno + kidIdx) % l.length] }
 /*FRASES-FIN*/
 var FRASES_ON = lsGet('cp.frases') !== '0';
@@ -1249,22 +1262,29 @@ function fraseModal(k, t, listo) {
   var kidIdx = Math.max(0, kids().findIndex(function (o) { return o.id === k.id }));
   var fr = frasePara(t, turnoFrase(k, t), kidIdx, new Date().getHours());
   var m = openModal('<h2>' + esc(t.icon) + ' ' + esc(TD(t.name)) + '</h2><p>' + T('Para marcarla, copiá esta frase en portugués:') + '</p>' +
-    '<div class="frase-pt"><span>' + esc(fr[0]) + '</span>' + OIR + '</div><p class="frase-es">' + T('Significa: {0}', esc(fr[1])) + '</p>' +
+    '<div class="frase-pt"><span>' + fr[0].split(' ').map(function (w) { return '<span class="fp">' + esc(w) + '</span>' }).join(' ') + '</span>' + OIR + '</div><p class="frase-es">' + T('Significa: {0}', esc(fr[1])) + '</p>' +
     '<input id="frIn" class="frase-in" type="text" lang="pt-BR" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="' + esc(TP('Escribila acá')) + '" aria-label="' + esc(TP('Escribila acá')) + '">' +
     '<div class="frase-ok" id="frMsj" aria-live="polite"></div>' +
-    '<div class="btns"><button class="btn" id="frNo">' + T('Cancelar') + '</button><button class="btn" id="frOtra">' + T('Otra frase') + '</button><button class="btn primary" id="frYes" disabled>' + T('Marcar') + '</button></div>' +
+    '<div class="btns"><button class="btn" id="frNo">' + T('Cancelar') + '</button><button class="btn primary" id="frYes" disabled>' + T('Marcar') + '</button></div>' +
     '<button class="link-adulto" id="frAd">' + T('Un adulto la marca sin frase') + '</button>');
   var inp = $('#frIn', m), si = $('#frYes', m), msj = $('#frMsj', m); inp.focus();
+  /* casapuntos-39 (Mauro, 28-dic: «un cambio de color más intenso cuando tienen un error… no solamente el texto»): el cuadro entero se pinta y se marca QUÉ palabra es */
   function revisar() {
-    var d = difFrase(fr[0], inp.value), ok = d === 0, v = normFrase(inp.value);
-    si.disabled = !ok; msj.className = 'frase-ok' + (ok || !v ? '' : ' mal');
-    msj.textContent = ok ? '✅ ' + X(T('¡Muy bien escrita!')) : (!v ? '' : (normFrase(fr[0]).indexOf(v) === 0 ? X(T('Sigue la frase…')) : X(T('Casi. Revisá {0} palabra(s).', d))));
+    var x = estadoFrase(fr[0], inp.value), mal = x.e === 'mal', n = 0;
+    si.disabled = x.e !== 'ok'; inp.setAttribute('aria-invalid', mal);
+    inp.classList.toggle('mal', mal); inp.classList.toggle('bien', x.e === 'ok' || x.e === 'sigue'); msj.className = 'frase-ok' + (mal ? ' mal' : '');
+    m.querySelectorAll('.fp').forEach(function (w) {   // una palabra con guion son dos de las que se comparan
+      var c = normFrase(w.textContent).split(' ').filter(Boolean).length, fin = n + c;
+      w.className = 'fp' + (c && fin <= x.i ? ' bien' : mal && x.i >= n && x.i < fin ? ' mal' : ''); n = fin;
+    });
+    msj.textContent = x.e === 'ok' ? '✅ ' + X(T('¡Muy bien escrita!')) : x.e === 'sigue' ? X(T('Sigue la frase…')) : !mal ? ''
+      : x.va ? X(T('✏️ Corregí: acá va «{0}» y escribiste «{1}».', palabraDe(x.i), x.puso)) : X(T('✏️ Corregí: sobra «{0}».', x.puso));
   }
+  function palabraDe(i) { var n = 0; return fr[0].split(' ').filter(function (w) { var c = normFrase(w).split(' ').filter(Boolean).length, si = i >= n && i < n + c; n += c; return si }).join('').replace(/[.,;:!?]+$/, '') }
   function ir() { if (si.disabled) return; subirTurno(k, t); closeModal(); listo() }
   inp.addEventListener('input', revisar);
   inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') ir(); if (e.key === 'Escape') closeModal() });
   si.onclick = ir; $('#frNo', m).onclick = closeModal;
-  $('#frOtra', m).onclick = function () { subirTurno(k, t); closeModal(); fraseModal(k, t, listo) };
   $('#frAd', m).onclick = function () { closeModal(); askPin(T('Marcar'), T('Papá o mamá: ingresá el código para marcarla sin escribir la frase.'), listo) };
 }
 
