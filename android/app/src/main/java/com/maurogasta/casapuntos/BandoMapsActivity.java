@@ -1,15 +1,23 @@
 package com.maurogasta.casapuntos;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.content.res.Configuration;
 import android.graphics.Bitmap;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.Gravity;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewConfiguration;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.webkit.WebChromeClient;
@@ -17,8 +25,8 @@ import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
-import android.widget.Button;
-import android.widget.LinearLayout;
+import android.widget.FrameLayout;
+import android.widget.TextView;
 import android.widget.Toast;
 
 import org.json.JSONObject;
@@ -64,16 +72,13 @@ public class BandoMapsActivity extends Activity {
         else getWindow().addFlags(WindowManager.LayoutParams.FLAG_SHOW_WHEN_LOCKED);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
 
-        LinearLayout caja = new LinearLayout(this);
-        caja.setOrientation(LinearLayout.VERTICAL);
-        Button volver = new Button(this);
-        volver.setText("✍️ Terminé: volver a Casa de Puntos");
-        volver.setAllCaps(false);
-        volver.setGravity(Gravity.CENTER);
-        volver.setOnClickListener(v -> { volver.setEnabled(false); reloj.postDelayed(this::finish, 1500); contar(this::finish); });
-        caja.addView(volver, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
+        FrameLayout caja = new FrameLayout(this);
         web = new WebView(this);
-        caja.addView(web, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
+        caja.addView(web, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        volver = botonVolver();
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(40), Gravity.TOP | Gravity.END);
+        lp.topMargin = dp(64); lp.rightMargin = dp(6);
+        caja.addView(volver, lp);
         setContentView(caja);
 
         WebSettings s = web.getSettings();
@@ -95,6 +100,53 @@ public class BandoMapsActivity extends Activity {
             }
         });
         web.loadUrl("https://" + SITIO + "/?entra=alumno");
+    }
+
+    private TextView volver;
+    private int dp(int v) { return Math.round(v * getResources().getDisplayMetrics().density); }
+
+    /**
+     * Mauro, 28-dic: «el marco de Casa de Puntos hace que queden botones fuera de acceso para BandoMaps». El teclado del bandoneón necesita unos 742 dp de
+     * alto: con una franja arriba no entraba. BandoMaps ocupa toda la pantalla (sin barras del sistema) y esto flota en el hueco que deja debajo de sus
+     * botones de la derecha, parado y acostado. Si tapa algo, se arrastra; al girar el teléfono vuelve a su lugar.
+     */
+    @SuppressLint("ClickableViewAccessibility")
+    private TextView botonVolver() {
+        TextView b = new TextView(this);
+        b.setText("✍️ Terminé");
+        b.setContentDescription("Terminé: volver a Casa de Puntos");
+        b.setTextColor(Color.WHITE); b.setTextSize(14); b.setTypeface(Typeface.DEFAULT_BOLD);
+        b.setGravity(Gravity.CENTER); b.setPadding(dp(12), 0, dp(12), 0);
+        GradientDrawable f = new GradientDrawable(); f.setColor(0xE63B4CF0); f.setCornerRadius(dp(20)); b.setBackground(f);
+        b.setOnClickListener(v -> { b.setEnabled(false); reloj.postDelayed(this::finish, 1500); contar(this::finish); });
+        final float[] t = new float[4]; final boolean[] mueve = new boolean[1];
+        final int minimo = ViewConfiguration.get(this).getScaledTouchSlop();
+        b.setOnTouchListener((v, e) -> {
+            if (e.getActionMasked() == MotionEvent.ACTION_DOWN) { t[0] = e.getRawX(); t[1] = e.getRawY(); t[2] = v.getX(); t[3] = v.getY(); mueve[0] = false; return true; }
+            if (e.getActionMasked() == MotionEvent.ACTION_MOVE) {
+                float dx = e.getRawX() - t[0], dy = e.getRawY() - t[1];
+                if (Math.hypot(dx, dy) > minimo) mueve[0] = true;
+                if (mueve[0]) {
+                    ViewGroup c = (ViewGroup) v.getParent();
+                    v.setX(Math.max(0, Math.min(c.getWidth() - v.getWidth(), t[2] + dx)));
+                    v.setY(Math.max(0, Math.min(c.getHeight() - v.getHeight(), t[3] + dy)));
+                }
+                return true;
+            }
+            if (e.getActionMasked() == MotionEvent.ACTION_UP && !mueve[0]) v.performClick();
+            return true;
+        });
+        return b;
+    }
+
+    /** Sin la barra de arriba ni la de abajo; se asoman deslizando desde el borde y se van solas. */
+    private void pantallaEntera() {
+        getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY);
+    }
+    @Override public void onWindowFocusChanged(boolean con) { super.onWindowFocusChanged(con); if (con) pantallaEntera(); }
+    @Override public void onConfigurationChanged(Configuration c) {
+        super.onConfigurationChanged(c);
+        if (volver != null) { volver.setTranslationX(0); volver.setTranslationY(0); }
     }
 
     @Override public void onBackPressed() {

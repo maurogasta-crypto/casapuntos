@@ -48,6 +48,7 @@
             android:name=".BandoMapsActivity"
             android:exported="false"
             android:screenOrientation="fullUser"
+            android:windowSoftInputMode="adjustResize"
             android:showWhenLocked="true"
             android:configChanges="orientation|screenSize|keyboardHidden|keyboard|screenLayout|smallestScreenSize|uiMode" />
 
