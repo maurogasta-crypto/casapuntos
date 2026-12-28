@@ -239,6 +239,12 @@ select{font:inherit;font-weight:700;color:var(--ink);background:var(--bg);border
 .tabs button,.subtabs button{flex:1;border:2px solid var(--line);background:var(--surface);border-radius:16px;padding:10px;font-weight:800;font-family:var(--font-display);font-size:1.05rem}
 .tabs button[aria-pressed="true"],.subtabs button[aria-pressed="true"]{border-color:var(--accent);background:color-mix(in srgb,var(--accent) 12%,var(--surface))}
 .subtabs button{font-size:.95rem;padding:8px}
+/* 🎵 Música (casapuntos-42) */
+.mus-barras{display:flex;gap:6px;align-items:flex-end;height:104px} .mus-barras span{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:3px;font-size:.8rem}
+.mus-barras i{width:100%;min-height:3px;border-radius:7px 7px 3px 3px;background:color-mix(in srgb,var(--accent) 35%,var(--surface))} .mus-barras i.hoy{background:var(--accent)}
+.mus-ideas{display:flex;flex-direction:column;gap:6px;margin-bottom:10px} .mus-ideas .btn{text-align:left;white-space:normal;font-weight:700}
+.tabs{flex-wrap:wrap} .tabs button{flex:1 1 40%}
+@media (min-width:640px){.tabs button{flex:1}}
 /* Las trilhas (casapuntos-33): el mapa lo dibuja trilhas-1.js. */
 .tabs button{padding-left:4px;padding-right:4px;min-height:48px}
 @media (max-width:430px){.tabs{gap:6px}.tabs button{font-size:.95rem}}
@@ -360,6 +366,7 @@ import { getAuth, onAuthStateChanged, onIdTokenChanged, signInWithEmailAndPasswo
 import * as N from "./conector-1.js";
 import * as DS from "./disco-1.js";
 import * as TR from "./trilhas-1.js";
+import * as MU from "./musica-1.js";
 
 const firebaseConfig = {
   apiKey: "AIzaSyD7N5xyOLqGQfT_UP-oJDWI5wUUusUjZNI",
@@ -385,7 +392,7 @@ if (nativa) onIdTokenChanged(auth, function (u) { try { if (u) nativa.guardarSes
 
 (function () {
 'use strict';
-var VERSION = 'casapuntos-41';
+var VERSION = 'casapuntos-42';
 /* casapuntos-14 (Mauro, 5-dic-2026): «tienen que tener un link a la actividad propuesta para ese día». La ficha del día de la
    escuela (repo roli, base roli-467a4) se abre desde la tarjeta «📘 La ficha de hoy» del chico elegido, por su NOMBRE (las dos
    bases no comparten ids, como la agenda de Timón). Allá se ve con esta misma cara; la APK la deja abrir adentro (MainActivity). */
@@ -501,7 +508,17 @@ var PT = {
 "¡Ya tenés para <strong>{0}</strong>! Lo que sumes de más queda para la próxima.":"Você já tem para <strong>{0}</strong>! O que somar a mais fica para a próxima.",
 "¡Ya tenés para {0}! ":"Você já tem para {0}! ",
 "Faltan <strong>{0}</strong> para <strong>{1}</strong> ({2} puntos)":"Faltam <strong>{0}</strong> para <strong>{1}</strong> ({2} pontos)",
-"La ficha de hoy":"A ficha de hoje","Jugar con Roli":"Brincar com o Roli","El cubo mágico":"O cubo mágico",'BandoMaps contó: {0}': 'O BandoMaps contou: {0}', 'Tocar en BandoMaps': 'Tocar no BandoMaps', 'Practicá una canción y después escribí cuál': 'Pratique uma música e depois escreva qual',
+"La ficha de hoy":"A ficha de hoje","Jugar con Roli":"Brincar com o Roli","El cubo mágico":"O cubo mágico",'BandoMaps contó: {0}': 'O BandoMaps contou: {0}', 'Tocar en BandoMaps': 'Tocar no BandoMaps', '🎵 Música': '🎵 Música', 'Para hoy: {0}': 'Para hoje: {0}', '¡Media hora hecha! Podés seguir tocando': 'Meia hora feita! Pode continuar tocando',
+  'Media hora suma 1 punto. Hoy llevás {0} min': 'Meia hora soma 1 ponto. Hoje você já fez {0} min', 'Media hora suma 1 punto': 'Meia hora soma 1 ponto', '🎵 ¿Quién va a tocar?': '🎵 Quem vai tocar?',
+  'Un adulto: tocó media hora': 'Um adulto: tocou meia hora', '¡Media hora! Suma 1 punto': 'Meia hora! Soma 1 ponto', 'Para el punto faltan {0} min': 'Para o ponto faltam {0} min', 'Dar el punto': 'Dar o ponto',
+  'Papá o mamá: ingresá el código para decir que tocó media hora.': 'Papai ou mamãe: digite o código para confirmar que tocou meia hora.', 'Minutos por semana': 'Minutos por semana',
+  'La última barra son estos 7 días: {0} min en {1} días. La semana anterior: {2} min.': 'A última barra são estes 7 dias: {0} min em {1} dias. A semana anterior: {2} min.', 'Aciertos: {0} %.': 'Acertos: {0} %.',
+  'Lo que tiene para practicar': 'O que tem para praticar', '✓ Lograda': '✓ Conseguida', 'Todavía no hay nada propuesto.': 'Ainda não há nada proposto.', '🎯 Proponerle algo': '🎯 Propor algo', 'Proponerle algo': 'Propor algo',
+  'Canciones': 'Músicas', 'llegó al {0} %': 'chegou a {0} %', 'velocidad {0} %': 'velocidade {0} %', 'Aparecen cuando tocan desde la app.': 'Aparecem quando tocam pelo app.', 'Historial': 'Histórico',
+  'Media hora, lo dijo un adulto': 'Meia hora, confirmada por um adulto', 'Sin contar': 'Sem contar', 'Todavía no hay prácticas.': 'Ainda não há práticas.', 'Papá o mamá: ingresá el código para proponer qué practicar.': 'Papai ou mamãe: digite o código para propor o que praticar.',
+  '¿Qué le proponés a {0}?': 'O que você propõe para {0}?', 'Ideas según lo que practicó. Tocá una y cambiala si querés:': 'Ideias conforme o que praticou. Toque em uma e mude se quiser:', 'La propuesta': 'A proposta',
+  'Una canción, un ejercicio, algo más difícil…': 'Uma música, um exercício, algo mais difícil…', 'Proponer': 'Propor', 'Papá o mamá: ingresá el código.': 'Papai ou mamãe: digite o código.',
+  'Falta publicar las reglas nuevas de la base: por ahora lo practicado se guarda sólo en este aparato.': 'Falta publicar as regras novas da base: por enquanto o que praticaram fica só neste aparelho.',
   '¿Qué hiciste en BandoMaps?': 'O que você fez no BandoMaps?', 'Escribilo acá para que quede anotado': 'Escreva aqui para ficar registrado',
   '🎵 {0}, ¿qué hiciste en BandoMaps?': '🎵 {0}, o que você fez no BandoMaps?', 'Cuando termines, escribí qué canción practicaste o a qué jugaste.': 'Quando terminar, escreva que música você praticou ou do que brincou.',
   'La canción o el juego': 'A música ou a brincadeira', '🎹 Volver a BandoMaps': '🎹 Voltar ao BandoMaps', 'Un adulto saca el cartel': 'Um adulto tira o aviso', 'Sacar': 'Tirar',
@@ -1049,6 +1066,7 @@ function render() {
   if (!cfg) { pantallaSimple('<h1>' + T('Casa de Puntos') + '</h1><p class="muted">' + T('Cargando las actividades…') + '</p>' + pie()); return }
   if (vista === 'cal') return renderCal();
   if (vista === 'trilhas') return renderTrilhas();
+  if (vista === 'musica') return renderMusica();
   var k = kidActual(); if (!k) { pantallaSimple('<p>' + T('Agregá un chico desde Configuración.') + '</p>' + pie()); return }
   var td = today(), g = goal(), pts = saldo(k.id), listo = pts >= g;
   var lista = visibles(k);
@@ -1682,7 +1700,7 @@ function renderCal() {
 }
 function cabecera() {
   return '<header><h1>' + T('Casa de Puntos') + '</h1><button class="gear" data-act="settings">' + T('⚙ Editar') + '</button></header>' +
-    '<nav class="tabs">' + [['puntos', '⭐ Puntos'], ['cal', '📅 Calendario'], ['trilhas', '🥾 Trilhas']].map(function (v) {
+    '<nav class="tabs">' + [['puntos', '⭐ Puntos'], ['cal', '📅 Calendario'], ['trilhas', '🥾 Trilhas'], ['musica', '🎵 Música']].map(function (v) {
       return '<button data-act="vista" data-v="' + v[0] + '" aria-pressed="' + (vista === v[0]) + '">' + T(v[1]) + '</button>' }).join('') + '</nav>'
 }
 
@@ -2013,105 +2031,133 @@ function openSettings() {
   });
 }
 
-/* ---------- practicar canciones en BandoMaps (casapuntos-40, Mauro 28-dic: «un acceso para ir a practicar las canciones en
-   BandoMaps… después tienen que escribir qué canción practicaron») ----------
-   Lo que quedó sin escribir se recuerda en el aparato (`cp.bm.<chico>`) y se vuelve a preguntar. Se guarda UN movimiento `musica`
-   con la canción en el nombre; vale los puntos de la tarea `musica` de la configuración, si existe (una vez por día), y si no, 0. */
+/* ---------- la música: BandoMaps, el historial y las propuestas (casapuntos-40 a 42, Mauro 28-dic) ----------
+   «Un acceso para ir a practicar las canciones en BandoMaps… después tienen que escribir qué canción practicaron… que pase ese reporte
+   automáticamente… un punto si es por lo menos media hora… ir guardando un historial de la evolución… una pantalla que me va a permitir ir proponiéndole».
+   Lo que quedó sin escribir se recuerda en el aparato (`cp.bm.<chico>`). Al guardar van DOS documentos con el mismo id: el movimiento (`tarea`, task `musica`;
+   vale el punto si ese día juntó media hora) y la práctica con todo el detalle (`practicas/`, reglas v11). El contador, las cuentas y las ideas: `musica-1.js`. */
 var BANDOMAPS = 'https://tocatoca-il7f.vercel.app/?entra=alumno';
+var practicas = [], practicasErr = '', musSel = '';
 function musicaPend(id) { return !!lsGet('cp.bm.' + id) }
 function tareaMusica() { return tasks().find(function (t) { return t.id === 'musica' }) }
-function ptsMusica(k) { var t = tareaMusica(); return t && vecesHoy(k.id, 'musica') === 0 ? t.pts : 0 }
+function puntoDado(k) { return N.activos(movs).some(function (m) { return m.kid === k.id && m.task === 'musica' && m.dia === today() && m.pts > 0 }) }
+function minutosHoy(k) { return MU.minutosDelDia(practicasVigentes(), k.id, today()) }
+function ptsMusica(k, min) { var t = tareaMusica(); return !puntoDado(k) && minutosHoy(k) + min >= MU.MEDIA_HORA ? (t ? t.pts : MU.PUNTOS) : 0 }
 function cancionLimpia(s) { return String(s || '').replace(/\s+/g, ' ').trim().slice(0, 60) }
 function cancionVale(s) { return (cancionLimpia(s).match(/[\p{L}\p{N}]/gu) || []).length >= 3 }
+/* Una práctica cuyo movimiento se deshizo en la auditoría no cuenta. */
+function practicasVigentes() { var no = {}; movs.forEach(function (m) { if (m.tipo === 'deshacer' && m.deshace) no[m.deshace] = 1 }); return practicas.concat(cola().filter(function (c) { return !practicas.some(function (p) { return p.id === c.id }) })).filter(function (p) { return !no[p.id] }) }
+/* Lo que la base no aceptó (reglas v11 sin publicar) espera en el aparato y se manda solo. */
+function cola() { try { return JSON.parse(lsGet('cp.bm.cola') || '[]') } catch (e) { return [] } }
+function subirPractica(d) {
+  var x = Object.assign({}, d, { at: serverTimestamp() }); delete x.id;
+  return setDoc(doc(db, 'practicas', d.id), x).then(function () { return true }, function (e) { console.warn('practicas', e); return false });
+}
+function guardarPractica(d) { subirPractica(d).then(function (ok) { if (!ok) { lsSet('cp.bm.cola', JSON.stringify(cola().concat([d]).slice(-60))); render() } }) }
+var colaVista = false;
+function vaciarCola() {   // una vez por apertura: si la base vuelve a decir que no, no insiste en círculo
+  var l = cola(); if (colaVista) return; colaVista = true; if (!l.length) return; lsSet('cp.bm.cola', '[]');
+  l.forEach(function (d) { if (!practicas.some(function (p) { return p.id === d.id })) guardarPractica(d) });
+}
+function propuestasDe(id) { return practicas.filter(function (p) { return p.tipo === 'propuesta' && p.kid === id && p.estado === 'activa' }).sort(function (a, b) { return b.ms - a.ms }) }
 function tarjetaMusica(k) {
-  var p = musicaPend(k.id), v = ptsMusica(k);
+  var p = musicaPend(k.id), h = Math.floor(minutosHoy(k)), pr = propuestasDe(k.id)[0];
   return '<button type="button" class="escuela" id="bandomaps" data-act="musica"><span class="ico">🎵</span><span class="tx"><b>' + T(p ? '¿Qué hiciste en BandoMaps?' : 'Tocar en BandoMaps') + '</b><span>' +
-    T(p ? 'Escribilo acá para que quede anotado' : 'Practicá una canción y después escribí cuál') + (v ? ' · ' + sgn(v) + ' ★' : '') + '</span></span><span class="ir">' + (p ? '✍️' : '→') + '</span></button>';
+    (p ? T('Escribilo acá para que quede anotado') : pr ? T('Para hoy: {0}', esc(pr.texto)) : puntoDado(k) ? T('¡Media hora hecha! Podés seguir tocando') : h ? T('Media hora suma 1 punto. Hoy llevás {0} min', h) : T('Media hora suma 1 punto')) + '</span></span><span class="ir">' + (p ? '✍️' : '→') + '</span></button>';
 }
-/* El contador (casapuntos-41, Mauro 28-dic: «un sistema exclusivo para nosotros… que pase ese reporte automáticamente»): esta función corre
-   DENTRO de BandoMaps, sólo en la pantalla de nuestra APK (BandoMapsActivity la inyecta y lee `__cp` de a ratos). Sólo mira, no cambia nada
-   allá: la pestaña abierta (`__tab`), los aciertos (`__medir`), y en la pantalla la canción y hasta dónde llegó. Viaja como texto: no puede usar nada de afuera. */
-function contadorBandoMaps() {
-  if (window.__cp) return;
-  var r = window.__cp = { min: {}, can: {}, a: 0, f: 0 }, ult = Date.now(), toque = 0, tit = '';
-  ['pointerdown', 'keydown'].forEach(function (e) { window.addEventListener(e, function () { toque = Date.now() }, true) });
-  function envolver(n, suma) {
-    var o = window[n]; if (typeof o !== 'function' || o.cp) return;
-    window[n] = function () { try { toque = Date.now(); suma.apply(null, arguments) } catch (e) { } return o.apply(this, arguments) }; window[n].cp = 1;
-  }
-  setInterval(function () {
-    try {
-      var ya = Date.now(), dt = Math.min(ya - ult, 3000) / 60000; ult = ya;
-      envolver('__medir', function (ej, bien) { r[bien ? 'a' : 'f']++ });
-      envolver('__medirLote', function (ej, a, f) { r.a += a | 0; r.f += f | 0 });
-      var tab = window.__tab || ''; if (document.hidden || !tab || ya - toque > 60000) return;
-      r.min[tab] = (r.min[tab] || 0) + dt;
-      var pct = 0, d = tab === 'acordeon' && document.querySelector('[role="dialog"][aria-label^="Practicar "]');
-      if (d) tit = d.getAttribute('aria-label').slice(10);
-      else if (tab === 'cancion') document.querySelectorAll('p').forEach(function (p) {
-        var t = p.textContent, m = /^♫ (.+?) · /.exec(t), n = /(\d+) de (\d+)( · |$)/.exec(t);
-        if (m && n) tit = m[1]; if (n && +n[2]) pct = Math.round(100 * n[1] / n[2]);
-      });
-      if (!d && tab !== 'cancion') tit = '';
-      if (tit) { var c = r.can[tit] = r.can[tit] || { min: 0, pct: 0 }; c.min += dt; c.pct = Math.max(c.pct, pct) }
-    } catch (e) { }
-  }, 1000);
-}
-var TAB_BM = { guiada: 'práctica guiada', cancion: 'canciones', acordeon: 'acordeón', bandoneon: 'bandoneón', colors: 'colores', circle: 'círculo de quintas' };
-/* `crudo`: lo que guardó la APK, {inicio: contador} (una entrada por vez que entró). Devuelve «12 min · La Cumparsita (8 min, 100 %) · 45 aciertos, 3 errores» o ''. */
-function resumenBM(crudo) {
-  var o; try { o = JSON.parse(crudo || '{}') } catch (e) { return '' }
-  var min = {}, can = {}, a = 0, f = 0;
-  Object.keys(o || {}).forEach(function (k) {
-    var x = o[k] || {}; a += +x.a || 0; f += +x.f || 0;
-    Object.keys(x.min || {}).forEach(function (t) { min[t] = (min[t] || 0) + (+x.min[t] || 0) });
-    Object.keys(x.can || {}).forEach(function (t) { var c = can[t] = can[t] || { min: 0, pct: 0 }; c.min += +x.can[t].min || 0; c.pct = Math.max(c.pct, +x.can[t].pct || 0) });
-  });
-  function mm(v) { return Math.max(1, Math.round(v)) + ' min' }
-  function orden(m, de) { return Object.keys(m).filter(function (t) { return de(m[t]) >= .3 }).sort(function (p, q) { return de(m[q]) - de(m[p]) }) }
-  var total = Object.keys(min).reduce(function (s, t) { return s + min[t] }, 0); if (total < .3 && !a && !f) return '';
-  var cs = orden(can, function (c) { return c.min }).slice(0, 2).map(function (t) { return t.slice(0, 34) + ' (' + mm(can[t].min) + (can[t].pct ? ', ' + can[t].pct + ' %' : '') + ')' });
-  var ts = orden(min, function (v) { return v }).filter(function (t) { return TAB_BM[t] && !(cs.length && (t === 'cancion' || t === 'acordeon')) }).slice(0, 2).map(function (t) { return TAB_BM[t] });
-  return [mm(total)].concat(cs, ts, a || f ? [a + ' aciertos, ' + f + ' errores'] : []).join(' · ');
-}
-function reporteBM() { try { return resumenBM(window.CasaNativa && window.CasaNativa.leerPractica ? window.CasaNativa.leerPractica() : '') } catch (e) { return '' } }
+function leerReporte() { try { return window.CasaNativa && window.CasaNativa.leerPractica ? MU.reporte(window.CasaNativa.leerPractica()) : null } catch (e) { return null } }
 function borrarReporteBM() { try { if (window.CasaNativa && window.CasaNativa.borrarPractica) window.CasaNativa.borrarPractica() } catch (e) { } }
 function abrirBandoMaps() {
   var n = window.CasaNativa, ios = n && n.plataforma;
   if (n && !(ios ? n.abrirBandoMaps : n.leerPractica)) { apkVieja('Esta app del teléfono es la de antes y todavía no sabe abrir BandoMaps.'); return false }
-  if (n) n.abrirBandoMaps('(' + contadorBandoMaps + ')()'); else window.open(BANDOMAPS, '_blank', 'noopener');
+  if (n) n.abrirBandoMaps('(' + MU.contador + ')()'); else window.open(BANDOMAPS, '_blank', 'noopener');
   return true;
 }
+/* Los dos usan la misma cuenta de BandoMaps, así que quién toca se pregunta SIEMPRE antes de abrir: el tablero podía haber quedado en el del hermano. */
 function practicarMusica() {
-  var k = kidActual(); if (!k) return;
-  if (!musicaPend(k.id)) { borrarReporteBM(); if (!abrirBandoMaps()) return; lsSet('cp.bm.' + k.id, String(Date.now())); render() }
-  musicaModal(k);
+  var ya = kids().find(function (k) { return musicaPend(k.id) }); if (ya) return musicaModal(ya);
+  var m = openModal('<h2>' + T('🎵 ¿Quién va a tocar?') + '</h2><div class="btns" style="flex-direction:column">' + kids().map(function (k) { return '<button class="btn primary big" data-mu="' + esc(k.id) + '">' + esc(k.name) + '</button>' }).join('') + '<button class="btn" id="muQ">' + T('Cancelar') + '</button></div>');
+  $('#muQ', m).onclick = closeModal;
+  m.querySelectorAll('[data-mu]').forEach(function (b) {
+    b.onclick = function () {
+      var k = kidById(b.dataset.mu); borrarReporteBM(); if (!k || !abrirBandoMaps()) return;
+      lsSet('cp.bm.' + k.id, String(Date.now())); selKid = k.id; lsSet('cp.kid', selKid); render(); musicaModal(k);
+    };
+  });
 }
 function musicaModal(k) {
   var m = openModal('<h2>' + T('🎵 {0}, ¿qué hiciste en BandoMaps?', esc(k.name)) + '</h2><p>' + T('Cuando termines, escribí qué canción practicaste o a qué jugaste.') + '</p>' +
     '<input id="muIn" class="frase-in" type="text" maxlength="60" autocomplete="off" placeholder="' + esc(TP('La canción o el juego')) + '" aria-label="' + esc(TP('La canción o el juego')) + '">' +
-    '<p class="frase-es" id="muRep" hidden></p>' +
+    '<p class="frase-es" id="muRep"></p>' +
     '<div class="btns"><button class="btn" id="muSeguir">' + T('🎹 Volver a BandoMaps') + '</button><button class="btn primary" id="muSi" disabled>' + T('Guardar') + '</button></div>' +
+    '<button class="link-adulto" id="muPunto">' + T('Un adulto: tocó media hora') + '</button>' +
     '<button class="link-adulto" id="muNo">' + T('Un adulto saca el cartel') + '</button>', true);
   var inp = $('#muIn', m), si = $('#muSi', m);
-  function pintar() { var t = reporteBM(), p = $('#muRep', m); p.hidden = !t; p.innerHTML = H(T('BandoMaps contó: {0}', esc(t))) }
+  function pintar() {
+    var rep = leerReporte(), min = rep ? rep.min : 0, falta = Math.ceil(MU.MEDIA_HORA - minutosHoy(k) - min), p = $('#muRep', m);
+    p.innerHTML = H((rep ? T('BandoMaps contó: {0}', esc(MU.texto(rep))) + '<br>' : '') + (puntoDado(k) ? '' : falta <= 0 ? '<b>' + T('¡Media hora! Suma 1 punto') + '</b>' : T('Para el punto faltan {0} min', falta)));
+    $('#muPunto', m).hidden = puntoDado(k) || falta <= 0;
+  }
   pintar(); window.__bandomaps = function () { if (m.isConnected) pintar(); else cartelMusica() };   // la APK avisa al volver
   function fin() { try { localStorage.removeItem('cp.bm.' + k.id) } catch (e) { } borrarReporteBM(); closeModal() }
-  function guardar() {
-    if (si.disabled || !cancionVale(inp.value)) return;
-    si.disabled = true;
-    var c = cancionLimpia(inp.value), rep = reporteBM(), v = ptsMusica(k), r = si.getBoundingClientRect();
-    nuevoMov({ tipo: 'tarea', kid: k.id, task: 'musica', nombre: ('🎵 BandoMaps: ' + c + (rep ? ' — ' + rep : '')).slice(0, 160), pts: v }).catch(function (e) { console.error(e); errorDatos = 'no se pudo guardar'; render() });
-    fin(); burst(r.left + r.width / 2, r.top, 36, 7); if (v) floatText(r.left + r.width / 2, r.top, sgn(v) + ' ★'); beep([660, 880]);
+  function guardar(c, adulto) {
+    var rep = leerReporte(), min = rep ? rep.min : 0;
+    if (adulto) min = Math.max(min, MU.MEDIA_HORA - minutosHoy(k));
+    var v = ptsMusica(k, min), t = MU.texto(rep), id = 'bm-' + Date.now().toString(36) + '-' + uid6(), por = { por: user.uid, porNombre: (ficha && ficha.nombre) || '' };
+    var d = { id: id, tipo: 'practica', kid: k.id, dia: today(), ms: Date.now(), min: Math.round(min * 10) / 10, texto: c, por: por.por, porNombre: por.porNombre };
+    if (rep) d.rep = { tabs: rep.tabs, can: rep.can, ej: rep.ej, notas: rep.notas, a: rep.a, f: rep.f }; if (adulto) d.adulto = true;
+    setDoc(doc(db, 'movimientos', id), Object.assign({ dia: d.dia, at: serverTimestamp(), tipo: 'tarea', kid: k.id, task: 'musica', nombre: ('🎵 BandoMaps: ' + c + (t ? ' — ' + t : '')).slice(0, 160), pts: v }, por)).catch(function (e) { console.error(e); errorDatos = 'no se pudo guardar'; render() });
+    guardarPractica(d); fin();
+    if (!reduce) burst(innerWidth / 2, innerHeight / 3, 36, 7); if (v) floatText(innerWidth / 2, innerHeight / 3, sgn(v) + ' ★'); beep([660, 880]);
     aviso_ok(T('¡Anotado! 🎵')); render();
   }
-  inp.addEventListener('input', function () { si.disabled = !cancionVale(inp.value) });
-  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') guardar() });
-  si.onclick = guardar;
+  function listo(adulto) { if (!cancionVale(inp.value)) { inp.focus(); inp.classList.add('mal'); return } var c = cancionLimpia(inp.value); if (!adulto) return guardar(c); closeModal(); askPin(T('Dar el punto'), T('Papá o mamá: ingresá el código para decir que tocó media hora.'), function () { guardar(c, true) }) }
+  inp.addEventListener('input', function () { si.disabled = !cancionVale(inp.value); inp.classList.remove('mal') });
+  inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') listo() });
+  si.onclick = function () { listo() }; $('#muPunto', m).onclick = function () { listo(true) };
   $('#muSeguir', m).onclick = abrirBandoMaps;
   $('#muNo', m).onclick = function () {
     closeModal(); askPin(T('Sacar'), T('Papá o mamá: ingresá el código para sacar el cartel sin escribir.'), function () { fin(); render() });
   };
+}
+/* La pestaña 🎵 Música: la evolución de cada uno, lo que propone un adulto (con código) y las ideas que salen de su práctica. */
+function renderMusica() {
+  var k = kidById(musSel) || kidActual(); if (!k) return;
+  var hoy = today(), e = MU.evolucion(practicasVigentes(), k.id, hoy), max = Math.max(MU.MEDIA_HORA, Math.max.apply(null, e.semanas.map(function (s) { return s.min }))), pr = propuestasDe(k.id);
+  var s0 = e.semanas[7], s1 = e.semanas[6];
+  var h = '<section class="log"><div class="trl-zonas" role="group">' + kids().map(function (q) { return '<button data-act="mus-kid" data-id="' + esc(q.id) + '" aria-pressed="' + (q.id === k.id) + '">' + esc(q.name) + '</button>' }).join('') + '</div>' +
+    '<h2>' + T('Minutos por semana') + '</h2><div class="mus-barras" role="img" aria-label="' + esc(TP('Minutos por semana')) + ': ' + e.semanas.map(function (s) { return s.min }).join(', ') + '">' +
+    e.semanas.map(function (s, i) { return '<span><b>' + (s.min || '') + '</b><i style="height:' + Math.round(76 * s.min / max) + 'px"' + (i === 7 ? ' class="hoy"' : '') + '></i></span>' }).join('') + '</div>' +
+    '<p class="muted small">' + T('La última barra son estos 7 días: {0} min en {1} días. La semana anterior: {2} min.', s0.min, s0.dias, s1.min) + (e.precision == null ? '' : ' ' + T('Aciertos: {0} %.', e.precision)) + '</p></section>';
+  h += '<section class="log"><h2>' + T('Lo que tiene para practicar') + '</h2><ul>' + (pr.map(function (p) {
+    return '<li><span style="white-space:normal;color:inherit">🎯 ' + esc(p.texto) + '<br><small class="muted">' + esc(p.porNombre || '') + ' · ' + esc(etiquetaDia(p.dia)) + '</small></span><span><button class="mini" data-act="mus-estado" data-id="' + esc(p.id) + '" data-v="lograda">' + T('✓ Lograda') + '</button> <button class="mini" data-act="mus-estado" data-id="' + esc(p.id) + '" data-v="quitada" aria-label="' + esc(TP('Quitar')) + '">✕</button></span></li>' }).join('') || '<li class="empty">' + T('Todavía no hay nada propuesto.') + '</li>') + '</ul>' +
+    '<button class="btn" data-act="mus-proponer" style="margin-top:10px">' + T('🎯 Proponerle algo') + '</button></section>';
+  h += '<section class="log"><h2>' + T('Canciones') + '</h2><ul>' + (e.canciones.slice(0, 12).map(function (c) {
+    return '<li><span style="white-space:normal;color:inherit"><b>' + esc(c.titulo) + '</b><br><small class="muted">' + [MU.mm(c.min), c.pct ? T('llegó al {0} %', c.pct) : '', c.vel ? T('velocidad {0} %', c.vel) : ''].filter(Boolean).join(' · ') + '</small></span><span>' + esc(etiquetaDia(c.ultimo)) + '</span></li>' }).join('') || '<li class="empty">' + T('Aparecen cuando tocan desde la app.') + '</li>') + '</ul></section>';
+  h += '<section class="log"><h2>' + T('Historial') + '</h2><ul>' + (e.practicas.slice(0, 15).map(function (p) {
+    return '<li><span style="white-space:normal;color:inherit"><b>' + esc(p.texto) + '</b><br><small class="muted">' + (p.rep ? esc(MU.texto(Object.assign({ min: p.min }, { tabs: p.rep.tabs || {}, can: p.rep.can || {}, a: p.rep.a, f: p.rep.f }))) : p.adulto ? T('Media hora, lo dijo un adulto') : T('Sin contar')) + '</small></span><span>' + esc(etiquetaDia(p.dia)) + '</span></li>' }).join('') || '<li class="empty">' + T('Todavía no hay prácticas.') + '</li>') + '</ul></section>';
+  $('#app').innerHTML = H('<div class="wrap">' + cabecera() + (practicasErr ? '<p class="banner">' + T(practicasErr) + '</p>' : '') + h + pie() + '</div>');
+}
+function proponerMusica() {
+  var k = kidById(musSel) || kidActual(); if (!k) return;
+  askPin(T('Proponerle algo'), T('Papá o mamá: ingresá el código para proponer qué practicar.'), function () {
+    var l = MU.ideas(MU.evolucion(practicasVigentes(), k.id, today()), today()).map(function (x) { return x.t.replace(/\{(\d)\}/g, function (_, n) { return x.a[n] }) });
+    var m = openModal('<h2>' + T('¿Qué le proponés a {0}?', esc(k.name)) + '</h2>' + (l.length ? '<p>' + T('Ideas según lo que practicó. Tocá una y cambiala si querés:') + '</p><div class="mus-ideas">' + l.map(function (t) { return '<button class="btn" data-idea>' + esc(t) + '</button>' }).join('') + '</div>' : '') +
+      '<label class="field">' + T('La propuesta') + '<textarea id="mpT" rows="2" maxlength="160" placeholder="' + esc(TP('Una canción, un ejercicio, algo más difícil…')) + '"></textarea></label><div class="err" id="mpErr"></div>' +
+      '<div class="btns"><button class="btn" id="mpNo">' + T('Cancelar') + '</button><button class="btn primary" id="mpSi">' + T('Proponer') + '</button></div>');
+    m.querySelectorAll('[data-idea]').forEach(function (b, i) { b.onclick = function () { $('#mpT', m).value = l[i] } });
+    $('#mpNo', m).onclick = closeModal;
+    $('#mpSi', m).onclick = function () {
+      var t = $('#mpT', m).value.replace(/\s+/g, ' ').trim(), b = this; if (t.length < 3) { $('#mpErr', m).textContent = TP('Escribí algo primero.'); return }
+      b.disabled = true;
+      setDoc(doc(collection(db, 'practicas')), { tipo: 'propuesta', kid: k.id, dia: today(), ms: Date.now(), texto: t, estado: 'activa', por: user.uid, porNombre: (ficha && ficha.nombre) || '', at: serverTimestamp() }).then(closeModal, function (e) { b.disabled = false; $('#mpErr', m).textContent = e.code === 'permission-denied' ? TP('Falta publicar las reglas nuevas de la base.') : TP('No se pudo guardar ({0}).', e.code || e.message) });
+    };
+  });
+}
+function estadoPropuesta(id, v) {
+  askPin(T(v === 'lograda' ? '✓ Lograda' : 'Quitar'), T('Papá o mamá: ingresá el código.'), function () {
+    setDoc(doc(db, 'practicas', id), { estado: v, actualizadoEn: serverTimestamp() }, { merge: true }).catch(function (e) { console.error(e); errorDatos = 'no se pudo guardar'; render() });
+  });
 }
 /* Mauro, 28-dic: «cuando terminen, le tiene que quedar el cartel para que escriban qué fue lo que hicieron en BandoMaps»: vuelve solo al regresar o al abrir la app */
 function cartelMusica() {
@@ -2133,6 +2179,9 @@ $('#app').addEventListener('click', function (e) {
   var a = b.dataset.act;
   if (a === 'login') return entrar();
   if (a === 'musica') return practicarMusica();
+  if (a === 'mus-kid') { musSel = b.dataset.id; return render() }
+  if (a === 'mus-proponer') return proponerMusica();
+  if (a === 'mus-estado') return estadoPropuesta(b.dataset.id, b.dataset.v);
   if (a === 'alta') { var mt = ($('#lgMail') || {}).value || ''; altaOn = !altaOn; render(); if ($('#lgMail')) $('#lgMail').value = mt; return }
   if (a === 'alta-crear') return crearCuenta();
   if (a === 'olvide') return olvide();
@@ -2260,6 +2309,9 @@ function arrancarDatos() {
     actividades = s.docs.map(function (d) { var x = d.data(); x.id = d.id; return x }); sig = ''; render();
   }, falla));
   /* Sin las reglas v8 publicadas esto da «sin permiso»: se dice en su pestaña y el resto de la app sigue igual. */
+  subs.push(onSnapshot(collection(db, 'practicas'), function (s) {
+    practicas = s.docs.map(function (d) { var x = d.data(); x.id = d.id; return x }); practicasErr = ''; vaciarCola(); render();
+  }, function (e) { console.warn('practicas', e); practicasErr = e && e.code === 'permission-denied' ? 'Falta publicar las reglas nuevas de la base: por ahora lo practicado se guarda sólo en este aparato.' : 'sin conexión'; if (vista === 'musica') render() }));
   subs.push(onSnapshot(collection(db, 'trilhas'), function (s) {
     trilhasDocs = s.docs.map(function (d) { var x = d.data({ serverTimestamps: 'estimate' }); x.id = d.id; return x }); trilhasErr = ''; if (vista === 'trilhas') render();
   }, function (e) { console.warn('trilhas', e); trilhasErr = e && e.code === 'permission-denied' ? 'Falta publicar las reglas nuevas de la base: por ahora no se puede marcar ni comentar.' : 'sin conexión'; if (vista === 'trilhas') render() }));

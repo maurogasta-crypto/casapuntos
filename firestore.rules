@@ -2,6 +2,7 @@ rules_version = '2';
 
 // ═══════════════════════════════════════════════════════════════
 //  CASA DE PUNTOS — reglas de Firestore del proyecto casapuntos-743e8
+//  v11 · 2026-12-28 · la música: `practicas/`, lo que tocó cada chico en BandoMaps y lo que un adulto le propone. Se crea; sólo cambia el estado de una propuesta.
 //  v10 · 2026-12-27 · más de un administrador: una ficha activa con `admin: true` ve los pedidos y da o quita acceso igual que el dueño
 //                    (Mauro: Flor «igual que Mauro en los accesos y privilegios»). La ficha del dueño la toca sólo él. El agente, nunca.
 //  v9 · 2026-12-24 · «Crear mi cuenta»: `solicitudes/{uid}`, el pedido de quien crea su cuenta; el permiso lo sigue dando sólo el dueño.
@@ -50,7 +51,7 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // ── SONDA (datos: reglas-sonda.js): dice desde afuera qué versión está publicada y si el agente entra. No hay documentos ni datos.
-    match /_reglas/{v} { allow get: if v == "v10-01310ece" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
+    match /_reglas/{v} { allow get: if v == "v11-43db16e8" || (v == "agente" && request.auth != null && request.auth.uid == "UID-DEL-AGENTE"); }
 
 
     function conSesion() { return request.auth != null; }
@@ -148,6 +149,29 @@ service cloud.firestore {
       allow update: if (dentro() || esAgente())
         && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['borrado', 'borradoPor', 'actualizadoEn'])
         && request.resource.data.borrado is bool;
+      allow delete: if false;
+    }
+
+    // La música (v11, casapuntos-42): cada práctica en BandoMaps, con lo que contó la app, y las propuestas de los adultos (en la app, con código).
+    // Una práctica no se edita ni se borra; de una propuesta sólo cambia el estado. El agente propone, pero no inventa prácticas.
+    match /practicas/{id} {
+      allow get, list: if dentro() || esAgente();
+      allow create: if (dentro() || (esAgente() && request.resource.data.tipo == 'propuesta'))
+        && request.resource.data.keys().hasAll(['tipo', 'kid', 'dia', 'ms', 'texto', 'por', 'at'])
+        && request.resource.data.por == request.auth.uid && request.resource.data.at == request.time
+        && request.resource.data.kid is string && request.resource.data.kid.size() > 0 && request.resource.data.kid.size() <= 24
+        && request.resource.data.dia is string && request.resource.data.dia.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+        && request.resource.data.ms is number
+        && request.resource.data.texto is string && request.resource.data.texto.size() <= 200
+        && ((request.resource.data.tipo == 'practica'
+              && request.resource.data.keys().hasOnly(['tipo', 'kid', 'dia', 'ms', 'min', 'texto', 'rep', 'adulto', 'por', 'porNombre', 'at'])
+              && request.resource.data.min is number && request.resource.data.min >= 0 && request.resource.data.min <= 1440
+              && (!('rep' in request.resource.data) || (request.resource.data.rep is map && request.resource.data.rep.keys().hasOnly(['tabs', 'can', 'ej', 'notas', 'a', 'f']))))
+          || (request.resource.data.tipo == 'propuesta' && request.resource.data.estado == 'activa'
+              && request.resource.data.keys().hasOnly(['tipo', 'kid', 'dia', 'ms', 'texto', 'estado', 'por', 'porNombre', 'at'])));
+      allow update: if (dentro() || esAgente()) && resource.data.tipo == 'propuesta'
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['estado', 'actualizadoEn'])
+        && request.resource.data.estado in ['activa', 'lograda', 'quitada'];
       allow delete: if false;
     }
 
